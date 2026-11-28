@@ -163,14 +163,18 @@ def check_state_and_history():
         acc_st = state.get(key, {})
         counts = acc_st.get("daily_post_counts", {})
         today_count = counts.get(today_key, 0)
+        like_counts = acc_st.get("daily_like_counts", {})
+        today_likes = like_counts.get(today_key, 0)
         max_posts = cfg["max_posts"]
         last_posted = acc_st.get("last_posted_at", "なし")
         posted_total = len(acc_st.get("posted_ids", []))
+        liked_users_total = len(acc_st.get("recently_liked_users", {}))
 
         # 残り回数
         remain = max_posts - today_count
         print(f"  ・{cfg['name']}:")
         print(f"      本日投稿実績: 【{today_count} / {max_posts} 回】 (本日残り: {remain}回)")
+        print(f"      本日いいね数: 【{today_likes} / 15 回】 (巡回済みフォロワー累計: {liked_users_total}名)")
         print(f"      最終投稿日時: {last_posted}")
         print(f"      累計投稿記事: {posted_total} 件")
         print(f"      定時枠目安  : {cfg['slot_desc']}")

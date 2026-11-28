@@ -63,6 +63,8 @@ ACCOUNTS = {
         "max_followback_per_run": 3,
         "max_new_follow_per_run": 4,
         "max_unfollow_per_run": 3,
+        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
         "protected_handles": {"ramune_lilipat", "ikero_lab"}
     },
@@ -85,6 +87,8 @@ ACCOUNTS = {
         "max_followback_per_run": 3,
         "max_new_follow_per_run": 4,
         "max_unfollow_per_run": 3,
+        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
         "protected_handles": {"ramune_lilipat", "ikero_lab"}
     },
@@ -106,6 +110,8 @@ ACCOUNTS = {
         "max_followback_per_run": 3,
         "max_new_follow_per_run": 4,
         "max_unfollow_per_run": 3,
+        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
         "protected_handles": {"onigon_yfks", "ramune_lilipat", "ikero_lab"}
     }
@@ -189,6 +195,9 @@ def load_state():
         state[k] = {
             "posted_ids": list(INITIAL_POSTED_SEED.get(k, [])),
             "daily_post_counts": {},
+            "daily_like_counts": {},
+            "recently_liked_users": {},
+            "liked_post_ids": [],
             "last_posted_at": None,
             "followed": {},
             "unfollowed": [],
@@ -860,12 +869,189 @@ def step3_cleanup_non_reciprocators(page, acc_cfg, acc_state):
         print("    ℹ️ 今回解除対象となる期限切れ片思いアカウントはありませんでした。")
 
 
-def run_for_account(key, acc_cfg, state, login_mode=False, headless=False, skip_post=False, skip_follow=False, force_post=False):
+def step4_auto_like_followers_recent_posts(page, acc_cfg, acc_state):
+    """
+    【新機能】フォロワーの最近の投稿（直近24時間以内）に対して自動で『いいね』を付ける
+    - 相互関係の維持、エンゲージメント向上、アカウントのアクティブ感をアピール
+    - 1回の実行あたり最大3件、1日最大15件に安全制限（Xの過剰アクション検知回避・シャドウバン防止）
+    - 記事投稿（step0）の完了後に実行するため、定期ポストの邪魔を一切しない
+    """
+    handle = acc_cfg["handle"]
+    max_likes_run = acc_cfg.get("max_likes_per_run", 3)
+    max_likes_day = acc_cfg.get("max_likes_per_day", 15)
+
+    now_jst = get_now_jst()
+    cycle_key = get_cycle_date_key(acc_cfg, now_jst)
+    daily_like_counts = acc_state.setdefault("daily_like_counts", {})
+    today_likes = daily_like_counts.get(cycle_key, 0)
+
+    print(f"  [4/4] @{handle} フォロワーの直近投稿（24時間以内）への自動いいね巡回中（本日 {today_likes}/{max_likes_day} 回完了）...")
+
+    if today_likes >= max_likes_day:
+        print(f"    ℹ️ 本日のいいね上限（{max_likes_day}回）に達しているためスキップします。")
+        return
+
+    recently_liked = acc_state.setdefault("recently_liked_users", {})
+    liked_post_ids = acc_state.setdefault("liked_post_ids", [])
+    now_utc = datetime.now(timezone.utc)
+
+    # 1. フォロワー一覧ページを開いてフォロワー候補を収集
+    follower_handles = []
+    try:
+        page.goto(f"https://x.com/{handle}/followers", wait_until="domcontentloaded", timeout=30000)
+        human_sleep(3.5, 5.5)
+
+        # 画面を少しスクロールしてユーザーセルを読み込み
+        page.mouse.wheel(0, 600)
+        human_sleep(1.5, 2.5)
+
+        links = page.locator('div[data-testid="cellInnerDiv"] a[role="link"]')
+        count = links.count()
+        skip_prefixes = {"home", "explore", "notifications", "messages", "i", "search", "hashtag", "settings", "compose", handle.lower()}
+
+        for i in range(min(count, 50)):
+            href = links.nth(i).get_attribute("href") or ""
+            if href.startswith("/") and href.count("/") == 1:
+                h = href.lstrip("/").strip()
+                h_clean = h.split("?")[0].split("/")[0]
+                if h_clean and h_clean.lower() not in skip_prefixes:
+                    if h_clean.lower() not in [x.lower() for x in follower_handles]:
+                        follower_handles.append(h_clean)
+
+        print(f"    👥 巡回候補のフォロワーを {len(follower_handles)} 名検出しました。")
+    except Exception as e:
+        print(f"    ⚠️ フォロワー一覧の取得中にエラー: {e}")
+        return
+
+    if not follower_handles:
+        print("    ℹ️ 巡回対象のフォロワーが見つかりませんでした。")
+        return
+
+    # 直近いいねしていないフォロワーを優先ソート（ローテーション）
+    def get_user_priority(h):
+        last_liked_str = recently_liked.get(h.lower())
+        if not last_liked_str:
+            return 9999999.0
+        try:
+            dt = datetime.fromisoformat(last_liked_str)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return (now_utc - dt).total_seconds()
+        except Exception:
+            return 9999999.0
+
+    follower_handles.sort(key=get_user_priority, reverse=True)
+
+    liked_in_this_run = 0
+
+    for f_handle in follower_handles:
+        if liked_in_this_run >= max_likes_run:
+            break
+        if today_likes >= max_likes_day:
+            break
+
+        # 直近2日以内に既にいいねしている相手ならローテーションのためスキップ
+        last_liked_str = recently_liked.get(f_handle.lower())
+        if last_liked_str:
+            try:
+                dt = datetime.fromisoformat(last_liked_str)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                if (now_utc - dt).total_seconds() < 86400 * 2:
+                    continue
+            except Exception:
+                pass
+
+        try:
+            print(f"    🔍 @{f_handle} の最新投稿をチェック中...")
+            page.goto(f"https://x.com/{f_handle}", wait_until="domcontentloaded", timeout=25000)
+            human_sleep(3.0, 5.0)
+
+            tweets = page.locator('article[data-testid="tweet"]')
+            t_count = tweets.count()
+            if t_count == 0:
+                page.mouse.wheel(0, 400)
+                human_sleep(1.5, 2.5)
+                tweets = page.locator('article[data-testid="tweet"]')
+                t_count = tweets.count()
+
+            if t_count == 0:
+                print(f"      ℹ️ @{f_handle} に表示可能なポストがありませんでした。")
+                continue
+
+            did_like = False
+            for ti in range(min(t_count, 4)):
+                tweet = tweets.nth(ti)
+                tweet_text_full = tweet.inner_text() or ""
+
+                time_elem = tweet.locator("time").first
+                if time_elem.count() == 0:
+                    continue
+
+                datetime_str = time_elem.get_attribute("datetime")
+                if not datetime_str:
+                    continue
+
+                try:
+                    clean_dt = datetime_str.replace("Z", "+00:00")
+                    post_dt = datetime.fromisoformat(clean_dt)
+                    if post_dt.tzinfo is None:
+                        post_dt = post_dt.replace(tzinfo=timezone.utc)
+                    elapsed_hours = (now_utc - post_dt).total_seconds() / 3600.0
+                except Exception:
+                    continue
+
+                if elapsed_hours > 24.0:
+                    if ti == 0 and ("ピン留め" in tweet_text_full or "Pinned" in tweet_text_full):
+                        continue
+                    else:
+                        print(f"      ⏳ 最新ポストは {elapsed_hours:.1f}時間前 のため（24時間超過）対象外です。")
+                        break
+
+                tweet_link = tweet.locator('a[href*="/status/"]').first
+                tweet_href = tweet_link.get_attribute("href") if tweet_link.count() > 0 else f"{f_handle}_{datetime_str}"
+
+                if tweet_href in liked_post_ids:
+                    continue
+
+                if tweet.locator('button[data-testid="unlike"]').count() > 0:
+                    print(f"      ℹ️ すでにいいね済みのためスキップします。")
+                    continue
+
+                like_btn = tweet.locator('button[data-testid="like"]').first
+                if like_btn.count() > 0:
+                    like_btn.scroll_into_view_if_needed()
+                    human_sleep(1.2, 2.2)
+                    like_btn.click()
+                    liked_in_this_run += 1
+                    today_likes += 1
+                    daily_like_counts[cycle_key] = today_likes
+                    recently_liked[f_handle.lower()] = now_jst.isoformat()
+                    liked_post_ids.append(tweet_href)
+                    if len(liked_post_ids) > 1000:
+                        liked_post_ids.pop(0)
+
+                    print(f"      ❤️ @{f_handle} の最新投稿（{elapsed_hours:.1f}時間前）に自動いいねしました！ ({liked_in_this_run}/{max_likes_run})")
+                    did_like = True
+                    human_sleep(3.0, 6.0)
+                    break
+
+        except Exception as e:
+            print(f"    ⚠️ @{f_handle} の投稿チェック中にエラー: {e}")
+
+    if liked_in_this_run == 0:
+        print("    ℹ️ 今回いいね対象となる24時間以内のフォロワー新規投稿はありませんでした。")
+
+
+def run_for_account(key, acc_cfg, state, login_mode=False, headless=False, skip_post=False, skip_follow=False, skip_like=False, force_post=False):
     os.makedirs(PROFILES_DIR, exist_ok=True)
     profile_path = os.path.join(PROFILES_DIR, key)
     acc_state = state.setdefault(key, {
         "posted_ids": list(INITIAL_POSTED_SEED.get(key, [])),
         "daily_post_counts": {},
+        "daily_like_counts": {},
+        "recently_liked_users": {},
+        "liked_post_ids": [],
         "last_posted_at": None,
         "followed": {},
         "unfollowed": [],
@@ -910,6 +1096,9 @@ def run_for_account(key, acc_cfg, state, login_mode=False, headless=False, skip_
             step2_search_and_follow_targets(page, acc_cfg, acc_state)
             step3_cleanup_non_reciprocators(page, acc_cfg, acc_state)
 
+        if not skip_like:
+            step4_auto_like_followers_recent_posts(page, acc_cfg, acc_state)
+
         acc_state["last_run_at"] = datetime.now(timezone.utc).isoformat()
         save_state(state)
         context.close()
@@ -949,7 +1138,10 @@ def run_diagnose(state, headless=False):
             cycle_key = get_cycle_date_key(acc_cfg, now_jst)
             today_count = acc_state.get("daily_post_counts", {}).get(cycle_key, 0)
             max_posts = acc_cfg["max_posts_per_day"]
+            today_likes = acc_state.get("daily_like_counts", {}).get(cycle_key, 0)
+            max_likes_day = acc_cfg.get("max_likes_per_day", 15)
             print(f"  ・本日の投稿実績: {today_count} / {max_posts} 回")
+            print(f"  ・本日のいいね実績: {today_likes} / {max_likes_day} 回 (フォロワー最新投稿巡回)")
 
             # 時間帯判定
             in_window = is_within_active_window(acc_cfg, now_jst)
@@ -1005,12 +1197,14 @@ def run_diagnose(state, headless=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="完全無料($0.00) 別PCスタンドアロン用 X自動投稿＆フォロバ＆フォロー＆30日片思い解除エンジン")
+    parser = argparse.ArgumentParser(description="完全無料($0.00) 別PCスタンドアロン用 X自動投稿＆フォロバ＆フォロー＆30日片思い解除＆フォロワーいいね巡回エンジン")
     parser.add_argument("--login", action="store_true", help="初回ログイン用モードでブラウザを開きます")
     parser.add_argument("--account", choices=list(ACCOUNTS.keys()) + ["all"], default="all", help="実行するアカウント")
     parser.add_argument("--headless", action="store_true", help="ブラウザ画面を隠してバックグラウンドで実行します")
     parser.add_argument("--post-only", action="store_true", help="記事ポストのみを実行します")
     parser.add_argument("--follow-only", action="store_true", help="フォロー・フォロバ・片思い解除のみを実行します")
+    parser.add_argument("--like-only", action="store_true", help="フォロワー最新投稿へのいいねのみを実行します")
+    parser.add_argument("--skip-like", action="store_true", help="フォロワーいいね巡回をスキップします")
     parser.add_argument("--force", action="store_true", help="時間帯や間隔制限を無視して今すぐ強制テスト投稿します")
     parser.add_argument("--diagnose", action="store_true", help="全アカウントのログイン状態・設定・記事取得状況を診断します")
     args = parser.parse_args()
@@ -1031,18 +1225,23 @@ def main():
                 print(f"⏸️ {acc_cfg['name']} は稼働時間帯外（現在 {now_jst.strftime('%H:%M')} JST）のためスキップします。")
                 continue
 
+        skip_post = args.follow_only or args.like_only
+        skip_follow = args.post_only or args.like_only
+        skip_like = args.post_only or args.follow_only or args.skip_like
+
         run_for_account(
             key,
             acc_cfg,
             state,
             login_mode=args.login,
             headless=args.headless,
-            skip_post=args.follow_only,
-            skip_follow=args.post_only,
+            skip_post=skip_post,
+            skip_follow=skip_follow,
+            skip_like=skip_like,
             force_post=args.force
         )
 
-    print("\n🎉 全自動サイクル（記事投稿＋フォロバ＋関心層フォロー＋30日片思い整理）が完了しました！（API消費: $0.00）")
+    print("\n🎉 全自動サイクル（記事投稿＋フォロバ＋関心層フォロー＋30日片思い整理＋フォロワー最新投稿いいね）が完了しました！（API消費: $0.00）")
 
 
 if __name__ == "__main__":
