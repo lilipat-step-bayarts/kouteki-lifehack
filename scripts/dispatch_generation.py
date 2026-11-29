@@ -33,6 +33,37 @@ def get_current_jst():
     return datetime.now(JST)
 
 
+import json
+
+def is_slot_generated_for_store1(now_jst):
+    """Store 1（ほぽりん）の現時刻スロットが本日生成済みかチェック"""
+    articles_json = os.path.join(BASE_DIR, "articles", "articles.json")
+    if not os.path.exists(articles_json):
+        return False
+    try:
+        with open(articles_json, "r", encoding="utf-8") as f:
+            articles = json.load(f)
+        today_str = now_jst.strftime("%Y-%m-%d")
+        total_min = now_jst.hour * 60 + now_jst.minute
+        if 360 <= total_min < 540:
+            cur_slot = "slot1"
+        elif 540 <= total_min < 700:
+            cur_slot = "slot2"
+        elif 700 <= total_min < 960:
+            cur_slot = "slot3"
+        elif 960 <= total_min < 1200:
+            cur_slot = "slot4"
+        elif 1200 <= total_min:
+            cur_slot = "slot5"
+        else:
+            cur_slot = None
+        if not cur_slot:
+            return False
+        return any(a.get("date") == today_str and a.get("slot") == cur_slot for a in articles)
+    except Exception:
+        return False
+
+
 def determine_target_store(now_jst):
     """JST現在時刻から、今生成すべき店舗を1店舗判定"""
     h = now_jst.hour
@@ -40,47 +71,47 @@ def determine_target_store(now_jst):
 
     print(f"🕒 現在の判定時刻: {now_jst.strftime('%Y-%m-%d %H:%M:%S')} JST (hour={h}, minute={m})")
 
-    # 1. ほぽりん（Store 1）の枠判定（06:53, 09:53, 12:12, 17:53, 20:53 JST付近）
-    # 判定範囲: 各枠の前後15分程度
-    if (h == 6 and m >= 40) or (h == 7 and m < 15):
-        return "store1"
-    if (h == 9 and m >= 40) or (h == 10 and m < 15):
-        return "store1"
-    if (h == 12 and 0 <= m <= 25):
-        return "store1"
-    if (h == 17 and m >= 40) or (h == 18 and m < 15):
-        return "store1"
-    if (h == 20 and m >= 40) or (h == 21 and m < 15):
-        return "store1"
-
-    # 2. イケロ（Store 2）の枠判定（07:23, 10:23, 12:42, 18:23, 21:23 JST付近）
-    # 判定範囲: 各枠の前後15分程度
-    if (h == 7 and 15 <= m <= 45):
-        return "store2"
-    if (h == 10 and 15 <= m <= 45):
-        return "store2"
-    if (h == 12 and 30 <= m <= 55):
-        return "store2"
-    if (h == 18 and 15 <= m <= 45):
-        return "store2"
-    if (h == 21 and 15 <= m <= 45):
-        return "store2"
-
-    # 3. オニゴン（Store 3）の枠判定（22:23, 00:23 JST付近）
-    if (h == 22 and 10 <= m <= 50):
-        return "store3"
-    if (h == 0 and 10 <= m <= 50):
-        return "store3"
-
-    # 上記に厳密一致しない場合のフォールバック（最も近い店舗）
-    # 深夜〜早朝
+    # 1. オニゴン（Store 3）の枠判定（22:00〜翌03:00の夜間帯）
     if 22 <= h or h < 3:
         return "store3"
-    # 午前・午後の分で判定
-    if m >= 30:
-        return "store2"
+
+    # 2. ほぽりん（Store 1）とイケロ（Store 2）の30分ずらし判定
+    # ほぽりん目標: 06:53, 09:53, 12:12, 17:53, 20:53 JST
+    # イケロ目標  : 07:23, 10:23, 12:42, 18:23, 21:23 JST
+    # 境界値: 07:08, 10:08, 12:28, 18:08, 21:08
+    target = None
+    if (h == 6 and m >= 30) or (h == 7 and m < 8):
+        target = "store1"
+    elif (h == 7 and 8 <= m <= 55):
+        target = "store2"
+    elif (h == 9 and m >= 30) or (h == 10 and m < 8):
+        target = "store1"
+    elif (h == 10 and 8 <= m <= 55):
+        target = "store2"
+    elif (h == 11 and m >= 50) or (h == 12 and m < 28):
+        target = "store1"
+    elif (h == 12 and 28 <= m <= 58):
+        target = "store2"
+    elif (h == 17 and m >= 30) or (h == 18 and m < 8):
+        target = "store1"
+    elif (h == 18 and 8 <= m <= 55):
+        target = "store2"
+    elif (h == 20 and m >= 30) or (h == 21 and m < 8):
+        target = "store1"
+    elif (h == 21 and 8 <= m <= 55):
+        target = "store2"
     else:
-        return "store1"
+        # 分が25分以降ならイケロ、それ以外はほぽりん
+        target = "store2" if m >= 25 else "store1"
+
+    # 🌟 スマート相互フェイルオーバー：
+    # もし store1 と判定されたが、ほぽりんの当スロットがすでに本日生成済みであれば、
+    # GitHub Actionsのcron早まり起動（イケロ枠の前倒し）と判断して自動的に store2 へ切り替える！
+    if target == "store1" and is_slot_generated_for_store1(now_jst):
+        print("💡 [フェイルオーバー] ほぽりん（Store 1）の当枠はすでに生成済みのため、イケロ（Store 2）の生成に自動切り替えします。")
+        return "store2"
+
+    return target
 
 
 def run_command(cmd, cwd=BASE_DIR):
