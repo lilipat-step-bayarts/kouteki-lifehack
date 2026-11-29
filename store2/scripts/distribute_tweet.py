@@ -107,13 +107,16 @@ def generate_tweet_text(article):
     now = datetime.now(jst)
     hour = now.hour
 
-    if 6 <= hour < 10:
+    if 5 <= hour < 10:
         time_hook = "【朝のコスメ成分速報🦊】"
         lead = "白キツネ研究員イケロです🧪高いデパコスを買う前に知ってほしい成分の真実✨"
-    elif 11 <= hour < 14:
+    elif 10 <= hour < 12:
+        time_hook = "【午前の成分解析ラボ🔬】"
+        lead = "白キツネ研究員イケロの午前の知恵袋🦊知らなきゃ損する成分の真実を解説🧪✨"
+    elif 12 <= hour < 15:
         time_hook = "【お昼のコスメ比較🔬】"
         lead = "白キツネ研究員イケロの知恵袋🦊1,000円台で同じ有効成分が入ってる名品まとめ👇"
-    elif 17 <= hour < 20:
+    elif 15 <= hour < 20:
         time_hook = "【夕方の美容成分ラボ🦊】"
         lead = "お仕事帰りのドラッグストアで買えるデパコス級スキンケアを徹底比較🧪"
     else:

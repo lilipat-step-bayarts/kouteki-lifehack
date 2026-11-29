@@ -109,9 +109,11 @@ def generate_tweet_text(article):
 
     if 5 <= hour < 10:
         time_hook = "【朝の公的マネー速報☀️】"
-    elif 11 <= hour < 14:
+    elif 10 <= hour < 12:
+        time_hook = "【午前の公的知恵袋☕】"
+    elif 12 <= hour < 15:
         time_hook = "【お昼休みの知恵袋🍱】"
-    elif 17 <= hour < 20:
+    elif 15 <= hour < 20:
         time_hook = "【帰宅時の生活防衛ハック🚃】"
     else:
         time_hook = "【夜の家計見直し速報🌙】"
