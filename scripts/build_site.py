@@ -13,20 +13,21 @@ JST = timezone(timedelta(hours=9))
 def get_unlocked_slots_store1(now_jst):
     """
     1号店（ほぽりん）投稿時間（07:00, 10:00, 12:15, 18:00, 21:00 JST）に基づく公開解放スロット
-    指定時刻になるまで、未来のスロット記事はサイト（index, rss）に掲載しない
+    GitHub Actionsのcronは投稿目標時刻の10〜25分前に起動するため、
+    ビルド時点で当枠の記事が即時トップページに掲載されるよう前倒しバッファを持たせる。
     """
     total_min = now_jst.hour * 60 + now_jst.minute
-    if total_min < 420: # 07:00 JST 未満
+    if total_min < 360: # 06:00 JST 未満（深夜〜未明）
         return []
-    elif total_min < 600: # 10:00 JST 未満
+    elif total_min < 540: # 09:00 JST 未満（朝枠 07:00目標）
         return ["slot1"]
-    elif total_min < 735: # 12:15 JST 未満
+    elif total_min < 690: # 11:30 JST 未満（午前枠 10:00目標）
         return ["slot1", "slot2"]
-    elif total_min < 1080: # 18:00 JST 未満
+    elif total_min < 1020: # 17:00 JST 未満（昼枠 12:15目標）
         return ["slot1", "slot2", "slot3"]
-    elif total_min < 1260: # 21:00 JST 未満
+    elif total_min < 1200: # 20:00 JST 未満（夕枠 18:00目標）
         return ["slot1", "slot2", "slot3", "slot4"]
-    else: # 21:00 JST 以降
+    else: # 20:00 JST 以降（夜枠 21:00目標）
         return ["slot1", "slot2", "slot3", "slot4", "slot5"]
 
 def is_article_unlocked_store1(article, now_jst):
