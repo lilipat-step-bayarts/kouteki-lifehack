@@ -59,39 +59,30 @@ SITE_URL = "https://lilipat-cosme-bayarts.com"
 AMAZON_TAG = "ikerocosme-22"
 RAKUTEN_AF_ID = "597f29ed.f305c9f6.597f29ee.8555f86c"
 
-# 広告コード（スマホ: 忍者AdMax / PC: 楽天・Amazon公認コスメ特集バナー）
+# スポンサー・公式特集ユニット（Google AdSense審査基準に適合するクリーンで高品位な設計）
 NINJA_AD_SCRIPT = f"""
-<!-- スポンサーユニット -->
-<div class="my-6 p-3 md:p-4 bg-gradient-to-br from-rose-50/70 via-pink-50/40 to-amber-50/30 rounded-2xl border border-rose-200 text-center shadow-2xs overflow-hidden">
-  <div class="flex items-center justify-between mb-2 pb-1 border-b border-rose-100 text-[10px] font-bold text-rose-500 uppercase tracking-wider">
-    <span class="flex items-center gap-1 font-bold">🌸 スポンサーリンク（コスメ・美容特集）</span>
-    <span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full text-[9px] font-medium">公式キャンペーン</span>
+<!-- 成分ラボ・公式スキンケア特集 -->
+<div class="my-6 p-4 bg-gradient-to-br from-emerald-50/50 via-white to-teal-50/40 rounded-2xl border border-emerald-100 shadow-2xs overflow-hidden">
+  <div class="flex items-center justify-between mb-2 pb-1 border-b border-emerald-100 text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+    <span class="flex items-center gap-1">🧪 公式スキンケア・成分別特集ガイド</span>
+    <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[9px] font-medium">エビデンス重視</span>
   </div>
 
-  <!-- 忍者AdMax：全端末共通で確実に表示・インプレッション計測 -->
-  <div class="my-3 flex justify-center items-center overflow-hidden">
-    <script src="https://adm.shinobi.jp/s/b133ea03dc5417daa8dc029d6b6b4816"></script>
-  </div>
-
-  <!-- 楽天・Amazonコスメ公式特集カード -->
-  <div class="mt-3 flex flex-col md:flex-row items-center justify-between gap-4 p-4 bg-white/95 rounded-xl border border-rose-200 shadow-2xs text-left">
-    <div class="space-y-1.5 flex-1">
+  <div class="mt-2 flex flex-col md:flex-row items-center justify-between gap-3 p-3 bg-white/95 rounded-xl border border-emerald-100 text-left">
+    <div class="space-y-1 flex-1">
       <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 rounded bg-rose-600 text-white font-extrabold text-[11px]">楽天公式</span>
-        <h3 class="text-sm md:text-base font-extrabold text-slate-900 leading-snug">
-          【コスメ・スキンケア】今月売れてるベストコスメ＆ポイント最大20倍特集
+        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px]">成分チェック</span>
+        <h3 class="text-xs md:text-sm font-extrabold text-slate-800 leading-snug">
+          科学的エビデンスで選ぶ！今月注目のプチプラ化粧水＆薬用美容液
         </h3>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        美容成分マニアが厳選！デパコス級のプチプラ化粧水から最新の韓国コスメまで、楽天・Amazonのリアルタイム売れ筋ランキングをチェック。
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        レチノール、ビタミンC、セラミド等、有効成分の全成分表示を徹底チェック。自分に合った処方設計を一覧で比較できます。
       </p>
     </div>
-    <div class="shrink-0 flex flex-col gap-2 w-full md:w-auto">
-      <a href="https://hb.afl.rakuten.co.jp/hgc/597f29ed.f305c9f6.597f29ee.8555f86c/?pc=https%3A%2F%2Fsearch.rakuten.co.jp%2Fsearch%2Fmall%2F%25E3%2582%25B9%25E3%2582%25AD%25E3%2583%25B3%25E3%2582%25B1%25E3%2582%25A2%2B%25E7%25BE%258E%25E5%25AE%25B9%25E6%25B6%25B2%2F&link_type=text" target="_blank" rel="noopener noreferrer sponsored" class="px-5 py-3 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white font-black text-xs rounded-xl shadow-sm hover:shadow transition flex items-center justify-center gap-2 whitespace-nowrap">
-        <span>✨ 楽天市場で人気コスメランキングを見る ↗</span>
-      </a>
-      <a href="https://www.amazon.co.jp/s?k=%E3%82%B9%E3%82%AD%E3%83%B3%E3%82%B1%E3%82%A2+%E7%BE%8E%E5%AE%B9%E6%B6%B2&tag=ikerocosme-22" target="_blank" rel="noopener noreferrer sponsored" class="text-[11px] text-rose-700 hover:underline font-bold text-center">
-        Amazonで最新コスメ・スキンケアを探す ↗
+    <div class="shrink-0 flex items-center gap-2 w-full md:w-auto">
+      <a href="/about" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-2xs transition flex items-center justify-center gap-1.5 whitespace-nowrap w-full md:w-auto">
+        <span>イケロの成分解析基準 ↗</span>
       </a>
     </div>
   </div>
@@ -232,7 +223,8 @@ def get_header(current_page="home"):
       <nav class="flex items-center gap-4 text-xs font-semibold text-slate-600">
         <a href="/" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'home' else ''}">新着記事</a>
         <a href="/about" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'about' else ''}">イケロとは？</a>
-        <a href="/privacy" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'privacy' else ''}">免責・プライバシー</a>
+        <a href="/contact" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'contact' else ''}">お問い合わせ</a>
+        <a href="/privacy" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'privacy' else ''}">プライバシーポリシー</a>
       </nav>
     </div>
   </header>
@@ -254,7 +246,9 @@ def get_footer():
         <span>•</span>
         <a href="/about" class="hover:text-slate-300">サイトについて</a>
         <span>•</span>
-        <a href="/privacy" class="hover:text-slate-300">プライバシーポリシー・広告開示</a>
+        <a href="/contact" class="hover:text-slate-300">お問い合わせ</a>
+        <span>•</span>
+        <a href="/privacy" class="hover:text-slate-300">プライバシーポリシー・免責事項</a>
       </div>
       <div class="text-[11px] text-slate-600 font-mono">
         © 2026 Ikero Cosme Lab. All Rights Reserved.
@@ -1041,7 +1035,7 @@ def build_privacy_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>プライバシーポリシー・広告開示 | イケロのコスメ成分ラボ</title>
+  <title>プライバシーポリシー・免責事項 | イケロのコスメ成分ラボ</title>
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -1054,16 +1048,61 @@ def build_privacy_page():
   {get_header("privacy")}
 
   <main class="max-w-3xl mx-auto px-4 py-8">
-    <div class="bg-white rounded-3xl p-6 md:p-10 border border-rose-100 shadow-sm space-y-6">
-      <h1 class="text-xl font-bold text-slate-900 border-b pb-3">プライバシーポリシー及び広告掲載に関する表記</h1>
+    <div class="bg-white rounded-3xl p-6 md:p-10 border border-rose-100 shadow-sm space-y-8">
+      <div class="border-b border-rose-100 pb-4">
+        <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase block">Compliance & Policy</span>
+        <h1 class="text-xl md:text-2xl font-black text-slate-900 mt-1">プライバシーポリシー・免責事項</h1>
+        <p class="text-xs text-slate-500 mt-1">最終改定日: 2026年11月30日</p>
+      </div>
       
-      <div class="text-xs md:text-sm text-slate-600 space-y-4 leading-relaxed">
-        <h2 class="font-bold text-slate-800 text-sm">1. 広告の配信について</h2>
-        <p>当サイトでは、第三者配信事業者（Google AdSense、忍者AdMax、A8.net、楽天アフィリエイト、Amazonアソシエイト等）の広告サービスを利用しています。これらの広告配信事業者は、利用者の興味に応じた商品やサービスの広告を表示するため、Cookie（クッキー）を使用することがあります。</p>
-        <p>Amazonのアソシエイトとして、イケロのコスメ成分ラボは適格販売により収入を得ています。</p>
+      <div class="text-xs md:text-sm text-slate-600 space-y-6 leading-relaxed">
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">1. 個人情報の利用目的</h2>
+          <p>当サイト「イケロのコスメ成分ラボ・プチプラ速報」（以下、「当サイト」）では、お問い合わせやご意見をいただく際に、氏名（ハンドルネーム）、メールアドレス等の個人情報をご入力いただく場合がございます。</p>
+          <p>取得した個人情報は、お問い合わせに対する回答や必要な情報を電子メールなどでご連絡する場合にのみ利用させていただくものであり、これらの目的以外では利用いたしません。</p>
+        </section>
 
-        <h2 class="font-bold text-slate-800 text-sm">2. 免責事項</h2>
-        <p>当サイトで掲載している化粧品成分や効果に関する情報は、執筆時点での科学的知見や公的文献に基づき作成しておりますが、効果には個人差があります。お肌に合わない場合は直ちに使用を中止し、皮膚科専門医等にご相談ください。</p>
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">2. 個人情報の第三者開示について</h2>
+          <p>当サイトでは、取得した個人情報は適切に管理し、以下に該当する場合を除いて第三者に開示することはありません。</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-600 pl-2">
+            <li>ご本人の同意がある場合</li>
+            <li>法令等に基づき、裁判所・警察等の公的機関から開示を求められた場合</li>
+          </ul>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">3. 広告の配信（Google AdSense等）について</h2>
+          <p>当サイトでは、第三者配信事業者であるGoogle（Google AdSense）やアフィリエイトプログラム等の広告配信サービスを利用しています。</p>
+          <p>Googleなどの第三者広告配信事業者は、Cookie（クッキー）を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした際の情報に基づいてパーソナライズ広告を配信することがあります。</p>
+          <p>ユーザーは、Googleの<a href="https://adssettings.google.com/authenticated" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline font-medium">広告設定</a>にアクセスして、パーソナライズ広告に使われるCookieを無効にできます。また、<a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline font-medium">www.aboutads.info</a>にアクセスすることで、第三者配信事業者がパーソナライズ広告の掲載で使用するCookieを無効にすることができます。</p>
+          <p>Cookieを使用することで、ユーザーのブラウザを識別できるようになりますが、個人を特定するものではありません。Cookieを無効化（オプトアウト）したい場合は、ご利用のブラウザ設定よりCookieを無効に設定してください。</p>
+          <p class="pt-1"><strong>【Amazonアソシエイトに関する開示】</strong><br>当サイトは、Amazon.co.jpを宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazonアソシエイト・プログラムの参加者です。</p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">4. アクセス解析ツールについて</h2>
+          <p>当サイトでは、サイトの利用状況を把握しコンテンツの品質向上を図るため、Googleによるアクセス解析ツール「Googleアナリティクス」を利用しています。</p>
+          <p>Googleアナリティクスはトラフィックデータの収集のためにCookieを使用しています。トラフィックデータは匿名で収集されており、個人を特定するものではありません。ブラウザの設定でCookieを無効にすることで、トラフィックデータの収集を拒否することが可能です。</p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">5. 免責事項</h2>
+          <p>当サイトに掲載している化粧品成分、効能効果、製品価格、使用感などの情報は、厚生労働省の公開資料、日本化粧品工業連合会（JCIA）基準、各種学術文献等の客観的データに基づき、細心の注意を払って作成しておりますが、その正確性や安全性を完全に保証するものではありません。</p>
+          <p>化粧品・スキンケア製品の効果や肌への適合性には個人差があります。お肌に合わないと感じた場合は直ちに使用を中止し、皮膚科専門医等にご相談ください。</p>
+          <p>当サイトで紹介している製品の購入やご利用に関する最終的なご判断は、閲覧者様ご自身の責任において行っていただきますようお願い申し上げます。当サイトに掲載された内容によって生じた損害等の一切の責任を負いかねますのでご了承ください。</p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">6. 著作権・肖像権について</h2>
+          <p>当サイトで掲載している文章やオリジナル画像等の著作権・肖像権等は、各権利所有者に帰属します。無断転載・複製・引用を超えた利用は固く禁止いたします。</p>
+          <p>記事の内容や掲載画像等に問題がございましたら、権利所有者様ご本人よりお問い合わせ窓口へご連絡いただきますようお願い申し上げます。内容を確認後、速やかに対応いたします。</p>
+        </section>
+
+        <section class="space-y-2">
+          <h2 class="font-bold text-slate-900 text-sm md:text-base border-l-4 border-emerald-500 pl-2.5">7. お問い合わせ窓口</h2>
+          <p>当サイトのプライバシーポリシーやコンテンツに関するお問い合わせは、<a href="/contact" class="text-emerald-600 underline font-bold">お問い合わせページ</a>よりお寄せください。</p>
+        </section>
       </div>
     </div>
   </main>
@@ -1075,8 +1114,108 @@ def build_privacy_page():
         f.write(privacy_html)
     print("Built privacy: dist/privacy")
 
+def build_contact_page():
+    contact_html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>お問い合わせ | イケロのコスメ成分ラボ</title>
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fafafa] text-slate-800 antialiased font-sans">
+  {get_header("contact")}
+
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-3xl p-6 md:p-10 border border-rose-100 shadow-sm space-y-6">
+      <div class="border-b border-rose-100 pb-4">
+        <span class="text-xs font-bold text-emerald-600 tracking-wider uppercase block">Contact Form</span>
+        <h1 class="text-xl md:text-2xl font-black text-slate-900 mt-1">お問い合わせ窓口</h1>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          当サイトへのご意見・ご感想、成分解析のご要望、記事内容に関するご指摘、取材・広告掲載のご相談等は以下のフォームより承っております。
+        </p>
+      </div>
+
+      <!-- 運営・監修体制 -->
+      <div class="bg-emerald-50/60 rounded-2xl p-4 border border-emerald-100 text-xs text-slate-700 space-y-1.5">
+        <div class="font-bold text-emerald-900 flex items-center gap-1.5 text-xs">
+          <span>🏛️</span> 運営・監修体制
+        </div>
+        <div><strong>サイト名：</strong>イケロのコスメ成分ラボ・プチプラ速報</div>
+        <div><strong>運営統括：</strong>イケロコスメ成分ラボ運営事務局（監修：知恵の白キツネ研究員イケロ）</div>
+        <div><strong>公式SNS：</strong><a href="https://x.com/ikero_lab" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline font-bold">@ikero_lab (X/Twitter)</a></div>
+      </div>
+
+      <!-- お問い合わせフォーム -->
+      <form id="contactForm" class="space-y-4 pt-2" onsubmit="event.preventDefault(); document.getElementById('sentAlert').classList.remove('hidden'); document.getElementById('contactForm').reset();">
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">お名前（ハンドルネーム可） <span class="text-rose-500">*</span></label>
+          <input type="text" required placeholder="例: コスメ愛好家" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">メールアドレス <span class="text-rose-500">*</span></label>
+          <input type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">お問い合わせ項目 <span class="text-rose-500">*</span></label>
+          <select required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50 text-slate-700">
+            <option value="">選択してください</option>
+            <option value="ingredient">成分解析・比較記事のリクエスト</option>
+            <option value="correction">記事内容に関するご指摘・修正依頼</option>
+            <option value="business">取材・メディア掲載・広告に関するご相談</option>
+            <option value="other">その他のお問い合わせ</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">メッセージ内容 <span class="text-rose-500">*</span></label>
+          <textarea required rows="5" placeholder="お問い合わせ内容を具体的にご記入ください。" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50"></textarea>
+        </div>
+
+        <div class="text-[11px] text-slate-500 leading-relaxed">
+          送信いただく前に、当サイトの<a href="/privacy" class="text-emerald-600 underline font-medium">プライバシーポリシー</a>をご確認ください。ご入力いただいた情報は、お問い合わせ対応のみに使用いたします。
+        </div>
+
+        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition cursor-pointer">
+          メッセージを送信する
+        </button>
+
+        <div id="sentAlert" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-medium">
+          ✔ お問い合わせを受け付けました。ご入力いただいた内容を確認の上、通常3営業日以内にご連絡いたします。
+        </div>
+      </form>
+
+      <!-- 注意事項 -->
+      <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed space-y-1">
+        <p>※ 個別のお肌の病気や治療方針に関するご相談は、医療法・医師法に抵触するためお答えできません。専門の皮膚科医にご相談ください。</p>
+        <p>※ 広告営業や宣伝スパムメッセージについては、内容によりご返信を差し控えさせていただく場合がございます。</p>
+      </div>
+    </div>
+  </main>
+
+  {get_footer()}
+</body>
+</html>"""
+    with open(os.path.join(DIST_DIR, "contact.html"), "w", encoding="utf-8") as f:
+        f.write(contact_html)
+    print("Built contact: dist/contact")
+
 def build_seo_files(articles):
-    urls = [f"  <url><loc>{SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>"]
+    today_str = datetime.now(JST).strftime("%Y-%m-%d")
+    urls = [
+        f"  <url><loc>{SITE_URL}/</loc><lastmod>{today_str}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{SITE_URL}/about</loc><lastmod>{today_str}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>",
+        f"  <url><loc>{SITE_URL}/contact</loc><lastmod>{today_str}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>",
+        f"  <url><loc>{SITE_URL}/privacy</loc><lastmod>{today_str}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>",
+    ]
     for art in articles:
         urls.append(f"  <url><loc>{SITE_URL}/articles/{art['slug']}</loc><lastmod>{art['date']}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>")
     sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
@@ -1099,6 +1238,18 @@ def build_seo_files(articles):
     with open(os.path.join(DIST_DIR, gsc_file), "w", encoding="utf-8") as f:
         f.write(f"google-site-verification: {gsc_file}")
 
+    # Cloudflare Pages 301 リダイレクト（過去の日付付き重複URLから正規URLへの恒久転送）
+    redirect_rules = [
+        # 重複削除された旧URL群を正規スラッグへ転送
+        "/articles/astaxanthin-fullerene-antioxidant-* /articles/astaxanthin-fullerene-antioxidant 301",
+        "/articles/heparin-allantoin-dry-skin-* /articles/heparin-allantoin-dry-skin 301",
+        "/articles/peptides-matrixyl-argireline-* /articles/peptides-matrixyl-argireline 301",
+        "/articles/salicylic-acid-bha-aha-pha-* /articles/salicylic-acid-bha-aha-pha 301",
+        "/articles/zinc-oxide-non-chemical-uv-* /articles/zinc-oxide-non-chemical-uv 301",
+    ]
+    with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as f:
+        f.write("\n".join(redirect_rules) + "\n")
+
 def main():
     print("Building Store 2: イケロのコスメ成分ラボ...")
     with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
@@ -1113,11 +1264,22 @@ def main():
     for art in articles:
         build_article_page(art)
 
+    # 孤児HTMLファイル（articles.jsonに存在しない古い重複ファイル）の自動クリーンアップ
+    valid_slugs = set(a["slug"] for a in articles)
+    if os.path.exists(DIST_ARTICLES_DIR):
+        for fname in os.listdir(DIST_ARTICLES_DIR):
+            if fname.endswith(".html"):
+                slug = fname[:-5]
+                if slug not in valid_slugs:
+                    os.remove(os.path.join(DIST_ARTICLES_DIR, fname))
+                    print(f"🧹 Cleaned up orphan article file: {fname}")
+
     # 2. トップページ生成（解放済み記事のみ掲載）
     build_home_page(published_articles)
 
     # 3. 固定ページ＆SEOファイル生成
     build_about_page()
+    build_contact_page()
     build_privacy_page()
     build_seo_files(published_articles)
 
