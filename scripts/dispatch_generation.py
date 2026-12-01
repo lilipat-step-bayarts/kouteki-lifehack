@@ -75,6 +75,14 @@ def determine_target_store(now_jst):
     if 22 <= h or h < 3:
         return "store3"
 
+    # 1.5 ソラ（Store 5・英語圏インバウンド）の欧米Xピーク枠判定
+    # - 08:45 JST枠（08:25〜09:15 JST）: 米国夜ピーク（09:00 JST投稿 = NY 19:00 / LA 16:00）
+    # - 21:45 JST枠（21:40〜21:59 JST）: 米欧ダブルピーク（22:00 JST投稿 = NY 08:00 / ロンドン 13:00 / パリ 14:00）
+    if (h == 8 and m >= 25) or (h == 9 and m <= 15):
+        return "store5"
+    if h == 21 and m >= 40:
+        return "store5"
+
     # 2. ほぽりん（Store 1）とイケロ（Store 2）の30分ずらし判定
     # ほぽりん目標: 06:53, 09:53, 12:12, 17:53, 20:53 JST
     # イケロ目標  : 07:23, 10:23, 12:42, 18:23, 21:23 JST
@@ -98,7 +106,7 @@ def determine_target_store(now_jst):
         target = "store2"
     elif (h == 20 and m >= 30) or (h == 21 and m < 8):
         target = "store1"
-    elif (h == 21 and 8 <= m <= 55):
+    elif (h == 21 and 8 <= m < 40):
         target = "store2"
     else:
         # 分が25分以降ならイケロ、それ以外はほぽりん
