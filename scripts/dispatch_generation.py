@@ -155,6 +155,14 @@ def generate_store4():
     run_command(["python3", "store4/scripts/build_site.py"])
 
 
+def generate_store5():
+    print("\n=======================================================")
+    print("🐦 【Store 5: ソラ】Sora's Japan Notebook 記事生成＆ビルド")
+    print("=======================================================")
+    run_command(["python3", "store5/scripts/generate_articles.py"])
+    run_command(["python3", "store5/scripts/build_site.py"])
+
+
 def set_github_output(name, value):
     gh_output = os.environ.get("GITHUB_OUTPUT")
     if gh_output and os.path.exists(gh_output):
@@ -167,7 +175,7 @@ def main():
     parser = argparse.ArgumentParser(description="時間帯別 記事自動生成・ビルド ディスパッチャー")
     parser.add_argument(
         "--target",
-        choices=["auto", "store1", "store2", "store3", "store4", "all"],
+        choices=["auto", "store1", "store2", "store3", "store4", "store5", "all"],
         default="auto",
         help="対象店舗（auto: 現在時刻JSTから該当店舗を自動判定）"
     )
@@ -196,6 +204,9 @@ def main():
     if target in ["store4", "all"]:
         generate_store4()
         updated_stores.append("store4")
+    if target in ["store5", "all"]:
+        generate_store5()
+        updated_stores.append("store5")
 
     # GitHub Actions向け環境変数を出力
     set_github_output("target_store", target)
@@ -203,6 +214,7 @@ def main():
     set_github_output("store2_updated", "true" if "store2" in updated_stores else "false")
     set_github_output("store3_updated", "true" if "store3" in updated_stores else "false")
     set_github_output("store4_updated", "true" if "store4" in updated_stores else "false")
+    set_github_output("store5_updated", "true" if "store5" in updated_stores else "false")
 
     print(f"\n🎉 ディスパッチ完了！ 更新対象: {', '.join(updated_stores)}")
 

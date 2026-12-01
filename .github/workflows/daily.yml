@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: '生成対象店舗 (auto: 現在JST時刻から自動判定, store1, store2, store3, store4, all)'
+        description: '生成対象店舗 (auto: 現在JST時刻から自動判定, store1, store2, store3, store4, store5, all)'
         required: false
         default: 'auto'
         type: choice
@@ -30,6 +30,7 @@ on:
           - store2
           - store3
           - store4
+          - store5
           - all
 
 permissions:
@@ -71,6 +72,7 @@ jobs:
           STORE2_UPDATED: ${{ steps.dispatch.outputs.store2_updated }}
           STORE3_UPDATED: ${{ steps.dispatch.outputs.store3_updated }}
           STORE4_UPDATED: ${{ steps.dispatch.outputs.store4_updated }}
+          STORE5_UPDATED: ${{ steps.dispatch.outputs.store5_updated }}
         run: |
           # 1号店 (kouteki-lifehack)
           if [ "$STORE1_UPDATED" = "true" ]; then
@@ -112,11 +114,18 @@ jobs:
             (cd store4 && npx wrangler pages deploy dist --project-name=buzzhack-zeus --branch=main --commit-dirty=true || true)
           fi
 
+          # 5号店 (sora-japan-notebook)
+          if [ "$STORE5_UPDATED" = "true" ]; then
+            echo "🚀 Store 5 (ソラ / Sora's Japan Notebook) をデプロイします..."
+            (cd store5 && npx wrangler pages project create sora-japan-notebook --production-branch=main 2>/dev/null || true)
+            (cd store5 && npx wrangler pages deploy dist --project-name=sora-japan-notebook --branch=main --commit-dirty=true || true)
+          fi
+
       # X（旧Twitter）への投稿・フォロー・片思い解除は別PCのローカルブラウザ自動運用（local_pc_x_automation/）へ完全移行済（API課金 $0.00）
 
       - name: 生成した記事・ビルド成果物・投稿履歴をGitHubに自動コミット＆保存
         run: |
           git config --global user.name "Hoporin AutoBot"
           git config --global user.email "bot@kouteki-lifehack.pages.dev"
-          git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ 2>/dev/null || true
-          git diff --staged --quiet || (git commit -m "chore(auto): 1〜4号店の記事更新＆本番デプロイ同期 [skip ci]" && git push)
+          git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ store5/articles/ store5/dist/ 2>/dev/null || true
+          git diff --staged --quiet || (git commit -m "chore(auto): 1〜5号店の記事更新＆本番デプロイ同期 [skip ci]" && git push)
