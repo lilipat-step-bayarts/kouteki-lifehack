@@ -45,7 +45,7 @@ AIRALO_URL = os.environ.get("STORE5_AIRALO_URL", "https://www.airalo.com/japan-e
 UBIGI_URL = os.environ.get("STORE5_UBIGI_URL", "https://cellulardata.ubigi.com/rates-and-coverage/japan-data-plans/")
 
 # View Ads (Google AdSense / Mediavine ready)
-ADSENSE_CLIENT_ID = os.environ.get("STORE5_ADSENSE_CLIENT_ID", "")
+ADSENSE_CLIENT_ID = os.environ.get("STORE5_ADSENSE_CLIENT_ID", "ca-pub-3133098627249534")
 X_HANDLE = os.environ.get("STORE5_X_HANDLE", "")  # e.g. "@sora_japan_note"
 
 # Travelpayouts Drive (Auto-monetizes Viator, GetYourGuide, Klook, Airalo, etc. across every page)
@@ -78,21 +78,25 @@ def build_tour_links(search_query: str) -> dict:
     return {"viator": viator, "gyg": gyg, "klook": klook}
 
 
+ADSENSE_SLOT_ID = os.environ.get("STORE5_ADSENSE_SLOT_ID", "")
+
+
 def render_ad_slot(slot_label: str) -> str:
-    """Render clean AdSense slot if configured, otherwise an unobtrusive placeholder comment."""
-    if ADSENSE_CLIENT_ID:
+    """Render manual AdSense unit only when slot ID is configured; otherwise Auto Ads via <head> handles placement cleanly."""
+    if ADSENSE_CLIENT_ID and ADSENSE_SLOT_ID:
         return f"""
         <div class="ad-slot" aria-label="Advertisement">
           <div class="ad-slot-label">Advertisement</div>
           <ins class="adsbygoogle"
                style="display:block"
                data-ad-client="{html.escape(ADSENSE_CLIENT_ID)}"
+               data-ad-slot="{html.escape(ADSENSE_SLOT_ID)}"
                data-ad-format="auto"
                data-full-width-responsive="true"></ins>
           <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>
         </div>
         """
-    return f"<!-- Display Ad Slot Ready ({html.escape(slot_label)}): Set STORE5_ADSENSE_CLIENT_ID to activate -->"
+    return f"<!-- Google AdSense Auto Ads active via <head>; set STORE5_ADSENSE_SLOT_ID for manual slot ({html.escape(slot_label)}) -->"
 
 
 def render_adsense_head() -> str:
@@ -384,12 +388,12 @@ a:hover { color: var(--vermilion); }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 0.88rem;
+  gap: 18px;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
-.nav-links a { color: var(--ink); }
+.nav-links a { color: var(--ink); white-space: nowrap; }
 .nav-links a:hover { color: var(--vermilion); }
 
 .nav-toggle {
@@ -1937,6 +1941,12 @@ def build_seo_files(articles: list, today_str: str):
     robots = f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
     with open(os.path.join(DIST_DIR, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(robots)
+
+    if ADSENSE_CLIENT_ID:
+        pub_id = ADSENSE_CLIENT_ID.replace("ca-", "")
+        ads_txt = f"google.com, {pub_id}, DIRECT, f08c47fec0942fa0\n"
+        with open(os.path.join(DIST_DIR, "ads.txt"), "w", encoding="utf-8") as f:
+            f.write(ads_txt)
 
     rss_items = []
     for art in articles[:20]:

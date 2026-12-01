@@ -318,40 +318,86 @@ def call_gemini_api(prompt, api_key):
 
 
 
-def generate_article_with_gemini(existing_titles, api_key):
-    """Gemini APIを活用して、知恵の白キツネ・イケロ視点の専門コスメ科学記事を生成"""
+def extract_ingredient_key(text: str) -> str:
+    """記事タイトル・スラッグから主要成分キーを抽出し、同一成分の重複量産を防止する"""
+    t = (text or "").lower()
+    mapping = [
+        ("azelaic", ["azelaic", "アゼライン酸"]),
+        ("ectoin", ["ectoin", "エクトイン"]),
+        ("ceramide", ["ceramide", "セラミド"]),
+        ("fulvic", ["fulvic", "フルボ酸"]),
+        ("ferulic", ["ferulic", "フェルラ酸"]),
+        ("copper-peptide", ["copper", "ghk-cu", "銅ペプチド", "トリペプチド-1銅"]),
+        ("resveratrol", ["resveratrol", "レスベラトロール"]),
+        ("idebenone", ["idebenone", "イデベノン"]),
+        ("glutathione", ["glutathione", "グルタチオン"]),
+        ("glycylglycine", ["glycylglycine", "グリシルグリシン"]),
+        ("cica", ["cica", "centella", "madecassoside", "マデカッソシド", "ツボクサ"]),
+        ("bakuchiol", ["bakuchiol", "バクチオール"]),
+        ("carnosine", ["carnosine", "カルノシン"]),
+        ("exosome", ["exosome", "エクソソーム"]),
+        ("niacinamide", ["niacinamide", "ナイアシンアミド"]),
+        ("tranexamic", ["tranexamic", "トラネキサム酸"]),
+        ("kojic", ["kojic", "コウジ酸"]),
+        ("pdrn", ["pdrn", "サーモン"]),
+        ("retinol", ["retinol", "レチノール"]),
+        ("arbutin", ["arbutin", "アルブチン"]),
+        ("panthenol", ["panthenol", "パンテノール"]),
+        ("heparin", ["heparin", "ヘパリン"]),
+        ("astaxanthin", ["astaxanthin", "アスタキサンチン"]),
+        ("polyglutamic", ["polyglutamic", "ポリグルタミン酸"]),
+        ("silymarin", ["silymarin", "シリマリン"]),
+        ("melatonin", ["melatonin", "メラトニン"]),
+        ("proxylane", ["proxylane", "プロキシレン"]),
+        ("placenta", ["placenta", "プラセンタ"]),
+        ("ubiquinone", ["ubiquinone", "coq10", "コエンザイム"]),
+        ("succinic", ["succinic", "コハク酸"]),
+        ("gluconolactone", ["gluconolactone", "グルコノラクトン"]),
+        ("glycyrrhizic", ["glycyrrhizic", "グリチルリチン酸"]),
+    ]
+    for key, kws in mapping:
+        if any(k in t for k in kws):
+            return key
+    return ""
+
+
+def generate_article_with_gemini(existing_titles, existing_slugs, api_key):
+    """Gemini APIを活用して、知恵の白キツネ・イケロ視点の専門コスメ科学記事を生成（重複防止・薬機法＆AdSense準拠）"""
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
-    recent_titles_str = "\n".join([f"- {t}" for t in existing_titles[:40]])
+    all_titles_str = "\n".join([f"- {t}" for t in existing_titles])
 
     prompt = f"""あなたはコスメ成分ラボ・プチプラ速報のメインキャラクター「知恵の白キツネ研究員・イケロ」🦊です。
 【重要注意】あなたは「白キツネ（白狐）」です。絶対にフクロウや鳥にしないでください。語尾や口調は知性的で読者に寄り添う研究員スタイル（語尾アイコン: 🦊✨）です。
 
-厚労省承認の医薬部外品有効成分、日本化粧品技術者会（SCCJ）や皮膚科学会等のエビデンスに基づく「専門的なスキンケア成分・科学的処方解析・デパコス級プチプラ比較」について、超有益な最新解説記事を1件作成してください。
+厚労省承認の医薬部外品有効成分、日本化粧品技術者会（SCCJ）や皮膚科学会等のエビデンスに基づく「専門的なスキンケア成分・科学的処方解析・デパコス級プチプラ比較」について、読者にとって独自価値の高い専門解説記事を1件作成してください。
 
-【厳守ルール】
-1. 【重複絶対禁止】以下の「既存記事タイトル一覧」にある成分・テーマとは絶対に被らない、未執筆の専門成分・処方比較を取り上げてください。
---- 既存記事一覧 ---
-{recent_titles_str}
+【厳守ルール（Google AdSense審査＆薬機法完全準拠）】
+1. 【成分重複の絶対禁止】以下の「全既存記事一覧」にすでに登場している主成分は絶対に取り上げないでください！まだ一度も扱っていない新しい成分・処方テーマを選んでください。
+--- 全既存記事一覧（{len(existing_titles)}件・すべて除外対象） ---
+{all_titles_str}
 --------------------
-2. 実在する正確な化粧品成分（INCI名・表示名称）・薬理機序に基づき執筆してください（架空の成分は厳禁）。
-   取り上げ可能な成分例: アゼライン酸、グルタチオン、PDRN（ポリデオキシリボヌクレオチド）、エクソソーム、グリシルグリシン、トラネキサム酸、ナイアシンアミド、ヒト型セラミド（EOP/NP/AP）、コウジ酸、アルブチン、CICA（マデカッソシド）、バクチオール、ヘパリン類似物質、イデベノン、エクトイン、レスベラトロール、ヒアルロン酸クロスポリマー等。
-3. デパコスとプチプラの処方差、角質層への浸透機序、全成分表示の裏読みテクニック、失敗しない活用ルール3選（🦊✨）を含めてください。
-4. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクト（マークダウンのコードブロックなし）として出力してください。
+2. 未執筆の新しい実在成分の例（既存一覧にないものから選択）：
+   スクワラン、ビタミンE誘導体（トコフェロール）、リン酸アスコルビルMg、フラーレン単体、セラミド類似体（スフィンゴ脂質）、尿素、アミノ酸（NMF・PCA-Na）、カモミラET、4MSK、ルシノール、エラグ酸、ビタミンK、カフェイン（目元ケア）、マンデル酸、乳酸、アデノシン、β-グルカン、シロキクラゲ多糖体、ヒアルロン酸Naと加水分解ヒアルロン酸の分子量比較、紫外線吸収剤と散乱剤の処方バランス 等。
+3. 【薬機法・YMYL安全表現の徹底】
+   - 以下のNG表現はタイトル・本文ともに絶対に使用禁止：「治る」「根絶」「特効薬」「皮膚科不要」「若返り」「細胞を修復・強制生成・強制起動」「騙されるな」「捨てろ」「闇」「絶対」。
+   - 化粧品の作用範囲は「角質層まで」「保湿」「キメを整える」「乾燥による小じわを目立たなくする」「年齢に応じたエイジングケア」など、薬機法に沿った誠実かつ科学的な表現にしてください。
+4. 本文（markdown_content）は **2,000文字以上** の充実したオリジナル構成にしてください。
+5. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクト（マークダウンのコードブロックなし）として出力してください。
 
 【出力JSONフォーマット】
 {{
-  "slug": "英数字ハイフンのみのユニークなスラッグ（例: azelaic-acid-sebum-acne-barrier）",
-  "title": "【読者の目を引くフック】成分名と科学的効果（35〜55文字程度）",
-  "category": "カテゴリ名（例: 美白・透明感, 毛穴・くすみ対策, エイジング・再生医療, 高保湿・バリア機能, 肌荒れ鎮静, 角質ケア・ピーリング）",
-  "tags": ["成分名", "悩みタグ", "スキンケア", "プチプラ比較", "科学解説"],
-  "summary": "要約（100〜180文字程度。白キツネ研究員イケロの視点）",
-  "reading_time": 4,
+  "slug": "英数字ハイフンのみのユニークなスラッグ（例: squalane-oil-moisture-barrier-science）",
+  "title": "【科学的で誠実なフック】成分名と働き（32〜50文字程度・誇張禁止）",
+  "category": "カテゴリ名（例: 美白・透明感, 毛穴・くすみ対策, エイジングケア, 高保湿・バリア機能, 肌荒れ予防, 角質ケア）",
+  "tags": ["成分名", "悩みタグ", "スキンケア", "成分解析", "処方比較"],
+  "summary": "要約（100〜180文字程度。白キツネ研究員イケロの知的な解説）",
+  "reading_time": 5,
   "featured": true,
-  "icon": "成分に合った絵文字（例: 🍊, 💧, 🌿, 🛡️, 🧪, 🍶, ⚡）",
-  "contrast_top": "サムネ上段：世間のコスメの思い込み・悩みフレーズ（例: 「レチノールで肌がボロボロ…」）（15〜22文字程度）",
-  "contrast_bottom": "サムネ下段：科学的エビデンス・衝撃のパンチライン（例: 皮剥けゼロでハリ再生！？）（12〜18文字程度）",
-  "contrast_sub": "サムネサブ帯：成分の核心・選び方（例: ◆ 青い美容液『GHK-Cu銅ペプチド』の創傷治癒メカニズム）（20〜32文字程度）",
-  "markdown_content": "# タイトル\\n\\nリード文（読者の悩みと成分の革新性）...\\n\\n---\\n\\n## 1. 科学的根拠（エビデンス）と成分メカニズム\\n\\nエビデンス解説...\\n\\n| 比較項目 | 一般的な市販品・旧処方 | イケロ推奨・最新サイエンス処方 | 科学的な判定 |\\n| :--- | :--- | :--- | :--- |\\n| **主成分の純度・配合設計** | 微量配合または安定化不十分 | 高純度・最適pH・浸透設計 | **成分本来の力を最大化** |\\n| **肌への刺激と相性** | 合成香料・着色料で肌負担 | 敏感肌パッチテスト済み・無添加処方 | **毎日の継続使用に安心** |\\n| **コストパフォーマンス** | ブランド広告費が価格の大半 | 原料・処方に費用を集中 | **圧倒的な費用対効果** |\\n\\n詳細な作用機序の解説...\\n\\n---\\n\\n## 2. 知恵の白キツネ・イケロが教える「失敗しない活用ルール」3選\\n\\n1. **全成分表示の裏読みポイント:**\\n   具体的な選び方の基準を解説。\\n2. **相乗効果を生む併用成分・NGな組み合わせ:**\\n   併用すべき成分や注意点。\\n3. **肌のターンオーバーを見据えた継続ルール:**\\n   正しい使用頻度や期間のアドバイス🦊✨\\n"
+  "icon": "成分に合った絵文字（例: 🍊, 💧, 🌿, 🛡️, 🧪, 🍶, ✨）",
+  "contrast_top": "サムネ上段：よくあるスキンケアの疑問（15〜22文字程度）",
+  "contrast_bottom": "サムネ下段：科学的視点からの要点（12〜18文字程度）",
+  "contrast_sub": "サムネサブ帯：成分の核心・選び方（20〜32文字程度）",
+  "markdown_content": "# タイトル\\n\\nリード文...\\n\\n---\\n\\n## 1. 科学的根拠（エビデンス）と成分メカニズム\\n\\nエビデンス解説（角質層での働き・処方設計の違い）...\\n\\n| 比較項目 | 一般的な処方 | 成分重視の設計 | チェックポイント |\\n| :--- | :--- | :--- | :--- |\\n| **主成分の設計** | ... | ... | ... |\\n\\n---\\n\\n## 2. 知恵の白キツネ・イケロが教える「失敗しない選び方」3選\\n\\n1. **全成分表示の確認ポイント:** ...\\n2. **相性の良い併用成分と注意点:** ...\\n3. **日々のスキンケアへの取り入れ方:** ...🦊✨\\n"
 }}
 """
     return call_gemini_api(prompt, api_key)
@@ -386,6 +432,7 @@ def main():
 
     seen_titles = set()
     seen_slugs = set()
+    seen_ingredients = set()
     cleaned_articles = []
 
     for art in existing_articles:
@@ -394,6 +441,9 @@ def main():
         if title not in seen_titles and slug not in seen_slugs:
             seen_titles.add(title)
             seen_slugs.add(slug)
+            ing_key = extract_ingredient_key(f"{slug} {title}")
+            if ing_key:
+                seen_ingredients.add(ing_key)
             cleaned_articles.append(art)
 
     now_jst = datetime.now(JST)
@@ -403,30 +453,34 @@ def main():
         if not cur_slot:
             print(f"⏸️ [Store 2] 現在（{now_jst.strftime('%H:%M')} JST）は深夜・早朝のため生成をスキップします。")
             return
-        slot_exists = any(a.get("date") == TODAY_STR and a.get("slot") == cur_slot for a in cleaned_articles)
-        if slot_exists:
-            print(f"ℹ️ [Store 2] 本日 {TODAY_STR} の {slot_desc} はすでに生成済みです。重複生成を防止するためスキップします。")
+        # AdSense審査対策：1日最大1記事に制御し、不自然な大量AI生成スパム判定を回避
+        today_count = sum(1 for a in cleaned_articles if a.get("date") == TODAY_STR)
+        if today_count >= 1:
+            print(f"ℹ️ [Store 2] 本日 {TODAY_STR} はすでに記事生成済み（{today_count}件）のため、品質維持のためスキップします。")
             return
 
     added_count = 0
 
-    # 2. Gemini API連携によるAI新着記事生成（定型文廃止）
+    # 2. Gemini API連携によるAI新着記事生成（重複成分ブロック付き）
     if GEMINI_API_KEY:
         print("🚀 [Store 2: イケロ] Gemini API連携によるAI新着コスメ記事生成を開始します...")
         try:
-            ai_article = generate_article_with_gemini(list(seen_titles), GEMINI_API_KEY)
+            ai_article = generate_article_with_gemini(list(seen_titles), list(seen_slugs), GEMINI_API_KEY)
             if ai_article and isinstance(ai_article, dict):
                 slug = ai_article.get("slug") or f"cosme-science-{TODAY_STR}-{int(time.time())}"
                 slug = re.sub(r"[^a-zA-Z0-9\-]", "-", slug).strip("-").lower()
                 ai_article["slug"] = slug
                 title = ai_article.get("title", "")
+                new_ing_key = extract_ingredient_key(f"{slug} {title}")
 
-                if title and title not in seen_titles and slug not in seen_slugs:
+                if new_ing_key and new_ing_key in seen_ingredients:
+                    print(f"🛡️ [重複成分ブロック] '{new_ing_key}' は既存記事と重複するため追加を中止しました: {title}")
+                elif title and title not in seen_titles and slug not in seen_slugs:
                     if "date" not in ai_article or not ai_article["date"]:
                         ai_article["date"] = TODAY_STR
                     ai_article["slot"] = cur_slot or "slot1"
                     if "reading_time" not in ai_article:
-                        ai_article["reading_time"] = 4
+                        ai_article["reading_time"] = 5
                     if "featured" not in ai_article:
                         ai_article["featured"] = True
                     if "icon" not in ai_article:
@@ -443,7 +497,9 @@ def main():
 
                     seen_titles.add(title)
                     seen_slugs.add(slug)
-                    cleaned_articles.append(ai_article)
+                    if new_ing_key:
+                        seen_ingredients.add(new_ing_key)
+                    cleaned_articles.insert(0, ai_article)
                     added_count += 1
                     print(f"✨ [Store 2 Gemini AI新着記事生成成功] {title[:36]}... (Slug: {slug}, Slot: {ai_article['slot']})")
         except Exception as e:

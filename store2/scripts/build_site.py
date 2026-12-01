@@ -633,10 +633,10 @@ def build_article_page(article_meta):
       <!-- 物販アフィリエイトカード（高成約導線） -->
       {affiliate_card}
 
-      <!-- 一次情報・公的/業界データベース引用元（E-E-A-T対策） -->
+      <!-- 一次情報・公的/業界データベース引用元＆薬機法免責（E-E-A-T対策） -->
       <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1.5">
-        <div class="font-bold text-slate-800">🔬 一次情報・化粧品成分リファレンス</div>
-        <p class="text-slate-500 leading-relaxed">当ラボの記事は、薬機法（旧薬事法）および化粧品全成分表示ルールに基づき、以下の公的機関・業界団体の公開情報を参照して作成しています。</p>
+        <div class="font-bold text-slate-800">🔬 一次情報・化粧品成分リファレンスおよび免責事項</div>
+        <p class="text-slate-500 leading-relaxed">当ラボの記事は、薬機法および化粧品全成分表示ルールに基づき、公的機関・業界団体の公開情報を参照して作成しています。本記事は一般的な化粧品成分の科学的知見を解説するものであり、特定の疾患の診断・治療を目的とするものではありません。化粧品の作用範囲は角質層までとなります。お肌に異常が生じた場合や肌トラブルが続く場合は、皮膚科専門医にご相談ください。</p>
         <div class="flex flex-wrap gap-3 pt-1">
           <a href="https://www.jcia.org/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-medium">
             日本化粧品工業連合会（JCIA）成分表示名称 ↗
@@ -648,8 +648,6 @@ def build_article_page(article_meta):
       </div>
 
       {IKERO_AUTHOR_CARD}
-
-      {NINJA_AD_SCRIPT}
 
       <!-- シェア & フォロー & 戻る -->
       <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -790,8 +788,6 @@ def build_home_page(articles):
 
   <!-- メインコンテンツ -->
   <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
-    {NINJA_AD_SCRIPT}
-
     <!-- 👑 イケロの殿堂入り・成分別プチプラ比較特設バナー -->
     <section class="p-6 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white rounded-3xl shadow-lg relative overflow-hidden">
       <div class="space-y-4">
@@ -819,15 +815,15 @@ def build_home_page(articles):
             </div>
             <span class="text-[11px] font-bold text-yellow-300 mt-2">比較を読む →</span>
           </a>
-          <a href="/articles/niacinamide-whitening-dupe" class="p-3.5 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 rounded-2xl transition flex flex-col justify-between group">
+          <a href="/articles/niacinamide-wrinkle-whitening-science" class="p-3.5 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 rounded-2xl transition flex flex-col justify-between group">
             <div class="space-y-1">
               <span class="text-[10px] font-black px-2 py-0.5 rounded bg-teal-300 text-slate-950">美白・くすみ</span>
-              <h3 class="text-xs font-bold text-white group-hover:text-teal-200">ナイアシンアミド5%配合神3選</h3>
-              <p class="text-[10px] text-emerald-100 line-clamp-2">デパコス激似とバズった1,000円台の医薬部外品を厳選</p>
+              <h3 class="text-xs font-bold text-white group-hover:text-teal-200">ナイアシンアミドの科学解説</h3>
+              <p class="text-[10px] text-emerald-100 line-clamp-2">シワ改善と美白の二刀流メカニズムとプチプラ医薬部外品の選び方</p>
             </div>
-            <span class="text-[11px] font-bold text-yellow-300 mt-2">比較を読む →</span>
+            <span class="text-[11px] font-bold text-yellow-300 mt-2">解説を読む →</span>
           </a>
-          <a href="/articles/ceramide-skin-barrier-guide" class="p-3.5 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 rounded-2xl transition flex flex-col justify-between group">
+          <a href="/articles/human-type-ceramide-barrier-lamellar-structure" class="p-3.5 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/20 rounded-2xl transition flex flex-col justify-between group">
             <div class="space-y-1">
               <span class="text-[10px] font-black px-2 py-0.5 rounded bg-cyan-300 text-slate-950">冬の重度乾燥</span>
               <h3 class="text-xs font-bold text-white group-hover:text-cyan-200">ヒト型セラミド名品化粧水</h3>
@@ -1239,7 +1235,7 @@ def build_seo_files(articles):
     with open(os.path.join(DIST_DIR, gsc_file), "w", encoding="utf-8") as f:
         f.write(f"google-site-verification: {gsc_file}")
 
-    # Cloudflare Pages 301 リダイレクト（過去の日付付き重複URLから正規URLへの恒久転送）
+    # Cloudflare Pages 301 リダイレクト（過去の日付付き重複URL・重複成分統合URLから正規URLへの恒久転送）
     redirect_rules = [
         # 重複削除された旧URL群を正規スラッグへ転送
         "/articles/astaxanthin-fullerene-antioxidant-* /articles/astaxanthin-fullerene-antioxidant 301",
@@ -1248,6 +1244,15 @@ def build_seo_files(articles):
         "/articles/salicylic-acid-bha-aha-pha-* /articles/salicylic-acid-bha-aha-pha 301",
         "/articles/zinc-oxide-non-chemical-uv-* /articles/zinc-oxide-non-chemical-uv 301",
     ]
+    dedup_map_path = os.path.join(ARTICLES_DIR, "dedup_redirects.json")
+    if os.path.exists(dedup_map_path):
+        try:
+            with open(dedup_map_path, "r", encoding="utf-8") as df:
+                for old_slug, new_slug in json.load(df):
+                    redirect_rules.append(f"/articles/{old_slug} /articles/{new_slug} 301")
+                    redirect_rules.append(f"/articles/{old_slug}.html /articles/{new_slug} 301")
+        except Exception as e:
+            print(f"⚠️ dedup_redirects.json load warning: {e}")
     with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as f:
         f.write("\n".join(redirect_rules) + "\n")
 
