@@ -48,6 +48,17 @@ UBIGI_URL = os.environ.get("STORE5_UBIGI_URL", "https://cellulardata.ubigi.com/r
 ADSENSE_CLIENT_ID = os.environ.get("STORE5_ADSENSE_CLIENT_ID", "")
 X_HANDLE = os.environ.get("STORE5_X_HANDLE", "")  # e.g. "@sora_japan_note"
 
+# Travelpayouts Drive (Auto-monetizes Viator, GetYourGuide, Klook, Airalo, etc. across every page)
+TRAVELPAYOUTS_DRIVE_SCRIPT = """<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrld.ltd/NjA5NzI0.js?t=609724';
+      document.head.appendChild(script);
+  })();
+</script>"""
+
 
 def build_tour_links(search_query: str) -> dict:
     """Build Viator / GetYourGuide / Klook links (with affiliate IDs once configured)."""
@@ -1367,6 +1378,7 @@ def render_layout(
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/styles.css">
+  {TRAVELPAYOUTS_DRIVE_SCRIPT}
   {render_adsense_head()}
   {ld_script}
 </head>
