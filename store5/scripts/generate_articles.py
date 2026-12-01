@@ -38,7 +38,7 @@ CURATED_POOL = [
         "souvenir_name": "Miyajima Shamoji (Wooden Rice Paddle)",
         "japanese_label": "宮島しゃもじ (みやじましゃもじ)",
         "reading_time": 4,
-        "image": "/assets/sketch_asakusa_okoshi.jpg",
+        "image": "/assets/sketch_miyajima_shamoji.jpg",
         "is_limited": False,
         "end_date": None,
         "official_x_url": "https://x.com/search?q=%E5%AE%AE%E5%B3%B6%20%E3%81%97%E3%82%83%E3%82%82%E3%81%98&src=typed_query",
