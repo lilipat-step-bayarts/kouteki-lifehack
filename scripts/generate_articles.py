@@ -438,17 +438,21 @@ def get_available_gemini_models(api_key):
                 methods = m.get("supportedGenerationMethods", [])
                 if "generateContent" in methods:
                     models.append(name)
-            # Flashモデルを優先ソート（高速・高品質な最新版を先頭に）
-            flash_models = [m for m in models if "flash" in m and "tts" not in m]
+            # Flashモデルを優先ソート（画像・音声・埋め込み等の非テキストモデルを完全除外）
+            exclude_kw = ("tts", "image", "audio", "vision", "embedding", "aqa", "imagen", "robotics", "computer-use")
+            text_models = [m for m in models if not any(x in m.lower() for x in exclude_kw)]
+            flash_models = [m for m in text_models if "flash" in m.lower()]
             def flash_priority(m_name):
-                if "2.5" in m_name: return 0
-                if "2.0-flash" in m_name and "lite" not in m_name: return 1
-                if "2.0" in m_name: return 2
-                if "1.5-flash" in m_name and "8b" not in m_name: return 3
-                if "1.5-flash-8b" in m_name: return 4
-                return 5
+                ml = m_name.lower()
+                if ml == "gemini-2.5-flash": return 0
+                if "2.5-flash" in ml and "lite" not in ml and "preview" not in ml: return 1
+                if ml == "gemini-2.0-flash": return 2
+                if "2.5-flash-lite" in ml: return 3
+                if "2.0-flash" in ml: return 4
+                if "flash-latest" in ml: return 5
+                return 6
             flash_models.sort(key=flash_priority)
-            other_models = [m for m in models if "flash" not in m and "tts" not in m and "embedding" not in m]
+            other_models = [m for m in text_models if "flash" not in m.lower()]
             if flash_models or other_models:
                 return flash_models + other_models
     except Exception as e:
@@ -456,9 +460,9 @@ def get_available_gemini_models(api_key):
     return [
         "gemini-2.5-flash",
         "gemini-2.0-flash",
-        "gemini-1.5-flash",
-        "gemini-1.5-flash-8b",
-        "gemini-2.0-flash-lite"
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash-lite",
+        "gemini-flash-latest",
     ]
 
 
@@ -619,15 +623,42 @@ def main():
 
     now_jst = datetime.now(JST)
     cur_slot, slot_desc = get_current_slot_store1(now_jst)
+    is_catchup = "--catchup" in sys.argv
 
     if "--force" not in sys.argv:
-        if not cur_slot:
-            print(f"⏸️ [Store 1] 現在（{now_jst.strftime('%H:%M')} JST）は深夜・早朝のため生成をスキップします。")
-            return
-        slot_exists = any(a.get("date") == TODAY_STR and a.get("slot") == cur_slot for a in cleaned_articles)
-        if slot_exists:
-            print(f"ℹ️ [Store 1] 本日 {TODAY_STR} の {slot_desc} はすでに生成済みです。重複生成を防止するためスキップします。")
-            return
+        today_slots = {a.get("slot") for a in cleaned_articles if a.get("date") == TODAY_STR and a.get("slot")}
+        all_slots = ["slot1", "slot2", "slot3", "slot4", "slot5"]
+        if is_catchup:
+            # 既に通過した時間帯の中で未生成のスロットを1件ピックアップして消化
+            total_min = now_jst.hour * 60 + now_jst.minute
+            elapsed_slots = []
+            if total_min >= 410: elapsed_slots.append("slot1")   # 06:50+
+            if total_min >= 590: elapsed_slots.append("slot2")   # 09:50+
+            if total_min >= 730: elapsed_slots.append("slot3")   # 12:10+
+            if total_min >= 1070: elapsed_slots.append("slot4")  # 17:50+
+            if total_min >= 1250: elapsed_slots.append("slot5")  # 20:50+
+            missing = [s for s in elapsed_slots if s not in today_slots]
+            if not missing:
+                print(f"ℹ️ [Store 1] キャッチアップ不要：本日 {TODAY_STR} の経過済み枠はすべて生成済みです。")
+                return
+            cur_slot = missing[0]
+            slot_desc = f"残タスク消化枠 ({cur_slot})"
+            print(f"🔄 [Store 1] 未消化スロット {cur_slot} を自動キャッチアップ生成します...")
+        else:
+            if not cur_slot:
+                print(f"⏸️ [Store 1] 現在（{now_jst.strftime('%H:%M')} JST）は深夜・早朝のため生成をスキップします。")
+                return
+            if cur_slot in today_slots:
+                # 現在枠が埋まっていても、それより前の枠に漏れがあれば1枠だけ自動救済
+                idx = all_slots.index(cur_slot) if cur_slot in all_slots else 0
+                earlier_missing = [s for s in all_slots[:idx] if s not in today_slots]
+                if earlier_missing:
+                    cur_slot = earlier_missing[0]
+                    slot_desc = f"自動救済枠 ({cur_slot})"
+                    print(f"🔄 [Store 1] 本日の未生成枠 {cur_slot} を自動救済します...")
+                else:
+                    print(f"ℹ️ [Store 1] 本日 {TODAY_STR} の {slot_desc} はすでに生成済みです。重複生成を防止するためスキップします。")
+                    return
 
     added_count = 0
 

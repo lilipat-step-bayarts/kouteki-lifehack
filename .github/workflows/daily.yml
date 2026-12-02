@@ -8,27 +8,32 @@ on:
     - cron: '12 3 * * *'  # 12:12 JST（1号店ほぽりん：お昼休みピーク・12:15投稿枠）
     - cron: '53 8 * * *'  # 17:53 JST（1号店ほぽりん：退勤ハック・18:00投稿枠）
     - cron: '53 11 * * *' # 20:53 JST（1号店ほぽりん：夜まとめ・21:00投稿枠）
-    # 2号店・イケロ（30分ずらし分散 1日5回：07:23, 10:23, 12:42, 18:23, 21:23 JST）
-    - cron: '23 22 * * *' # 07:23 JST（2号店イケロ：朝のコスメ速報・07:30投稿枠）
-    - cron: '23 1 * * *'  # 10:23 JST（2号店イケロ：午前の成分ラボ・10:30投稿枠）
-    - cron: '42 3 * * *'  # 12:42 JST（2号店イケロ：お昼コスメ比較・12:45投稿枠）
-    - cron: '23 9 * * *'  # 18:23 JST（2号店イケロ：夕方ドラコス比較・18:30投稿枠）
-    - cron: '23 12 * * *' # 21:23 JST（2号店イケロ：夜のスキンケア・21:30投稿枠）
+    # 2号店・イケロ（AdSense品質保護のため1日1記事上限：07:23 JST＋予備10:23 JST）
+    - cron: '23 22 * * *' # 07:23 JST（2号店イケロ：朝の成分ラボ・07:30投稿枠）
+    - cron: '23 1 * * *'  # 10:23 JST（2号店イケロ：朝枠失敗時の自動予備枠）
     # 3号店・オニゴン（夜間集中 1日2回：22:23, 00:23 JST）
     - cron: '23 13 * * *' # 22:23 JST（3号店専用：夜更かし第1便・22:30投稿枠）
     - cron: '23 15 * * *' # 00:23 JST（3号店専用：深夜ピーク第2便・00:30投稿枠）
+    # 4号店・ゼウス（独立稼働 1日2回：14:15, 19:15 JST）
+    - cron: '15 5 * * *'  # 14:15 JST（4号店ゼウス：午後の神コスパ速報）
+    - cron: '15 10 * * *' # 19:15 JST（4号店ゼウス：夜のQOLアイテム速報）
     # 5号店・ソラ（欧米X閲覧ピーク合わせ 1日2回：08:45, 21:45 JST）
     - cron: '45 23 * * *' # 08:45 JST（5号店ソラ：米国夜ピーク・09:00 JST投稿 = NY 19:00 / LA 16:00）
     - cron: '45 12 * * *' # 21:45 JST（5号店ソラ：米欧ダブルピーク・22:00 JST投稿 = NY 08:00 / 欧州13-14:00）
+    # 全5店舗 残タスク自動消化スイーパー（空き時間に未達・失敗店舗だけ独立自動補完）
+    - cron: '15 2 * * *'  # 11:15 JST（朝の未消化タスク自動救済）
+    - cron: '15 7 * * *'  # 16:15 JST（昼〜午後の未消化タスク自動救済）
+    - cron: '35 14 * * *' # 23:35 JST（夜の未消化タスク最終救済）
   workflow_dispatch:
     inputs:
       target:
-        description: '生成対象店舗 (auto: 現在JST時刻から自動判定, store1, store2, store3, store4, store5, all)'
+        description: '生成対象店舗 (auto: cron/時刻から自動判定, catchup: 未達店舗の残タスク消化, store1〜5, all)'
         required: false
         default: 'auto'
         type: choice
         options:
           - auto
+          - catchup
           - store1
           - store2
           - store3
@@ -38,6 +43,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-content-pipeline
+  cancel-in-progress: false
 
 jobs:
   generate-and-deploy:
@@ -59,6 +68,7 @@ jobs:
       - name: 時間帯別 記事自動生成＆静的サイトビルド（スマート・ディスパッチ）
         id: dispatch
         env:
+          TRIGGER_CRON: ${{ github.event.schedule }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DMM_API_ID: ${{ secrets.DMM_API_ID }}
           DMM_AFFILIATE_ID: ${{ secrets.DMM_AFFILIATE_ID }}
@@ -131,7 +141,11 @@ jobs:
           git config --global user.name "Hoporin AutoBot"
           git config --global user.email "bot@kouteki-lifehack.pages.dev"
           git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ store5/articles/ store5/dist/ 2>/dev/null || true
-          git diff --staged --quiet || (git commit -m "chore(auto): 1〜5号店の記事更新＆本番デプロイ同期 [skip ci]" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(auto): 1〜5号店の記事更新＆本番デプロイ同期 [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
 
       - name: オーナー専用統合レポートサイト（日次タブ）へ自動同期
         env:

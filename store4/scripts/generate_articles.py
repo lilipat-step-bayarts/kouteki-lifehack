@@ -1,121 +1,284 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-4号店：バズハック速報 (神ゼウス ⚡) 記事自動生成・プール管理スクリプト
-・SNSで10万いいね超え、カルディ、ダイソー、無印、3COINS、ワークマン、ドンキ、Amazonの神アイテムを日次追加
+4号店：バズハック速報 (神ゼウス ⚡) Gemini AI 記事自動生成スクリプト
+・カルディ、ダイソー、無印良品、3COINS、ワークマン、ドンキ情熱価格、ニトリ、業務スーパー、Amazon等の
+  実在する高コスパ・QOL向上アイテムを重複なしで毎日最大2記事自動生成
+・--catchup / --force 対応（1日上限2記事を厳守）
 """
 
 import json
 import os
-from datetime import datetime, timezone, timedelta
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 STORE4_DIR = os.path.dirname(SCRIPT_DIR)
 ARTICLES_JSON = os.path.join(STORE4_DIR, "articles", "articles.json")
 
 JST = timezone(timedelta(hours=9))
-TODAY_STR = datetime.now(JST).strftime("%Y-%m-%d")
+NOW_JST = datetime.now(JST)
+TODAY_STR = NOW_JST.strftime("%Y-%m-%d")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
-ZEUS_DAILY_POOL = [
+DAILY_MAX_ARTICLES = 2
+
+ZEUS_BACKUP_POOL = [
     {
-        "id": "workman-god-winter-shoes",
-        "slug": f"workman-god-winter-shoes-{TODAY_STR}-s1",
-        "title": "【ワークマンで即完売警報】まだ1万円以上の防寒靴買ってるの？SNSで10万いいね超え『2,900円の防水防寒シューズ』が神すぎる！",
-        "summary": "「高価なアウトドアブランドの靴を買って満足しておる愚か者よ！ワークマンの2,900円シューズで真冬の雨雪も完全無効化できるぞ！」SNSで大バズり中の防寒靴をゼウスが緊急審判！",
-        "date": TODAY_STR,
-        "category": "ワークマン・神コスパ",
-        "reading_time": 3,
-        "product_name": "ワークマン 防寒防滑サボシューズ ＆ 防水防寒ブーツ",
-        "price": "1,900円〜2,900円 / 税込",
-        "search_keyword": "ワークマン 防水 防寒 シューズ サボ 防滑",
-        "god_level": "神コスパ度: ★★★★★ (神の鉄壁)",
-        "merit": "大手アウトドアブランドなら15,000円超えの耐久・防水・ボア裏地仕様が、たった2,000円台。真冬の通勤・キャンプ・雪道で足元の冷えが完全消滅する神アイテム。",
-        "content": """## ブランド名に1万円以上の上乗せを払うでない！
+        "id": "nitori-h-cool-warm-bedding-qol",
+        "slug": "nitori-n-warm-super-qol-hack",
+        "title": "【ニトリで冬の電気代を撃破】エアコンつけっぱなし卒業！SNSで話題の『Nウォーム極み』が神コスパすぎる理由",
+        "summary": "「冬の暖房費に震える人間どもよ！ニトリの吸湿発熱寝具Nウォームなら電気代ゼロで朝まで極楽の暖かさじゃ！」コスパと暖かさの仕組みをゼウスが徹底検証！",
+        "category": "ニトリ・神コスパ",
+        "reading_time": 4,
+        "product_name": "ニトリ NウォームWSP（ダブルスーパー）敷きパッド＆毛布",
+        "price": "3,990円〜5,990円 / 税込",
+        "search_keyword": "ニトリ Nウォーム ダブルスーパー 敷きパッド 毛布",
+        "god_level": "神コスパ度: ★★★★★ (冬の光熱費キラー)",
+        "merit": "体から出る水分を熱に変える吸湿発熱素材で、暖房を弱めても布団に入った瞬間から暖かい。1シーズンで電気代差額から元が取れる定番QOLアイテム。",
+        "content": """## 暖房費を垂れ流すのは今日で終わりじゃ！
 
 全知全能の神ゼウスである！⚡
 
-冬の足元の冷えや雨雪に怯える人間どもよ！
-ノースフェイスやコロンビアなどの有名ブランドで15,000円〜20,000円のブーツを買う前に、まずワークマンを見よ！
+冬の夜、エアコンや電気毛布を朝までつけっぱなしにして電気代請求に怯えておる人間どもよ。
+まず見直すべきは家電ではなく「体に直接触れる寝具」じゃ！
 
-現在、SNSのキャンパーや冬コミ・屋外イベント参加者の間で**「これ履いたらもう他に戻れない」「氷点下の外でも足先がポカポカ」**と10万いいね以上を集めて品薄になっている神靴がある。
+SNSで毎年冬になると「入った瞬間ヒヤッとしない」「布団から出られなくなる危険物」と話題になるのが、ニトリの**Nウォーム（特にダブルスーパー）**シリーズである。
 
 ---
 
-## なぜ2,900円で有名ブランドを凌駕するのか？
+## 通常寝具 vs NウォームWSPの比較
 
-| 比較項目 | 有名アウトドアブーツ | ワークマンの神ブーツ | ゼウスの判定 |
+| 比較項目 | 一般的な冬用敷きパッド | ニトリ NウォームWSP | ゼウスの判定 |
 | :--- | :--- | :--- | :--- |
-| **価格** | 15,000円〜22,000円 | **2,900円（税込）** | ⚡ 価格差5倍以上 |
-| **防寒性** | 内側ボア・アルミプリント | 高密度ファー＋中綿厚手 | ⚡ 互角の極楽暖かさ |
-| **防水・防滑** | 独自防水メンブレン | 接地面から4cm完全防水＋グラスファイバー防滑底 | ⚡ 雪道でも滑らない |
-
-知らずに毎年高いブーツを買い替えている者は、毎冬1万円以上を無駄にしておる。
-この差額があれば、カルディの美味い食材が何十個も買えるぞ！
+| **入った瞬間の冷たさ** | 数分はヒヤッとする | 触れた瞬間から暖かい | ⚡ ストレスゼロ |
+| **電気代** | 電気毛布併用で月数百〜千円 | **完全0円** | ⚡ 1冬で元が取れる |
+| **洗濯の手軽さ** | かさばるものが多い | 自宅の洗濯機で丸洗い可 | ⚡ メンテ楽勝 |
 
 ---
 
-## ゼウスの神託：本格的な積雪の前に手に入れよ！
+## ゼウスの神託：敷きパッド＋毛布の「上下サンド」が最強
 
-本格的な寒波が来ると、店頭のサイズは瞬殺で消滅する。ネット通販で在庫がある今のうちに確保するのが賢者の選択じゃ！"""
+背中は意外と熱が逃げやすい。毛布だけでなく**「敷きパッド」**をセットで敷いて熱を閉じ込めるのが、暖房費を抑えつつ睡眠の質を爆上げする賢者の選択じゃ！""",
     },
     {
-        "id": "donki-passion-price-god-gourmet",
-        "slug": f"donki-passion-price-god-gourmet-{TODAY_STR}-s2",
-        "title": "【ドンキで買わないと大損】SNSで話題沸騰！情熱価格の『しいたけスナック＆大容量アーモンド』が鬼安で美味しすぎる件",
-        "summary": "「ドンキの『情熱価格』をただの安売りと侮るなかれ！成城石井や高級スーパーの半額以下で神のウマさを誇るぞ！」SNSでバズり散らかしたドンキの神おつまみをゼウスが認定！",
-        "date": TODAY_STR,
-        "category": "ドンキ・情熱価格",
+        "id": "muji-silicone-cooking-spoon-qol",
+        "slug": "muji-silicone-cooking-spoon-hack",
+        "title": "【無印良品の名作】調理器具を全部これ1本に集約！SNSで10万バズ連発『シリコーン調理スプーン』が手放せない理由",
+        "summary": "「炒める・すくう・盛り付けるを1本で完結！洗い物が激減する無印良品のロングセラー『シリコーン調理スプーン』の実力をゼウスが審判！」",
+        "category": "無印良品・QOL向上",
         "reading_time": 3,
-        "product_name": "ドン・キホーテ 情熱価格 しいたけスナック ＆ 素煎りミックスナッツ",
-        "price": "646円〜1,078円 / 税込",
-        "search_keyword": "ドンキ 情熱価格 しいたけスナック ミックスナッツ",
-        "god_level": "神コスパ度: ★★★★★ (神の悪魔的旨さ)",
-        "merit": "丸ごとしいたけを真空低温フライしたスナックは一度食べたら手が止まらない麻薬的うまさ。素煎りナッツも大手メーカーの半額近い圧倒的ボリュームを誇る。",
-        "content": """## 人間よ、つまみとナッツに無駄金を払うな！
+        "product_name": "無印良品 シリコーン調理スプーン（レギュラー / スモール）",
+        "price": "390円〜490円 / 税込",
+        "search_keyword": "無印良品 シリコーン調理スプーン レギュラー スモール",
+        "god_level": "神コスパ度: ★★★★★ (洗い物半減の神具)",
+        "merit": "フライパンのフッ素加工を傷つけず、ソースやカレーもヘラのように最後まできれいにすくい取れる。ワンコインで毎日使うQOL爆上げの定番品。",
+        "content": """## 引き出しの調理器具を1本にまとめよ！
 
 全知全能の神ゼウスである！⚡
 
-世の晩酌好き、おやつ好きの人間どもよ！
-普通のスーパーやコンビニの小袋ナッツ（80gで400円など）を買って満足しておるのか？実に情けない！
-
-ドン・キホーテのプライベートブランド**「情熱価格」**には、SNSで「美味しすぎて袋ごと一瞬で消える」「他のナッツが買えなくなった」と絶賛の嵐が巻き起こっている神アイテムが鎮座しておる。
+料理のたびに「木べら」「おたま」「ゴムベラ」と3本も道具を汚して、シンクを洗い物で埋め尽くしておる人間どもよ！
+無印良品の**『シリコーン調理スプーン』**をまだ持っていないなら、今すぐ生活が変わるぞ。
 
 ---
 
-## なぜこれがSNSで10万バズしたのか？
+## なぜワンコインで長年バカ売れし続けるのか？
 
-### ① 『しいたけスナック』（丸ごと椎茸の奇跡）
-椎茸をそのまま低温フライし、絶妙なガーリックオニオンで味付けした逸品。サクサクの軽い歯ごたえの後、口いっぱいに広がる芳醇な椎茸の出汁の旨み！スナックとしても、砕いてスープやサラダに乗せても神の味わいじゃ。
-
-### ② 『素煎りミックスナッツDX』（圧巻の大容量）
-アーモンド・くるみ・カシューナッツが黄金比率でギッシリ詰まっておる。一般的なスーパーの約半額という神コスパでありながら、粒揃いで酸化知らずの香ばしさ！
+1. **先端の絶妙なしなり**：フライパンや鍋のカーブにピタッと密着し、カレーや麻婆豆腐を1滴も残さずすくい取れる。
+2. **フライパンを傷つけない**：テフロン・フッ素加工の寿命が延びるため、結果的にフライパン買い替え代まで節約できる。
+3. **1本3役で洗い物激減**：炒める・混ぜる・盛り付けるがこれ1本で完結し、食洗機にも対応。
 
 ---
 
-## ゼウスの神託：見つけたらまとめ買い必須！
+## ゼウスの神託：レギュラーとスモールの2本持ちが鉄板
 
-お酒のつまみ代や間食代を劇的に節約したい者は、ドンキの情熱価格コーナーへ急ぐがよい！"""
-    }
+メインのフライパン調理には「レギュラー（490円）」、お弁当や副菜・瓶の底すくいには「スモール（390円）」を使い分けると、台所のストレスが一気に消え去るぞ！""",
+    },
 ]
 
+
+def get_available_gemini_models(api_key: str) -> list:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "ZeusBot/2.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        exclude_kw = ("tts", "image", "audio", "vision", "embedding", "aqa", "imagen", "robotics", "computer-use")
+        models = []
+        for m in data.get("models", []):
+            name = m.get("name", "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods", [])
+            if "generateContent" in methods and not any(x in name.lower() for x in exclude_kw):
+                models.append(name)
+
+        def priority(m_name: str):
+            ml = m_name.lower()
+            if ml == "gemini-2.5-flash":
+                return 0
+            if "2.5-flash" in ml and "lite" not in ml and "preview" not in ml:
+                return 1
+            if ml == "gemini-2.0-flash":
+                return 2
+            if "2.5-flash-lite" in ml:
+                return 3
+            if "2.0-flash" in ml:
+                return 4
+            if "flash" in ml:
+                return 5
+            return 6
+
+        models.sort(key=priority)
+        if models:
+            return models
+    except Exception as e:
+        print(f"ℹ️ [Store 4] モデル一覧取得スキップ: {e}")
+    return ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+
+
+def call_gemini_api(prompt: str, api_key: str):
+    models = get_available_gemini_models(api_key)
+    print(f"📋 [Store 4] Geminiモデル候補: {models[:4]}")
+    for model in models[:5]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.75,
+                "maxOutputTokens": 4096,
+                "responseMimeType": "application/json",
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+            text = re.sub(r"^```(?:json)?\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+            return json.loads(text)
+        except urllib.error.HTTPError as e:
+            err_msg = e.read().decode("utf-8", errors="ignore")[:120]
+            print(f"⚠️ [Store 4] Gemini ({model}) HTTP {e.code}: {err_msg}")
+        except Exception as e:
+            print(f"⚠️ [Store 4] Gemini ({model}) 失敗: {e}")
+        time.sleep(1)
+    return None
+
+
+def generate_article_with_gemini(existing_articles: list, api_key: str):
+    existing_lines = "\n".join(
+        f"- {a.get('title', '')} ({a.get('product_name', '')})" for a in existing_articles[:40]
+    )
+    prompt = f"""あなたはSNSバズ商品・神コスパ生活ハック専門のキャラクター「全知全能の神ゼウス ⚡」です。
+日本の身近な人気店舗（無印良品、ニトリ、ワークマン、カルディ、業務スーパー、ダイソー、セリア、3COINS、ドン・キホーテ情熱価格、ユニクロ、コストコ、Amazon定番ガジェット等）で実在する、コスパ最強・QOL爆上げアイテムを1つ取り上げて、読者が「知ってよかった！」と思う独自解説記事を作成してください。
+
+【厳守ルール】
+1. 【重複絶対禁止】以下の既存記事一覧にすでに登場している商品・テーマは絶対に選ばないでください：
+--- 既存記事一覧 ---
+{existing_lines}
+--------------------
+2. 実在する定番商品・おおよその実売価格帯に基づき、誠実で役立つ比較表・メリット・選び方を書いてください（架空の商品名や虚偽の効能は禁止）。
+3. 語り口はユーモラスで頼もしい「神ゼウス ⚡」口調（例：「〜じゃ！」「〜である！」）にしつつ、比較表や箇条書きで読みやすくまとめてください。
+4. 出力は必ず以下のJSONスキーマに一致する単一のJSONオブジェクトのみで返してください。
+
+{{
+  "slug": "lowercase-english-hyphen-unique-slug",
+  "title": "【店舗名＋フック】商品名と最大のコスパ・QOLメリット（34〜55文字）",
+  "summary": "3秒でわかる結論・ゼウスのコメント付き要約（100〜160文字）",
+  "category": "カテゴリ名（例: 無印良品・QOL向上, ニトリ・神コスパ, カルディ・神グルメ, ダイソー・100均ハック, 業務スーパー・節約, 3COINS・便利グッズ, Amazon・時短家電）",
+  "reading_time": 4,
+  "product_name": "実在する具体的な商品名",
+  "price": "実売価格の目安（例: 550円〜1,100円 / 税込）",
+  "search_keyword": "Amazonや楽天で検索しやすいキーワード（3〜5語）",
+  "god_level": "神コスパ度: ★★★★★ (短い一言評価)",
+  "merit": "なぜコスパ最強・QOL爆上げなのかの核心（90〜140文字）",
+  "content": "Markdown形式の本文（## 見出し、比較テーブル、箇条書き、ゼウスの神託まとめを含めて1,000〜1,600文字程度）"
+}}
+"""
+    return call_gemini_api(prompt, api_key)
+
+
 def main():
-    print("Running Store 4 (BuzzHack Zeus) article generator...")
-    with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
-        articles = json.load(f)
+    force = "--force" in sys.argv
+    print(f"⚡ Running Store 4 (BuzzHack Zeus) Auto-Generator | {NOW_JST.strftime('%Y-%m-%d %H:%M JST')}")
 
-    existing_slugs = {a["slug"] for a in articles}
-    new_count = 0
+    articles = []
+    if os.path.exists(ARTICLES_JSON):
+        with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
+            articles = json.load(f)
 
-    for item in ZEUS_DAILY_POOL:
-        if item["slug"] not in existing_slugs:
-            articles.insert(0, item)
-            existing_slugs.add(item["slug"])
-            new_count += 1
-            print(f"Added new Store 4 article: {item['title'][:35]}...")
+    today_articles = [a for a in articles if str(a.get("date", ""))[:10] == TODAY_STR]
+    if not force and len(today_articles) >= DAILY_MAX_ARTICLES:
+        print(f"ℹ️ [Store 4] 本日 {TODAY_STR} の上限（{DAILY_MAX_ARTICLES}記事/日）に達しているためスキップします。")
+        return
 
-    with open(ARTICLES_JSON, "w", encoding="utf-8") as f:
-        json.dump(articles, f, ensure_ascii=False, indent=2)
+    existing_slugs = {a.get("slug", "").lower() for a in articles}
+    existing_titles = {a.get("title", "").strip() for a in articles}
+    existing_products = {a.get("product_name", "").strip().lower() for a in articles if a.get("product_name")}
 
-    print(f"🎉 Store 4 articles.json updated (total {len(articles)} articles, +{new_count} new)!")
+    new_item = None
+
+    if GEMINI_API_KEY:
+        raw = generate_article_with_gemini(articles, GEMINI_API_KEY)
+        if raw and isinstance(raw, dict):
+            slug = re.sub(r"[^a-z0-9\-]", "-", str(raw.get("slug", "")).lower()).strip("-")
+            if not slug:
+                slug = f"zeus-buzz-{TODAY_STR}-{int(time.time())}"
+            title = str(raw.get("title", "")).strip()
+            product = str(raw.get("product_name", "")).strip()
+            content = str(raw.get("content", "")).strip()
+            if (
+                title
+                and len(content) >= 300
+                and slug not in existing_slugs
+                and title not in existing_titles
+                and product.lower() not in existing_products
+            ):
+                new_item = {
+                    "id": slug,
+                    "slug": slug,
+                    "title": title,
+                    "summary": str(raw.get("summary", "")).strip() or title,
+                    "date": TODAY_STR,
+                    "category": str(raw.get("category", "神コスパ・QOL")).strip(),
+                    "reading_time": int(raw.get("reading_time") or 4),
+                    "product_name": product or title,
+                    "price": str(raw.get("price", "オープン価格")).strip(),
+                    "search_keyword": str(raw.get("search_keyword", product or title)).strip(),
+                    "god_level": str(raw.get("god_level", "神コスパ度: ★★★★★")).strip(),
+                    "merit": str(raw.get("merit", "")).strip(),
+                    "content": content,
+                }
+            else:
+                print(f"⚠️ [Store 4] Gemini候補が重複または短すぎるためスキップ: slug={slug}")
+    else:
+        print("ℹ️ [Store 4] GEMINI_API_KEY 未設定のためバックアッププールを確認します。")
+
+    if not new_item:
+        for cand in ZEUS_BACKUP_POOL:
+            if cand["slug"].lower() not in existing_slugs and cand["title"] not in existing_titles:
+                new_item = dict(cand)
+                new_item["date"] = TODAY_STR
+                print(f"📦 [Store 4] バックアップ記事を採用: {new_item['title'][:36]}...")
+                break
+
+    if new_item:
+        articles.insert(0, new_item)
+        with open(ARTICLES_JSON, "w", encoding="utf-8") as f:
+            json.dump(articles, f, ensure_ascii=False, indent=2)
+        print(f"🎉 Store 4 (ゼウス) 記事追加完了: {new_item['title'][:45]} (累計 {len(articles)}件)")
+    else:
+        print("ℹ️ Store 4 新規追加なし。")
+
 
 if __name__ == "__main__":
     main()

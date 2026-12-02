@@ -219,7 +219,7 @@ def get_available_gemini_models(api_key: str) -> list:
             methods = m.get("supportedGenerationMethods", [])
             if "generateContent" in methods and "gemini" in name.lower():
                 clean = name.replace("models/", "")
-                if not any(x in clean.lower() for x in ["vision", "embedding", "aqa", "imagen", "tts", "audio"]):
+                if not any(x in clean.lower() for x in ["vision", "embedding", "aqa", "imagen", "image", "tts", "audio", "robotics", "computer-use"]):
                     models.append(clean)
 
         def priority(m_name: str):
@@ -479,14 +479,31 @@ def main():
     articles = load_articles()
 
     # Daily & slot cap: max 2 new articles per day (1 for US evening peak, 1 for EU/US overlap peak)
+    is_catchup = "--catchup" in sys.argv
     if not force:
-        today_articles = [a for a in articles if a.get("date") == TODAY_STR and a.get("slot")]
-        if any(a.get("slot") == slot for a in today_articles):
-            print(f"ℹ️ [Store 5] Slot '{slot}' already generated for {TODAY_STR}. Skipping to avoid duplicates.")
-            return
+        today_articles = [a for a in articles if a.get("date") == TODAY_STR]
         if len(today_articles) >= 2:
             print(f"ℹ️ [Store 5] Daily cap (2 articles/day) reached for {TODAY_STR}. Skipping.")
             return
+        today_slots = {a.get("slot") for a in today_articles if a.get("slot")}
+        if is_catchup or slot == "slot_manual" or slot in today_slots:
+            # まだ埋まっていない欧米ピーク枠を自動で補完する
+            elapsed_peaks = ["slot_us_evening"]
+            if NOW_JST.hour >= 21 and NOW_JST.minute >= 30:
+                elapsed_peaks.append("slot_eu_us_overlap")
+            elif NOW_JST.hour >= 22:
+                elapsed_peaks.append("slot_eu_us_overlap")
+            missing_peaks = [s for s in elapsed_peaks if s not in today_slots]
+            if not missing_peaks:
+                if slot in today_slots:
+                    print(f"ℹ️ [Store 5] Slot '{slot}' already generated for {TODAY_STR}. Skipping to avoid duplicates.")
+                    return
+                if is_catchup:
+                    print(f"ℹ️ [Store 5] Catch-up not needed for {TODAY_STR} (elapsed peak slots already covered).")
+                    return
+            else:
+                slot = missing_peaks[0]
+                print(f"🔄 [Store 5] Assigning missing peak slot: {slot}")
 
     target_category = choose_next_category(articles, NOW_JST)
     print(f"🎯 Target editorial category: {target_category}")

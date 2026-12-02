@@ -1,177 +1,231 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-店舗別 記事生成＆ビルド・スマートディスパッチャー
---------------------------------------------------
-GitHub Actionsのcron時刻（1日12回起動）に応じて、
-現在枠の対象となる「1店舗のみ」を特定して記事生成・ビルドを実行します。
-これにより、「1回のcronで全店舗の記事が一気に増えてしまう」現象を完全に防ぎます。
+全5店舗 独立＆自己修復（残タスク自動消化）スマートディスパッチャー
+-----------------------------------------------------------------
+1. 【cron遅延に100%耐性】GitHub Actionsの TRIGGER_CRON (github.event.schedule) から
+   どの店舗の枠かを厳密に特定するため、15〜40分遅延しても絶対に別店舗に吸われない。
+2. 【全5店舗独立稼働】1店舗がAPIエラー等で失敗しても他店舗を巻き込まない独立実行設計。
+3. 【空き時間・残タスク自動消化（catchupモード）】
+   1日3回の空き時間（11:15 / 16:15 / 23:35 JST）に全5店舗の本日生成数を監査し、
+   予定枠に対して未生成（取りこぼし）がある店舗だけを自動で補完生成＆デプロイする。
 
-【各店舗の投稿タイムテーブル】
-- ほぽりん（Store 1）:
-    Actions起動: 06:53, 09:53, 12:12, 17:53, 20:53 JST
-    X投稿予定  : 07:00, 10:00, 12:15, 18:00, 21:00 JST
-- イケロ（Store 2）:
-    Actions起動: 07:23, 10:23, 12:42, 18:23, 21:23 JST (30分ずらし)
-    X投稿予定  : 07:30, 10:30, 12:45, 18:30, 21:30 JST
-- オニゴン（Store 3）:
-    Actions起動: 22:23, 00:23 JST
-    X投稿予定  : 22:30, 00:30 JST
+【各店舗の日次目標＆起動タイムテーブル（JST）】
+- Store 1 (ほぽりん / 1日5記事): 06:53, 09:53, 12:12, 17:53, 20:53
+- Store 2 (イケロ   / 1日1記事・AdSense品質上限): 07:23（予備: 10:23）
+- Store 3 (オニゴン / 1日2記事): 22:23, 00:23
+- Store 4 (ゼウス   / 1日2記事・Geminiオリジナル): 14:15, 19:15
+- Store 5 (ソラ     / 1日2記事・欧米Xピーク): 08:45, 21:45
+- CatchUp (全5店舗 残タスク消化スイーパー): 11:15, 16:15, 23:35
 """
 
-import os
-import sys
 import argparse
+import json
+import os
 import subprocess
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JST = timezone(timedelta(hours=9))
 
+# GitHub Actions の cron 文字列 -> 厳密な対象ターゲット（遅延しても絶対にズレない）
+CRON_TO_TARGET = {
+    # Store 1 (ほぽりん)
+    "53 21 * * *": "store1",  # 06:53 JST
+    "53 0 * * *": "store1",   # 09:53 JST
+    "12 3 * * *": "store1",   # 12:12 JST
+    "53 8 * * *": "store1",   # 17:53 JST
+    "53 11 * * *": "store1",  # 20:53 JST
+    # Store 2 (イケロ・1日1記事上限＋予備枠)
+    "23 22 * * *": "store2",  # 07:23 JST
+    "23 1 * * *": "store2",   # 10:23 JST（朝枠が失敗した時の予備）
+    # Store 3 (オニゴン)
+    "23 13 * * *": "store3",  # 22:23 JST
+    "23 15 * * *": "store3",  # 00:23 JST
+    # Store 4 (ゼウス・復活！空き時間帯で独立稼働)
+    "15 5 * * *": "store4",   # 14:15 JST
+    "15 10 * * *": "store4",  # 19:15 JST
+    # Store 5 (ソラ・欧米Xピーク)
+    "45 23 * * *": "store5",  # 08:45 JST
+    "45 12 * * *": "store5",  # 21:45 JST
+    # 全5店舗 残タスク自動消化スイーパー（空き時間に未達店舗だけ独立救済）
+    "15 2 * * *": "catchup",  # 11:15 JST（朝の取りこぼし救済）
+    "15 7 * * *": "catchup",  # 16:15 JST（昼〜午後の取りこぼし救済）
+    "35 14 * * *": "catchup", # 23:35 JST（夜〜ソラ21:45枠の取りこぼし最終救済）
+}
 
-def get_current_jst():
+STORE_JSON_PATHS = {
+    "store1": os.path.join(BASE_DIR, "articles", "articles.json"),
+    "store2": os.path.join(BASE_DIR, "store2", "articles", "articles.json"),
+    "store3": os.path.join(BASE_DIR, "store3", "articles", "articles.json"),
+    "store4": os.path.join(BASE_DIR, "store4", "articles", "articles.json"),
+    "store5": os.path.join(BASE_DIR, "store5", "articles", "articles.json"),
+}
+
+
+def get_current_jst() -> datetime:
     return datetime.now(JST)
 
 
-import json
-
-def is_slot_generated_for_store1(now_jst):
-    """Store 1（ほぽりん）の現時刻スロットが本日生成済みかチェック"""
-    articles_json = os.path.join(BASE_DIR, "articles", "articles.json")
-    if not os.path.exists(articles_json):
-        return False
+def count_today_articles(store_key: str, today_str: str) -> int:
+    path = STORE_JSON_PATHS[store_key]
+    if not os.path.exists(path):
+        return 0
     try:
-        with open(articles_json, "r", encoding="utf-8") as f:
-            articles = json.load(f)
-        today_str = now_jst.strftime("%Y-%m-%d")
-        total_min = now_jst.hour * 60 + now_jst.minute
-        if 360 <= total_min < 540:
-            cur_slot = "slot1"
-        elif 540 <= total_min < 700:
-            cur_slot = "slot2"
-        elif 700 <= total_min < 960:
-            cur_slot = "slot3"
-        elif 960 <= total_min < 1200:
-            cur_slot = "slot4"
-        elif 1200 <= total_min:
-            cur_slot = "slot5"
-        else:
-            cur_slot = None
-        if not cur_slot:
-            return False
-        return any(a.get("date") == today_str and a.get("slot") == cur_slot for a in articles)
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        articles = data if isinstance(data, list) else (data.get("articles") or [])
+        return sum(1 for a in articles if str(a.get("date") or a.get("published_at") or "")[:10] == today_str)
     except Exception:
-        return False
+        return 0
 
 
-def determine_target_store(now_jst):
-    """JST現在時刻から、今生成すべき店舗を1店舗判定"""
-    h = now_jst.hour
-    m = now_jst.minute
+def count_total_articles(store_key: str) -> int:
+    path = STORE_JSON_PATHS[store_key]
+    if not os.path.exists(path):
+        return 0
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return len(data) if isinstance(data, list) else len(data.get("articles") or [])
+    except Exception:
+        return 0
 
-    print(f"🕒 現在の判定時刻: {now_jst.strftime('%Y-%m-%d %H:%M:%S')} JST (hour={h}, minute={m})")
 
-    # 1. オニゴン（Store 3）の枠判定（22:00〜翌03:00の夜間帯）
+def expected_quota_by_now(store_key: str, now_jst: datetime) -> int:
+    """現在JST時刻までに各店舗が最低限生成済みであるべき本数"""
+    total_min = now_jst.hour * 60 + now_jst.minute
+    if store_key == "store1":
+        # 06:53, 09:53, 12:12, 17:53, 20:53
+        thresholds = [420, 600, 740, 1080, 1260]
+        return sum(1 for t in thresholds if total_min >= t)
+    if store_key == "store2":
+        # 07:23 (AdSense品質保護のため1日最大1記事)
+        return 1 if total_min >= 460 else 0
+    if store_key == "store3":
+        # 00:23 と 22:23 で1日2記事
+        return 2 if total_min >= 40 else 0
+    if store_key == "store4":
+        # 14:15, 19:15 で1日2記事
+        thresholds = [865, 1165]
+        return sum(1 for t in thresholds if total_min >= t)
+    if store_key == "store5":
+        # 08:45 (米国夜), 21:45 (米欧重複) で1日2記事
+        thresholds = [535, 1315]
+        return sum(1 for t in thresholds if total_min >= t)
+    return 0
+
+
+def determine_target_store(now_jst: datetime) -> str:
+    """1. TRIGGER_CRON から厳密判定 → 2. 未指定時のみ時刻フォールバック"""
+    trigger_cron = (os.environ.get("TRIGGER_CRON") or "").strip()
+    print(f"🕒 現在の判定時刻: {now_jst.strftime('%Y-%m-%d %H:%M:%S')} JST | TRIGGER_CRON='{trigger_cron}'")
+
+    if trigger_cron and trigger_cron in CRON_TO_TARGET:
+        mapped = CRON_TO_TARGET[trigger_cron]
+        print(f"📌 [厳密cronマッピング] '{trigger_cron}' -> 【{mapped}】（GitHub遅延の影響ゼロ）")
+        return mapped
+
+    # 手動 auto 実行時などのフォールバック判定
+    h, m = now_jst.hour, now_jst.minute
+    if (h == 8 and m >= 25) or (h == 9 and m <= 15) or (h == 21 and m >= 40):
+        return "store5"
+    if h == 14 or h == 19:
+        return "store4"
+    if (h == 11 and m <= 35) or (h == 16 and m <= 35) or (h == 23 and m >= 20):
+        return "catchup"
     if 22 <= h or h < 3:
         return "store3"
-
-    # 1.5 ソラ（Store 5・英語圏インバウンド）の欧米Xピーク枠判定
-    # - 08:45 JST枠（08:25〜09:15 JST）: 米国夜ピーク（09:00 JST投稿 = NY 19:00 / LA 16:00）
-    # - 21:45 JST枠（21:40〜21:59 JST）: 米欧ダブルピーク（22:00 JST投稿 = NY 08:00 / ロンドン 13:00 / パリ 14:00）
-    if (h == 8 and m >= 25) or (h == 9 and m <= 15):
-        return "store5"
-    if h == 21 and m >= 40:
-        return "store5"
-
-    # 2. ほぽりん（Store 1）とイケロ（Store 2）の30分ずらし判定
-    # ほぽりん目標: 06:53, 09:53, 12:12, 17:53, 20:53 JST
-    # イケロ目標  : 07:23, 10:23, 12:42, 18:23, 21:23 JST
-    # 境界値: 07:08, 10:08, 12:28, 18:08, 21:08
-    target = None
-    if (h == 6 and m >= 30) or (h == 7 and m < 8):
-        target = "store1"
-    elif (h == 7 and 8 <= m <= 55):
-        target = "store2"
-    elif (h == 9 and m >= 30) or (h == 10 and m < 8):
-        target = "store1"
-    elif (h == 10 and 8 <= m <= 55):
-        target = "store2"
-    elif (h == 11 and m >= 50) or (h == 12 and m < 28):
-        target = "store1"
-    elif (h == 12 and 28 <= m <= 58):
-        target = "store2"
-    elif (h == 17 and m >= 30) or (h == 18 and m < 8):
-        target = "store1"
-    elif (h == 18 and 8 <= m <= 55):
-        target = "store2"
-    elif (h == 20 and m >= 30) or (h == 21 and m < 8):
-        target = "store1"
-    elif (h == 21 and 8 <= m < 40):
-        target = "store2"
-    else:
-        # 分が25分以降ならイケロ、それ以外はほぽりん
-        target = "store2" if m >= 25 else "store1"
-
-    # 🌟 スマート相互フェイルオーバー：
-    # もし store1 と判定されたが、ほぽりんの当スロットがすでに本日生成済みであれば、
-    # GitHub Actionsのcron早まり起動（イケロ枠の前倒し）と判断して自動的に store2 へ切り替える！
-    if target == "store1" and is_slot_generated_for_store1(now_jst):
-        print("💡 [フェイルオーバー] ほぽりん（Store 1）の当枠はすでに生成済みのため、イケロ（Store 2）の生成に自動切り替えします。")
+    if m >= 20:
         return "store2"
+    return "store1"
 
-    return target
 
-
-def run_command(cmd, cwd=BASE_DIR):
+def run_command(cmd, cwd=BASE_DIR) -> bool:
     print(f"👉 実行中: {' '.join(cmd)} (cwd={cwd})")
-    res = subprocess.run(cmd, cwd=cwd)
-    if res.returncode != 0:
-        print(f"⚠️ コマンド失敗 (code={res.returncode}): {' '.join(cmd)}")
-    return res.returncode == 0
+    try:
+        res = subprocess.run(cmd, cwd=cwd, timeout=300)
+        if res.returncode != 0:
+            print(f"⚠️ コマンド失敗 (code={res.returncode}): {' '.join(cmd)}")
+        return res.returncode == 0
+    except Exception as e:
+        print(f"⚠️ コマンド例外: {' '.join(cmd)} -> {e}")
+        return False
 
 
-def generate_store1():
+def run_store_isolated(store_key: str, catchup: bool = False) -> bool:
+    """1店舗を完全独立実行（失敗しても他店舗へ影響しない）。記事追加またはビルド成功時にTrueを返す。"""
+    before_total = count_total_articles(store_key)
+    extra = ["--catchup"] if catchup else []
+
+    try:
+        if store_key == "store1":
+            print("\n=======================================================")
+            print("🐧 【Store 1: ほぽりん】公的制度ハック 記事生成＆ビルド")
+            print("=======================================================")
+            run_command(["python3", "scripts/generate_articles.py"] + extra)
+            run_command(["python3", "scripts/build_site.py", "--build-only"])
+        elif store_key == "store2":
+            print("\n=======================================================")
+            print("🦊 【Store 2: イケロ】コスメ成分ラボ 記事生成＆ビルド")
+            print("=======================================================")
+            run_command(["python3", "store2/scripts/generate_articles.py"])
+            run_command(["python3", "store2/scripts/build_site.py"])
+        elif store_key == "store3":
+            print("\n=======================================================")
+            print("😈 【Store 3: オニゴン】夜更かしラボ 記事生成＆ビルド")
+            print("=======================================================")
+            run_command(["python3", "store3/scripts/generate_articles.py"])
+            run_command(["python3", "store3/scripts/fetch_dmm_newcomers.py"])
+            run_command(["python3", "store3/scripts/build_site.py"])
+        elif store_key == "store4":
+            print("\n=======================================================")
+            print("⚡ 【Store 4: ゼウス】バズハック速報 記事生成＆ビルド")
+            print("=======================================================")
+            run_command(["python3", "store4/scripts/generate_articles.py"])
+            run_command(["python3", "store4/scripts/build_site.py"])
+        elif store_key == "store5":
+            print("\n=======================================================")
+            print("🐦 【Store 5: ソラ】Sora's Japan Notebook 記事生成＆ビルド")
+            print("=======================================================")
+            run_command(["python3", "store5/scripts/generate_articles.py"] + extra)
+            run_command(["python3", "store5/scripts/build_site.py"])
+    except Exception as e:
+        print(f"❌ [{store_key}] 独立実行中に予期しない例外（他店舗は継続します）: {e}")
+        return False
+
+    after_total = count_total_articles(store_key)
+    added = after_total - before_total
+    print(f"📊 [{store_key}] 記事数推移: {before_total} -> {after_total} (+{added}件)")
+    return (added > 0) or (not catchup)
+
+
+def run_catchup_sweeper(now_jst: datetime) -> list:
+    """空き時間の残タスク自動消化：全5店舗の本日生成数を監査し、未達店舗だけ独立救済"""
+    today_str = now_jst.strftime("%Y-%m-%d")
     print("\n=======================================================")
-    print("🐧 【Store 1: ほぽりん】公的制度ハック 記事生成＆ビルド")
+    print(f"🛠️ 【全5店舗 残タスク自動消化スイーパー】監査対象日: {today_str} ({now_jst.strftime('%H:%M JST')})")
     print("=======================================================")
-    run_command(["python3", "scripts/generate_articles.py"])
-    run_command(["python3", "scripts/build_site.py", "--build-only"])
+
+    updated = []
+    for sk in ["store1", "store2", "store3", "store4", "store5"]:
+        actual = count_today_articles(sk, today_str)
+        expected = expected_quota_by_now(sk, now_jst)
+        deficit = max(0, expected - actual)
+        status = "✅ 予定通り" if deficit == 0 else f"⚠️ 未達 (-{deficit}件) → 自動補完を実行！"
+        print(f"  - {sk}: 本日 {actual}件 / 現時刻予定 {expected}件 | {status}")
+        if deficit > 0:
+            if run_store_isolated(sk, catchup=True):
+                updated.append(sk)
+
+    if not updated:
+        print("✨ 全5店舗とも予定通り稼働中です（残タスクなし）。")
+    else:
+        print(f"🎉 残タスク自動消化 完了！補完デプロイ対象: {', '.join(updated)}")
+    return updated
 
 
-def generate_store2():
-    print("\n=======================================================")
-    print("🦊 【Store 2: イケロ】コスメ成分ラボ 記事生成＆ビルド")
-    print("=======================================================")
-    run_command(["python3", "store2/scripts/generate_articles.py"])
-    run_command(["python3", "store2/scripts/build_site.py"])
-
-
-def generate_store3():
-    print("\n=======================================================")
-    print("😈 【Store 3: オニゴン】夜更かしラボ 記事生成＆ビルド")
-    print("=======================================================")
-    run_command(["python3", "store3/scripts/generate_articles.py"])
-    run_command(["python3", "store3/scripts/fetch_dmm_newcomers.py"])
-    run_command(["python3", "store3/scripts/build_site.py"])
-
-
-def generate_store4():
-    print("\n=======================================================")
-    print("⚡ 【Store 4: ゼウス】バズハック 記事生成＆ビルド")
-    print("=======================================================")
-    run_command(["python3", "store4/scripts/generate_articles.py"])
-    run_command(["python3", "store4/scripts/build_site.py"])
-
-
-def generate_store5():
-    print("\n=======================================================")
-    print("🐦 【Store 5: ソラ】Sora's Japan Notebook 記事生成＆ビルド")
-    print("=======================================================")
-    run_command(["python3", "store5/scripts/generate_articles.py"])
-    run_command(["python3", "store5/scripts/build_site.py"])
-
-
-def set_github_output(name, value):
+def set_github_output(name: str, value: str):
     gh_output = os.environ.get("GITHUB_OUTPUT")
     if gh_output and os.path.exists(gh_output):
         with open(gh_output, "a", encoding="utf-8") as f:
@@ -180,51 +234,40 @@ def set_github_output(name, value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="時間帯別 記事自動生成・ビルド ディスパッチャー")
+    parser = argparse.ArgumentParser(description="全5店舗 独立＆自己修復 記事生成ディスパッチャー")
     parser.add_argument(
         "--target",
-        choices=["auto", "store1", "store2", "store3", "store4", "store5", "all"],
+        choices=["auto", "store1", "store2", "store3", "store4", "store5", "catchup", "all"],
         default="auto",
-        help="対象店舗（auto: 現在時刻JSTから該当店舗を自動判定）"
+        help="対象店舗（auto: cron/時刻から判定, catchup: 未達店舗の残タスク消化）",
     )
     args = parser.parse_args()
-
     now_jst = get_current_jst()
 
     if args.target == "auto":
         target = determine_target_store(now_jst)
-        print(f"🎯 自動判定結果: 【{target}】を単独生成します。")
+        print(f"🎯 自動判定結果: 【{target}】を実行します。")
     else:
         target = args.target
         print(f"🎯 指定ターゲット: 【{target}】を実行します。")
 
-    # 実行
     updated_stores = []
-    if target in ["store1", "all"]:
-        generate_store1()
-        updated_stores.append("store1")
-    if target in ["store2", "all"]:
-        generate_store2()
-        updated_stores.append("store2")
-    if target in ["store3", "all"]:
-        generate_store3()
-        updated_stores.append("store3")
-    if target in ["store4", "all"]:
-        generate_store4()
-        updated_stores.append("store4")
-    if target in ["store5", "all"]:
-        generate_store5()
-        updated_stores.append("store5")
+    if target == "catchup":
+        updated_stores = run_catchup_sweeper(now_jst)
+    elif target == "all":
+        for sk in ["store1", "store2", "store3", "store4", "store5"]:
+            if run_store_isolated(sk, catchup=False):
+                updated_stores.append(sk)
+    else:
+        if run_store_isolated(target, catchup=False):
+            updated_stores.append(target)
 
-    # GitHub Actions向け環境変数を出力
     set_github_output("target_store", target)
-    set_github_output("store1_updated", "true" if "store1" in updated_stores else "false")
-    set_github_output("store2_updated", "true" if "store2" in updated_stores else "false")
-    set_github_output("store3_updated", "true" if "store3" in updated_stores else "false")
-    set_github_output("store4_updated", "true" if "store4" in updated_stores else "false")
-    set_github_output("store5_updated", "true" if "store5" in updated_stores else "false")
+    for idx in range(1, 6):
+        sk = f"store{idx}"
+        set_github_output(f"{sk}_updated", "true" if sk in updated_stores else "false")
 
-    print(f"\n🎉 ディスパッチ完了！ 更新対象: {', '.join(updated_stores)}")
+    print(f"\n🎉 ディスパッチ完了！ 更新対象: {', '.join(updated_stores) if updated_stores else '(変更なし)'}")
 
 
 if __name__ == "__main__":
