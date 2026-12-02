@@ -391,7 +391,7 @@ def run_setup_wizard():
         return val if val else cur
 
     cfg = {
-        "worker_url": ask("1. Cloudflare Worker URL (例: https://viral-report-hub.xxx.workers.dev)", "worker_url"),
+        "worker_url": ask("1. Cloudflare Worker URL", "worker_url", "https://viral-report-hub.store2-cosme.workers.dev"),
         "api_secret": ask("2. API_SECRET (GitHub Secretsに設定したものと同じ秘密鍵)", "api_secret"),
         "smtp_host": existing.get("smtp_host") or "smtp.gmail.com",
         "smtp_port": int(existing.get("smtp_port") or 587),

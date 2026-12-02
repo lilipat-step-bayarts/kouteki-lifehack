@@ -1,5 +1,5 @@
 {
-  "worker_url": "https://viral-report-hub.YOUR_SUBDOMAIN.workers.dev",
+  "worker_url": "https://viral-report-hub.store2-cosme.workers.dev",
   "api_secret": "PUT_YOUR_WEEKLY_REPORT_API_SECRET_HERE",
   "smtp_host": "smtp.gmail.com",
   "smtp_port": 587,

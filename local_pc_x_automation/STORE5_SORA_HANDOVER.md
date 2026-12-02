@@ -121,3 +121,28 @@ python x_browser_bot.py --diagnose --headless
   - 特定アカウントだけ実行したい場合：
     `python x_analytics_bot.py --account store5_sora --collect --post-recap --headless`
 
+---
+
+## 7. 毎週土曜 朝9:00 週次バズレポートメール＆本人専用「Yes / No」改善承認システム
+
+毎週土曜の朝（`09:05 JST`、09:00のソラ投稿とChrome競合を避けるため5分ずらし）に全4アカウントを自動収集・分析し、**本人専用の非公開Cloudflareページ**（`https://viral-report-hub.store2-cosme.workers.dev`）へアップロードしてメールをお届けします。
+
+### 仕組み
+1. 毎週土曜 09:05 に `run_weekly_report_now.bat --auto` が自動実行され、メールが届きます。
+2. メール内の専用リンクを開き、あなた専用のパスコードを入力すると週次レポートと改善案が表示されます。
+3. ページ下部の **「✅ Yes（改善を実施する）」** または **「❌ No（今週は何もしない）」** のどちらかを押します。
+   - **Yes の場合**：
+     - ① GitHub側の `analytics_strategy/winning_strategy.json` が自動更新され、次週からのGemini記事＆X投稿生成に勝ちパターンが反映されます。
+     - ② ローカルPCの `check_weekly_approval.bat`（毎時自動チェック）が承認を検知し、承認された週次バズ分析投稿をXへ自動投稿します。
+   - **No の場合**：何も変更・投稿しません。
+
+### 初回セットアップ（1回だけ）
+1. GitHub リポジトリの **Settings → Secrets and variables → Actions** に以下を登録し、Actions から `Deploy Private Weekly Viral Report Worker` を1回手動実行（Run workflow）：
+   - `WEEKLY_REPORT_API_SECRET`: 任意の長いランダム文字列（ローカルPCとWorkerの通信用秘密鍵）
+   - `WEEKLY_REPORT_PASSCODE`: 専用レポートページを開くときのあなた専用パスコード（暗証番号など）
+   - `WEEKLY_REPORT_GH_TOKEN`（推奨）: GitHub Fine-grained PAT（対象リポジトリの `Contents: Read and write` 権限。Yesクリック時に即座にGeminiプロンプト戦略を更新）
+2. ローカルPCで `update_from_github.bat` を実行して最新ファイルを取得。
+3. **`setup_weekly_report.bat`** をダブルクリックし、Worker URL（EnterでデフォルトOK）・`API_SECRET`・Gmailアドレス・Gmailアプリパスワードを入力してテストメール確認。
+4. **`setup_windows_scheduler.bat`** を右クリック「管理者として実行」し、土曜09:05の週次レポート送信タスク＆毎時承認ウォッチャーを登録。
+5. 今すぐ試したい場合は **`run_weekly_report_now.bat`** をダブルクリック！
+
