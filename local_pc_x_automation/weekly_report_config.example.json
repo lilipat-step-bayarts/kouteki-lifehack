@@ -1,0 +1,9 @@
+{
+  "worker_url": "https://viral-report-hub.YOUR_SUBDOMAIN.workers.dev",
+  "api_secret": "PUT_YOUR_WEEKLY_REPORT_API_SECRET_HERE",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "gmail_user": "your-address@gmail.com",
+  "gmail_app_password": "xxxx xxxx xxxx xxxx",
+  "to_email": "your-address@gmail.com"
+}

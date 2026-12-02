@@ -515,9 +515,20 @@ def generate_article_with_gemini(existing_titles, api_key):
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
     recent_titles_str = "\n".join([f"- {t}" for t in existing_titles[:40]])
 
+    strategy_block = ""
+    try:
+        import sys as _sys
+        _repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if _repo_root not in _sys.path:
+            _sys.path.insert(0, _repo_root)
+        from analytics_strategy.strategy_loader import get_strategy_prompt_block
+        strategy_block = get_strategy_prompt_block("store1_hoporin", lang="ja")
+    except Exception:
+        strategy_block = ""
+
     prompt = f"""あなたは公的制度・給付金・税制・生活防衛ハック専門の愛されキャラクター「ほぽりん」（ペンギン研究家 🐧）です。
 日本の厚生労働省、国税庁、こども家庭庁、経済産業省、各自治体が実施している「実在する公的支援制度・給付金・減税・補助金」について、一般の人が「知らなきゃ損する」超有益な最新解説記事を1件作成してください。
-
+{strategy_block}
 【厳守ルール】
 1. 【重複絶対禁止】以下の「既存記事タイトル一覧」にある制度・テーマとは絶対に被らない、未執筆の公的制度・支援策を取り上げてください。
 --- 既存記事一覧 ---

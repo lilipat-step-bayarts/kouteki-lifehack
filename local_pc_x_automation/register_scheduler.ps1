@@ -44,6 +44,29 @@ try {
     Write-Host "   - イケロ (30分ずらし): 07:30, 10:30, 12:45, 18:30, 21:30"
     Write-Host "   - 5号店ソラ (@SoraJapanNote・欧米ピーク): 09:00, 22:00"
     Write-Host "   - オニゴン: 22:30, 00:30"
+    # 週次バズレポート（毎週土曜 09:05 JST — 09:00ソラ投稿とChrome競合を避けるため5分ずらし）
+    $weeklyBatch = Join-Path $baseDir "run_weekly_report_now.bat"
+    if (Test-Path $weeklyBatch) {
+        $weeklyTaskName = "X_WeeklyViralReport"
+        $weeklyTrigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Saturday -At "09:05"
+        $weeklyAction = New-ScheduledTaskAction -Execute $weeklyBatch -Argument "--auto" -WorkingDirectory $baseDir
+        Unregister-ScheduledTask -TaskName $weeklyTaskName -Confirm:$false -ErrorAction SilentlyContinue
+        Register-ScheduledTask -TaskName $weeklyTaskName -Trigger $weeklyTrigger -Action $weeklyAction -Settings $settings -Principal $principal -Description "毎週土曜09:05 全XアカウントPV分析→非公開ページ公開→週次レポートメール送信"
+        Write-Host "   - 週次バズレポート送信: 毎週土曜 09:05 JST ($weeklyTaskName)" -ForegroundColor Cyan
+    }
+
+    # Yes承認監視タスク（1時間おきに軽量チェックし、Yesが押されていればX分析投稿を自動実行）
+    $approveBatch = Join-Path $baseDir "check_weekly_approval.bat"
+    if (Test-Path $approveBatch) {
+        $approveTaskName = "X_WeeklyApprovalWatcher"
+        $approveTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(15) -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)
+        $approveAction = New-ScheduledTaskAction -Execute $approveBatch -Argument "--auto" -WorkingDirectory $baseDir
+        $approveSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
+        Unregister-ScheduledTask -TaskName $approveTaskName -Confirm:$false -ErrorAction SilentlyContinue
+        Register-ScheduledTask -TaskName $approveTaskName -Trigger $approveTrigger -Action $approveAction -Settings $approveSettings -Principal $principal -Description "週次レポートのYes承認を検知し、承認済みX分析投稿を自動実行"
+        Write-Host "   - Yes承認ウォッチャー: 毎時15分 ($approveTaskName)" -ForegroundColor Cyan
+    }
+
     Write-Host "   - PCがスリープしていても自動で復帰して実行されます（WakeToRun有効）。"
     Write-Host "   - 実行ログは $baseDir\logs\x_bot.log に蓄積されます。"
 } catch {

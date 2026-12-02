@@ -6,3 +6,5 @@ scripts/set_github_secret.py
 scripts/push_to_github.py
 local_pc_x_automation/cache/
 local_pc_x_automation/browser_profiles/
+local_pc_x_automation/weekly_report_config.json
+local_pc_x_automation/analytics/

@@ -303,6 +303,17 @@ def generate_article_with_gemini(existing_articles: list, target_category: str, 
         "etiquette": "Etiquette & Insider",
     }
 
+    strategy_block = ""
+    try:
+        import sys as _sys
+        _repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        if _repo_root not in _sys.path:
+            _sys.path.insert(0, _repo_root)
+        from analytics_strategy.strategy_loader import get_strategy_prompt_block
+        strategy_block = get_strategy_prompt_block("store5_sora", lang="en")
+    except Exception:
+        strategy_block = ""
+
     prompt = f"""You are Sora the Traveling Swallow, editor of "Sora's Japan Notebook" (https://sora.lilipat-cosme-bayarts.com),
 an acclaimed English-language Japan travel publication written for US, UK, European, and Australian travelers.
 
@@ -311,7 +322,7 @@ TARGET CATEGORY: {target_category} ({cat_label_map[target_category]})
 
 TASK:
 {cat_instruction}
-
+{strategy_block}
 STRICT EDITORIAL & LEGAL RULES:
 1. ZERO DUPLICATION: Never repeat any destination+souvenir or core topic already listed below:
 {existing_summary}

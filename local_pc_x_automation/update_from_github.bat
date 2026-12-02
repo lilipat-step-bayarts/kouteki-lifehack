@@ -13,11 +13,16 @@ set "FAIL_COUNT=0"
 
 call :download x_browser_bot.py
 call :download x_analytics_bot.py
+call :download weekly_report_sender.py
+call :download weekly_report_config.example.json
 call :download register_scheduler.ps1
 call :download login_store5_only.bat
 call :download test_post_store5.bat
 call :download run_analytics_report.bat
 call :download post_viral_analysis.bat
+call :download setup_weekly_report.bat
+call :download run_weekly_report_now.bat
+call :download check_weekly_approval.bat
 call :download STORE5_SORA_HANDOVER.md
 
 echo.

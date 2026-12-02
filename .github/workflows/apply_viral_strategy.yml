@@ -1,0 +1,63 @@
+name: Apply Approved Weekly Viral X Strategy
+
+on:
+  repository_dispatch:
+    types: [apply_viral_strategy]
+  workflow_dispatch:
+    inputs:
+      strategy_json:
+        description: 'Optional approved strategy JSON payload'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  apply-strategy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write approved winning_strategy.json
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          MANUAL_JSON: ${{ inputs.strategy_json }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          if event_name == "repository_dispatch":
+              payload = json.loads(os.environ.get("DISPATCH_PAYLOAD", "{}") or "{}")
+              proposed = payload.get("proposed_strategy") or {}
+              out = {
+                  "approved": True,
+                  "report_id": payload.get("report_id"),
+                  "week_label": payload.get("week_label") or proposed.get("week_label"),
+                  "approved_at": payload.get("approved_at") or datetime.now(timezone.utc).isoformat(),
+                  "accounts": proposed.get("accounts") or {},
+              }
+          else:
+              manual = os.environ.get("MANUAL_JSON", "").strip()
+              if not manual:
+                  print("No strategy JSON provided; skipping.")
+                  raise SystemExit(0)
+              out = json.loads(manual)
+              out["approved"] = True
+
+          os.makedirs("analytics_strategy", exist_ok=True)
+          target = "analytics_strategy/winning_strategy.json"
+          with open(target, "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          print(f"Updated {target} for week {out.get('week_label')}")
+          PY
+
+      - name: Commit and push approved strategy
+        run: |
+          git config --global user.name "Hoporin AutoBot"
+          git config --global user.email "bot@kouteki-lifehack.pages.dev"
+          git add analytics_strategy/winning_strategy.json
+          git diff --staged --quiet || (git commit -m "chore(strategy): apply user-approved weekly X viral strategy [skip ci]" && git push)

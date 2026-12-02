@@ -366,11 +366,22 @@ def generate_article_with_gemini(existing_titles, existing_slugs, api_key):
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
     all_titles_str = "\n".join([f"- {t}" for t in existing_titles])
 
+    strategy_block = ""
+    try:
+        import sys as _sys
+        _repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        if _repo_root not in _sys.path:
+            _sys.path.insert(0, _repo_root)
+        from analytics_strategy.strategy_loader import get_strategy_prompt_block
+        strategy_block = get_strategy_prompt_block("store2_ikero", lang="ja")
+    except Exception:
+        strategy_block = ""
+
     prompt = f"""あなたはコスメ成分ラボ・プチプラ速報のメインキャラクター「知恵の白キツネ研究員・イケロ」🦊です。
 【重要注意】あなたは「白キツネ（白狐）」です。絶対にフクロウや鳥にしないでください。語尾や口調は知性的で読者に寄り添う研究員スタイル（語尾アイコン: 🦊✨）です。
 
 厚労省承認の医薬部外品有効成分、日本化粧品技術者会（SCCJ）や皮膚科学会等のエビデンスに基づく「専門的なスキンケア成分・科学的処方解析・デパコス級プチプラ比較」について、読者にとって独自価値の高い専門解説記事を1件作成してください。
-
+{strategy_block}
 【厳守ルール（Google AdSense審査＆薬機法完全準拠）】
 1. 【成分重複の絶対禁止】以下の「全既存記事一覧」にすでに登場している主成分は絶対に取り上げないでください！まだ一度も扱っていない新しい成分・処方テーマを選んでください。
 --- 全既存記事一覧（{len(existing_titles)}件・すべて除外対象） ---
