@@ -1,7 +1,8 @@
 /**
- * Private Weekly X Viral Report Hub (Cloudflare Workers + KV)
+ * Unified Private Owner Report Hub (Cloudflare Workers + KV)
+ * - Integrates BOTH Daily 5-Store Operations Reports AND Weekly X Viral Analysis + Yes/No Judgment
  * - Zero public pages (GET / returns 404, X-Robots-Tag: noindex, nofollow)
- * - Double-protected: per-report random token + personal passcode (HttpOnly cookie)
+ * - Protected by personal passcode (HMAC-SHA256 HttpOnly cookie, 7-day device memory)
  * - Safe POST-only Yes/No judgment (immune to email link pre-fetchers)
  * - Triggers GitHub repository_dispatch on "Yes" + exposes status API for local PC X execution
  */
@@ -90,6 +91,7 @@ async function createSessionCookie(secret) {
 }
 
 async function isAuthenticated(request, secret) {
+  if (!secret) return false;
   const cookieHeader = request.headers.get("Cookie") || "";
   const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=([^;]+)`));
   if (!match) return false;
@@ -115,17 +117,38 @@ function formatJst(isoStr) {
   if (!isoStr) return "-";
   try {
     const d = new Date(isoStr);
-    return new Intl.DateTimeFormat("ja-JP", {
-      timeZone: "Asia/Tokyo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(d) + " JST";
+    return (
+      new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(d) + " JST"
+    );
   } catch {
     return isoStr;
   }
+}
+
+async function getJsonKv(env, key, fallback = null) {
+  const raw = await env.REPORT_KV.get(key);
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+async function pushToIndex(env, indexKey, item, maxLen = 30) {
+  const list = (await getJsonKv(env, indexKey, [])) || [];
+  const next = [item, ...list.filter((x) => x !== item)].slice(0, maxLen);
+  await env.REPORT_KV.put(indexKey, JSON.stringify(next), {
+    expirationTtl: REPORT_TTL_SECONDS,
+  });
+  return next;
 }
 
 async function triggerGitHubDispatch(env, report) {
@@ -161,17 +184,88 @@ async function triggerGitHubDispatch(env, report) {
   }
 }
 
-function renderPasscodePage(reportId, token, errorMsg = "") {
+const SHARED_CSS = `
+  :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 14px 14px 64px; line-height: 1.6; }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .brand { font-size: 18px; font-weight: 800; color: #f8fafc; text-decoration: none; }
+  .brand small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; background: #1e293b; border: 1px solid var(--border); padding: 5px; border-radius: 14px; margin-bottom: 18px; }
+  .tab { flex: 1; text-align: center; padding: 10px 12px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; color: #cbd5e1; transition: background 0.15s; }
+  .tab.active { background: #38bdf8; color: #0f172a; }
+  .tab .dot { display: inline-block; background: #f59e0b; color: #0f172a; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; margin-left: 6px; }
+  .tab.active .dot { background: #0f172a; color: #fde047; }
+  .banner { padding: 14px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 14px; line-height: 1.5; }
+  .banner.pending { background: #422006; border: 1px solid #f59e0b; color: #fef3c7; }
+  .banner.pending a { color: #fde047; font-weight: 800; }
+  .banner.approved { background: #052e16; border: 1px solid #22c55e; color: #dcfce7; }
+  .banner.rejected { background: #1e293b; border: 1px solid #64748b; color: #cbd5e1; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); }
+  .kpi strong { font-size: 20px; color: var(--accent); }
+  .archive-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #1e293b; border: 1px solid var(--border); color: #cbd5e1; text-decoration: none; font-size: 12px; }
+  .pill.active { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; font-weight: 700; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .acc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+  .acc-header h2 { font-size: 17px; margin: 0; }
+  .handle { color: #38bdf8; font-size: 13px; }
+  .handle a { color: #38bdf8; text-decoration: none; }
+  .acc-kpis { display: flex; gap: 14px; }
+  .acc-kpis div { text-align: right; }
+  .acc-kpis span { display: block; font-size: 11px; color: var(--muted); }
+  .acc-kpis strong { font-size: 15px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .badge { background: #0c4a6e; color: #bae6fd; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.new { background: #14532d; color: #86efac; }
+  .badge.idle { background: #334155; color: #cbd5e1; }
+  .post-item { background: #0f172a; border: 1px solid #293548; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+  .post-meta a { color: #38bdf8; text-decoration: none; margin-left: auto; }
+  .rank { background: #f59e0b; color: #0f172a; font-weight: 800; padding: 1px 7px; border-radius: 6px; font-size: 12px; }
+  .ratio { background: #14532d; color: #86efac; padding: 1px 8px; border-radius: 6px; font-size: 12px; }
+  .post-text { font-size: 13px; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
+  .art-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 10px; background: #0f172a; border: 1px solid #293548; border-radius: 10px; margin-bottom: 6px; font-size: 13px; }
+  .art-row a { color: #e2e8f0; text-decoration: none; font-weight: 600; }
+  .art-row a:hover { color: #38bdf8; }
+  .art-date { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .proposal-box { background: #172554; border: 1px solid #3b82f6; border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+  .proposal-title { font-size: 13px; font-weight: 700; color: #93c5fd; margin-bottom: 4px; }
+  .proposal-box p { margin: 0; font-size: 13px; color: #eff6ff; }
+  .recap-details { margin-top: 10px; }
+  .recap-details summary { cursor: pointer; font-size: 13px; color: #cbd5e1; font-weight: 600; }
+  .recap-preview { background: #0f172a; border-radius: 10px; padding: 12px; margin-top: 8px; }
+  .recap-label { font-size: 11px; color: #94a3b8; margin-top: 6px; font-weight: 700; }
+  .recap-preview pre { margin: 4px 0 8px; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 13px; color: #f1f5f9; }
+  .judge-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #38bdf8; border-radius: 18px; padding: 22px 18px; margin-top: 22px; }
+  .judge-card.muted-card { border-color: #475569; }
+  .judge-card h2 { margin: 0 0 8px; font-size: 19px; }
+  .judge-card p { margin: 0 0 18px; font-size: 14px; color: #cbd5e1; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .btn-row { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: 1fr; } }
+  .btn-yes, .btn-no { width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .btn-yes { background: #22c55e; color: #052e16; }
+  .btn-yes:hover { background: #4ade80; }
+  .btn-yes.small { padding: 12px; font-size: 14px; }
+  .btn-no { background: #334155; color: #f8fafc; border: 1px solid #64748b; }
+  .btn-no:hover { background: #475569; }
+  .muted { color: var(--muted); font-size: 13px; }
+`;
+
+function renderPasscodePage(actionPath, nextUrl, token = "", errorMsg = "") {
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>専用レポート認証</title>
+<title>オーナー専用レポート認証</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 28px 24px; max-width: 380px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 28px 24px; max-width: 390px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
   h1 { font-size: 20px; margin: 0 0 8px; }
   p { color: #94a3b8; font-size: 14px; margin: 0 0 20px; line-height: 1.6; }
   input[type="password"] { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 18px; letter-spacing: 2px; margin-bottom: 14px; }
@@ -182,29 +276,148 @@ function renderPasscodePage(reportId, token, errorMsg = "") {
 </head>
 <body>
   <div class="card">
-    <h1>🔒 管理者専用バズレポート</h1>
-    <p>本人確認のためパスコードを入力してください（この端末では7日間記憶されます）。</p>
+    <h1>🔒 オーナー専用レポート</h1>
+    <p>日次レポート・週次バズ分析ページを開くにはパスコードを入力してください（この端末では7日間記憶されます）。</p>
     ${errorMsg ? `<div class="err">${escapeHtml(errorMsg)}</div>` : ""}
-    <form method="POST" action="/r/${encodeURIComponent(reportId)}/unlock">
-      <input type="hidden" name="t" value="${escapeHtml(token)}">
+    <form method="POST" action="${escapeHtml(actionPath)}">
+      <input type="hidden" name="next" value="${escapeHtml(nextUrl)}">
+      ${token ? `<input type="hidden" name="t" value="${escapeHtml(token)}">` : ""}
       <input type="password" name="passcode" placeholder="パスコードを入力" autocomplete="current-password" required autofocus>
-      <button type="submit">レポートを開く</button>
+      <button type="submit">ログインしてレポートを見る</button>
     </form>
   </div>
 </body>
 </html>`;
 }
 
-function renderReportPage(report, token) {
+function renderShell(title, activeTab, hasPendingWeekly, bodyHtml) {
+  return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>${escapeHtml(title)}</title>
+<style>${SHARED_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="/dashboard">
+        🔒 オーナー専用 統合レポート
+        <small>1〜5号店 日次運用 ＋ 週次Xバズ分析＆Yes/No承認</small>
+      </a>
+    </div>
+    <nav class="tabs">
+      <a class="tab ${activeTab === "daily" ? "active" : ""}" href="/dashboard?tab=daily">📰 日次レポート（毎日）</a>
+      <a class="tab ${activeTab === "weekly" ? "active" : ""}" href="/dashboard?tab=weekly">
+        📊 週次バズ＆Yes/No${hasPendingWeekly ? '<span class="dot">判定待ち</span>' : ""}
+      </a>
+    </nav>
+    ${bodyHtml}
+  </div>
+</body>
+</html>`;
+}
+
+function renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly) {
+  const pendingBanner =
+    latestWeekly && latestWeekly.status === "pending"
+      ? `<div class="banner pending">🟡 <strong>今週の週次バズレポート（${escapeHtml(latestWeekly.week_label || "")}）が Yes / No 判定待ちです</strong> → <a href="/dashboard?tab=weekly">判定ページへ移動 ↗</a></div>`
+      : "";
+
+  const archiveBar =
+    dailyDates && dailyDates.length
+      ? `<div class="archive-bar"><span>日付切替:</span>${dailyDates
+          .slice(0, 14)
+          .map(
+            (d) =>
+              `<a class="pill ${d === selectedDate ? "active" : ""}" href="/dashboard?tab=daily&date=${encodeURIComponent(d)}">${escapeHtml(d)}</a>`
+          )
+          .join("")}</div>`
+      : "";
+
+  if (!dailyReport) {
+    return `${pendingBanner}${archiveBar}<div class="card"><h2>📰 日次レポート待機中</h2><p class="muted">まだ日次レポートが同期されていません。次回の自動記事生成（GitHub Actions）完了後、ここに1〜5号店の公開記事数・本日の新着記事一覧が自動で届きます。</p></div>`;
+  }
+
+  const stores = dailyReport.stores || [];
+  const storeCards = stores
+    .map((s) => {
+      const todayArts = s.today_articles || [];
+      const recentArts = (s.recent_articles || []).slice(0, 3);
+      const badge = s.updated_today
+        ? `<span class="badge new">🆕 本日 +${todayArts.length}記事公開</span>`
+        : `<span class="badge idle">本日新規なし</span>`;
+      const listToShow = todayArts.length ? todayArts : recentArts;
+      const label = todayArts.length ? "本日公開された記事" : "直近の記事";
+      const rows = listToShow
+        .map(
+          (a) => `
+          <div class="art-row">
+            <a href="${escapeHtml(a.url || s.site_url || "#")}" target="_blank" rel="noopener">${escapeHtml(a.title || a.slug || "(無題)")} ↗</a>
+            <span class="art-date">${escapeHtml(a.date || "")}</span>
+          </div>`
+        )
+        .join("");
+      return `
+      <section class="card">
+        <div class="acc-header">
+          <div>
+            <h2>${escapeHtml(s.name)}</h2>
+            <div class="handle"><a href="${escapeHtml(s.site_url || "#")}" target="_blank" rel="noopener">${escapeHtml(s.site_url || "")} ↗</a>${s.x_handle ? ` ／ @${escapeHtml(s.x_handle)}` : ""}</div>
+          </div>
+          <div class="acc-kpis">
+            <div><span>累計記事</span><strong>${Number(s.total_articles || 0)}件</strong></div>
+            <div><span>本日新着</span><strong>+${todayArts.length}</strong></div>
+          </div>
+        </div>
+        <div class="badges">${badge}</div>
+        <div class="muted" style="margin-bottom:6px;font-weight:700;">${label}</div>
+        ${rows || '<p class="muted">記事データなし</p>'}
+      </section>`;
+    })
+    .join("");
+
+  return `
+    ${pendingBanner}
+    ${archiveBar}
+    <div class="kpi-grid">
+      <div class="kpi"><span>対象日</span><strong>${escapeHtml(dailyReport.date_jst || selectedDate || "-")}</strong></div>
+      <div class="kpi"><span>本日の新着公開</span><strong>+${Number(dailyReport.today_new_count || 0)}記事</strong></div>
+      <div class="kpi"><span>全5店舗 累計記事</span><strong>${Number(dailyReport.total_articles || 0)}件</strong></div>
+    </div>
+    <p class="muted" style="margin:-8px 0 14px;">最終同期: ${escapeHtml(formatJst(dailyReport.updated_at))}${dailyReport.run_note ? ` ／ ${escapeHtml(dailyReport.run_note)}` : ""}</p>
+    ${storeCards}
+  `;
+}
+
+function renderWeeklyContent(report, token, weeklyIds = []) {
+  const archiveBar =
+    weeklyIds && weeklyIds.length > 1
+      ? `<div class="archive-bar"><span>過去の週:</span>${weeklyIds
+          .slice(0, 8)
+          .map(
+            (id) =>
+              `<a class="pill ${report && id === report.report_id ? "active" : ""}" href="/dashboard?tab=weekly&report_id=${encodeURIComponent(id)}">${escapeHtml(id)}</a>`
+          )
+          .join("")}</div>`
+      : "";
+
+  if (!report) {
+    return `${archiveBar}<div class="card"><h2>📊 週次バズレポート待機中</h2><p class="muted">まだ週次バズレポートが届いていません。毎週土曜 09:05 JST（またはローカルPCの run_weekly_report_now.bat 実行時）に全4アカウントの分析と Yes / No 判定カードがここに表示されます。</p></div>`;
+  }
+
   const status = report.status || "pending";
   const accounts = report.accounts || {};
   const strategy = report.proposed_strategy || {};
   const recaps = report.recap_drafts || {};
   const summary = report.summary || {};
+  const effectiveToken = token || report.token || "";
 
   let statusBanner = "";
   if (status === "pending") {
-    statusBanner = `<div class="banner pending">🟡 判定待ち — 下部の「Yes / No」ボタンで今週の改善実施を判断してください</div>`;
+    statusBanner = `<div class="banner pending">🟡 判定待ち（対象週: ${escapeHtml(report.week_label || "-")}）— 下部の「Yes / No」ボタンで今週の改善実施を判断してください</div>`;
   } else if (status === "approved") {
     const execText = report.local_x_executed
       ? `✅ X分析投稿 完了（${escapeHtml(formatJst(report.executed_at))}）`
@@ -250,7 +463,7 @@ function renderReportPage(report, token) {
         .filter(([, v]) => v && v.avg_with > v.avg_without && v.count_with > 0)
         .map(
           ([, v]) =>
-            `<span class="badge">${escapeHtml(v.label)} (+${Math.round(((v.avg_with / Math.max(v.avg_without, 1)) - 1) * 100)}%)</span>`
+            `<span class="badge">${escapeHtml(v.label)} (+${Math.round((v.avg_with / Math.max(v.avg_without, 1) - 1) * 100)}%)</span>`
         )
         .join("");
 
@@ -308,12 +521,12 @@ function renderReportPage(report, token) {
       <p><strong>Yes</strong> を押すと、①各店舗の次週Gemini記事・X投稿生成プロンプトへ勝ちパターンを反映し、②承認済みのバズ分析投稿をローカルPC経由でXへ自動投稿します。<br><strong>No</strong> を押すと何も変更・投稿しません。</p>
       <div class="btn-row">
         <form method="POST" action="/r/${encodeURIComponent(report.report_id)}/decide">
-          <input type="hidden" name="t" value="${escapeHtml(token)}">
+          <input type="hidden" name="t" value="${escapeHtml(effectiveToken)}">
           <input type="hidden" name="decision" value="yes">
           <button type="submit" class="btn-yes">✅ Yes（改善を実施する）</button>
         </form>
         <form method="POST" action="/r/${encodeURIComponent(report.report_id)}/decide">
-          <input type="hidden" name="t" value="${escapeHtml(token)}">
+          <input type="hidden" name="t" value="${escapeHtml(effectiveToken)}">
           <input type="hidden" name="decision" value="no">
           <button type="submit" class="btn-no">❌ No（今週は何もしない）</button>
         </form>
@@ -324,96 +537,25 @@ function renderReportPage(report, token) {
     <div class="judge-card muted-card">
       <p>今週は見送り（No）として記録されています。気が変わった場合のみ以下から承認に切り替えられます。</p>
       <form method="POST" action="/r/${encodeURIComponent(report.report_id)}/decide">
-        <input type="hidden" name="t" value="${escapeHtml(token)}">
+        <input type="hidden" name="t" value="${escapeHtml(effectiveToken)}">
         <input type="hidden" name="decision" value="yes">
         <button type="submit" class="btn-yes small">✅ やっぱり Yes に変更して改善を実施する</button>
       </form>
     </div>`
       : "";
 
-  return `<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>週次Xバズ分析レポート (${escapeHtml(report.week_label || "")})</title>
-<style>
-  :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; }
-  * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px 14px 60px; line-height: 1.6; }
-  .wrap { max-width: 780px; margin: 0 auto; }
-  header { margin-bottom: 16px; }
-  header h1 { font-size: 22px; margin: 0 0 4px; }
-  header .sub { color: var(--muted); font-size: 13px; }
-  .banner { padding: 14px 16px; border-radius: 14px; margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
-  .banner.pending { background: #422006; border: 1px solid #f59e0b; color: #fef3c7; }
-  .banner.approved { background: #052e16; border: 1px solid #22c55e; color: #dcfce7; }
-  .banner.rejected { background: #1e293b; border: 1px solid #64748b; color: #cbd5e1; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; }
-  .kpi span { display: block; font-size: 12px; color: var(--muted); }
-  .kpi strong { font-size: 20px; color: #38bdf8; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-  .acc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
-  .acc-header h2 { font-size: 17px; margin: 0; }
-  .handle { color: #38bdf8; font-size: 13px; }
-  .acc-kpis { display: flex; gap: 14px; }
-  .acc-kpis div { text-align: right; }
-  .acc-kpis span { display: block; font-size: 11px; color: var(--muted); }
-  .acc-kpis strong { font-size: 15px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .badge { background: #0c4a6e; color: #bae6fd; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .post-item { background: #0f172a; border: 1px solid #293548; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
-  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
-  .post-meta a { color: #38bdf8; text-decoration: none; margin-left: auto; }
-  .rank { background: #f59e0b; color: #0f172a; font-weight: 800; padding: 1px 7px; border-radius: 6px; font-size: 12px; }
-  .ratio { background: #14532d; color: #86efac; padding: 1px 8px; border-radius: 6px; font-size: 12px; }
-  .post-text { font-size: 13px; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
-  .proposal-box { background: #172554; border: 1px solid #3b82f6; border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
-  .proposal-title { font-size: 13px; font-weight: 700; color: #93c5fd; margin-bottom: 4px; }
-  .proposal-box p { margin: 0; font-size: 13px; color: #eff6ff; }
-  .recap-details { margin-top: 10px; }
-  .recap-details summary { cursor: pointer; font-size: 13px; color: #cbd5e1; font-weight: 600; }
-  .recap-preview { background: #0f172a; border-radius: 10px; padding: 12px; margin-top: 8px; }
-  .recap-label { font-size: 11px; color: #94a3b8; margin-top: 6px; font-weight: 700; }
-  .recap-preview pre { margin: 4px 0 8px; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 13px; color: #f1f5f9; }
-  .judge-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #38bdf8; border-radius: 18px; padding: 22px 18px; margin-top: 22px; }
-  .judge-card.muted-card { border-color: #475569; }
-  .judge-card h2 { margin: 0 0 8px; font-size: 19px; }
-  .judge-card p { margin: 0 0 18px; font-size: 14px; color: #cbd5e1; }
-  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 560px) { .btn-row { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: 1fr; } }
-  .btn-yes, .btn-no { width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 16px; font-weight: 800; cursor: pointer; }
-  .btn-yes { background: #22c55e; color: #052e16; }
-  .btn-yes:hover { background: #4ade80; }
-  .btn-yes.small { padding: 12px; font-size: 14px; }
-  .btn-no { background: #334155; color: #f8fafc; border: 1px solid #64748b; }
-  .btn-no:hover { background: #475569; }
-  .muted { color: var(--muted); font-size: 13px; }
-</style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>📊 週次Xバズ分析レポート</h1>
-      <div class="sub">対象週: ${escapeHtml(report.week_label || "-")} ／ 作成: ${escapeHtml(formatJst(report.created_at))}</div>
-    </header>
-
+  return `
+    ${archiveBar}
     ${statusBanner}
-
     <div class="kpi-grid">
       <div class="kpi"><span>全アカウント合計PV</span><strong>${Number(summary.total_views || 0).toLocaleString()}</strong></div>
       <div class="kpi"><span>分析対象投稿数</span><strong>${Number(summary.total_posts || 0)}件</strong></div>
       <div class="kpi"><span>今週の最注目</span><strong>${escapeHtml(summary.mvp_account || "-")}</strong></div>
     </div>
-
+    <p class="muted" style="margin:-8px 0 14px;">対象週: ${escapeHtml(report.week_label || "-")} ／ 作成: ${escapeHtml(formatJst(report.created_at))}</p>
     ${accountCards}
-
     ${decisionBlock}
-  </div>
-</body>
-</html>`;
+  `;
 }
 
 export default {
@@ -428,10 +570,33 @@ export default {
     }
 
     if (path === "/health") {
-      return jsonResponse({ ok: true, service: "viral-report-hub" });
+      return jsonResponse({ ok: true, service: "viral-report-hub", features: ["daily", "weekly", "yes_no"] });
     }
 
-    // --- API: Upload weekly report (Local PC -> Worker) ---
+    // --- API: Upload DAILY report (GitHub Actions daily.yml -> Worker) ---
+    if (path === "/api/daily-report" && request.method === "POST") {
+      if (!checkBearerAuth(request, env)) {
+        return jsonResponse({ error: "Unauthorized" }, 401);
+      }
+      const body = await request.json();
+      const dateJst = body.date_jst || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const record = {
+        ...body,
+        date_jst: dateJst,
+        updated_at: body.updated_at || new Date().toISOString(),
+      };
+      await env.REPORT_KV.put(`daily:${dateJst}`, JSON.stringify(record), {
+        expirationTtl: REPORT_TTL_SECONDS,
+      });
+      await pushToIndex(env, "daily_dates", dateJst, 30);
+      return jsonResponse({
+        ok: true,
+        date_jst: dateJst,
+        dashboard_url: `${url.origin}/dashboard?tab=daily&date=${encodeURIComponent(dateJst)}`,
+      });
+    }
+
+    // --- API: Upload WEEKLY report (Local PC -> Worker) ---
     if (path === "/api/report" && request.method === "POST") {
       if (!checkBearerAuth(request, env)) {
         return jsonResponse({ error: "Unauthorized" }, 401);
@@ -456,6 +621,7 @@ export default {
       await env.REPORT_KV.put("latest_report_id", reportId, {
         expirationTtl: REPORT_TTL_SECONDS,
       });
+      await pushToIndex(env, "weekly_ids", reportId, 20);
       const reportUrl = `${url.origin}/r/${encodeURIComponent(reportId)}?t=${token}`;
       return jsonResponse({ ok: true, report_id: reportId, url: reportUrl });
     }
@@ -469,11 +635,10 @@ export default {
       if (!latestId) {
         return jsonResponse({ has_pending_execution: false, reason: "no_reports" });
       }
-      const raw = await env.REPORT_KV.get(`report:${latestId}`);
-      if (!raw) {
+      const report = await getJsonKv(env, `report:${latestId}`);
+      if (!report) {
         return jsonResponse({ has_pending_execution: false, reason: "report_not_found" });
       }
-      const report = JSON.parse(raw);
       const hasPending = report.status === "approved" && !report.local_x_executed;
       return jsonResponse({
         has_pending_execution: hasPending,
@@ -496,9 +661,8 @@ export default {
       const body = await request.json();
       const reportId = body.report_id || (await env.REPORT_KV.get("latest_report_id"));
       if (!reportId) return jsonResponse({ error: "report_id required" }, 400);
-      const raw = await env.REPORT_KV.get(`report:${reportId}`);
-      if (!raw) return jsonResponse({ error: "not_found" }, 404);
-      const report = JSON.parse(raw);
+      const report = await getJsonKv(env, `report:${reportId}`);
+      if (!report) return jsonResponse({ error: "not_found" }, 404);
       report.local_x_executed = true;
       report.executed_at = new Date().toISOString();
       report.execution_summary = body.summary || "";
@@ -508,39 +672,100 @@ export default {
       return jsonResponse({ ok: true, report_id: reportId, executed_at: report.executed_at });
     }
 
-    // --- Private Report Page: GET /r/:id?t=:token ---
+    // --- Unified Dashboard Unlock: POST /dashboard/unlock ---
+    if (path === "/dashboard/unlock" && request.method === "POST") {
+      const form = await request.formData();
+      const passcode = String(form.get("passcode") || "");
+      const nextUrl = String(form.get("next") || "/dashboard");
+      const safeNext = nextUrl.startsWith("/") && !nextUrl.startsWith("//") ? nextUrl : "/dashboard";
+      if (!timingSafeEqual(passcode, env.VIEW_PASSCODE)) {
+        return htmlResponse(
+          renderPasscodePage("/dashboard/unlock", safeNext, "", "パスコードが正しくありません。"),
+          403
+        );
+      }
+      const cookie = await createSessionCookie(env.API_SECRET);
+      return new Response(null, {
+        status: 303,
+        headers: {
+          ...BASE_HEADERS,
+          Location: safeNext,
+          "Set-Cookie": cookie,
+        },
+      });
+    }
+
+    // --- Unified Owner Dashboard: GET /dashboard (Daily + Weekly tabs) ---
+    if (path === "/dashboard" && request.method === "GET") {
+      const authed = await isAuthenticated(request, env.API_SECRET);
+      if (!authed) {
+        return htmlResponse(renderPasscodePage("/dashboard/unlock", path + url.search), 200);
+      }
+      const tab = url.searchParams.get("tab") === "weekly" ? "weekly" : "daily";
+      const latestWeeklyId = await env.REPORT_KV.get("latest_report_id");
+      const latestWeekly = latestWeeklyId ? await getJsonKv(env, `report:${latestWeeklyId}`) : null;
+      const hasPendingWeekly = Boolean(latestWeekly && latestWeekly.status === "pending");
+
+      if (tab === "weekly") {
+        const weeklyIds = (await getJsonKv(env, "weekly_ids", [])) || [];
+        const targetId = url.searchParams.get("report_id") || latestWeeklyId;
+        const report = targetId ? await getJsonKv(env, `report:${targetId}`) : null;
+        const bodyHtml = renderWeeklyContent(report, report?.token || "", weeklyIds);
+        return htmlResponse(renderShell("週次Xバズ分析＆Yes/No", "weekly", hasPendingWeekly, bodyHtml), 200);
+      }
+
+      const dailyDates = (await getJsonKv(env, "daily_dates", [])) || [];
+      const selectedDate = url.searchParams.get("date") || dailyDates[0] || "";
+      const dailyReport = selectedDate ? await getJsonKv(env, `daily:${selectedDate}`) : null;
+      const bodyHtml = renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly);
+      return htmlResponse(renderShell("日次レポート（1〜5号店）", "daily", hasPendingWeekly, bodyHtml), 200);
+    }
+
+    // --- Private Direct Weekly Report Link from Email: GET /r/:id?t=:token ---
     const viewMatch = path.match(/^\/r\/([A-Za-z0-9_-]+)$/);
     if (viewMatch && request.method === "GET") {
       const reportId = viewMatch[1];
       const token = url.searchParams.get("t") || "";
-      const raw = await env.REPORT_KV.get(`report:${reportId}`);
-      if (!raw) return htmlResponse("Not Found", 404);
-      const report = JSON.parse(raw);
-      if (!timingSafeEqual(token, report.token)) {
+      const report = await getJsonKv(env, `report:${reportId}`);
+      if (!report || !timingSafeEqual(token, report.token)) {
         return htmlResponse("Not Found", 404);
       }
       const authed = await isAuthenticated(request, env.API_SECRET);
       if (!authed) {
-        return htmlResponse(renderPasscodePage(reportId, token), 200);
+        return htmlResponse(
+          renderPasscodePage(`/r/${encodeURIComponent(reportId)}/unlock`, path + url.search, token),
+          200
+        );
       }
-      return htmlResponse(renderReportPage(report, token), 200);
+      const weeklyIds = (await getJsonKv(env, "weekly_ids", [])) || [];
+      const bodyHtml = renderWeeklyContent(report, token, weeklyIds);
+      return htmlResponse(
+        renderShell(`週次Xバズ分析 (${report.week_label || ""})`, "weekly", report.status === "pending", bodyHtml),
+        200
+      );
     }
 
-    // --- Private Report Unlock: POST /r/:id/unlock ---
+    // --- Private Weekly Report Unlock: POST /r/:id/unlock ---
     const unlockMatch = path.match(/^\/r\/([A-Za-z0-9_-]+)\/unlock$/);
     if (unlockMatch && request.method === "POST") {
       const reportId = unlockMatch[1];
       const form = await request.formData();
       const token = String(form.get("t") || "");
       const passcode = String(form.get("passcode") || "");
-      const raw = await env.REPORT_KV.get(`report:${reportId}`);
-      if (!raw) return htmlResponse("Not Found", 404);
-      const report = JSON.parse(raw);
-      if (!timingSafeEqual(token, report.token)) {
+      const report = await getJsonKv(env, `report:${reportId}`);
+      if (!report || !timingSafeEqual(token, report.token)) {
         return htmlResponse("Not Found", 404);
       }
       if (!timingSafeEqual(passcode, env.VIEW_PASSCODE)) {
-        return htmlResponse(renderPasscodePage(reportId, token, "パスコードが正しくありません。"), 403);
+        return htmlResponse(
+          renderPasscodePage(
+            `/r/${encodeURIComponent(reportId)}/unlock`,
+            `/r/${encodeURIComponent(reportId)}?t=${encodeURIComponent(token)}`,
+            token,
+            "パスコードが正しくありません。"
+          ),
+          403
+        );
       }
       const cookie = await createSessionCookie(env.API_SECRET);
       return new Response(null, {
@@ -553,22 +778,28 @@ export default {
       });
     }
 
-    // --- Private Report Decision: POST /r/:id/decide ---
+    // --- Private Weekly Report Decision: POST /r/:id/decide ---
     const decideMatch = path.match(/^\/r\/([A-Za-z0-9_-]+)\/decide$/);
     if (decideMatch && request.method === "POST") {
       const reportId = decideMatch[1];
       const form = await request.formData();
       const token = String(form.get("t") || "");
       const decision = String(form.get("decision") || "").toLowerCase();
-      const raw = await env.REPORT_KV.get(`report:${reportId}`);
-      if (!raw) return htmlResponse("Not Found", 404);
-      const report = JSON.parse(raw);
-      if (!timingSafeEqual(token, report.token)) {
+      const report = await getJsonKv(env, `report:${reportId}`);
+      if (!report || !timingSafeEqual(token, report.token)) {
         return htmlResponse("Not Found", 404);
       }
       const authed = await isAuthenticated(request, env.API_SECRET);
       if (!authed) {
-        return htmlResponse(renderPasscodePage(reportId, token, "セッションが切れました。再度パスコードを入力してください。"), 403);
+        return htmlResponse(
+          renderPasscodePage(
+            `/r/${encodeURIComponent(reportId)}/unlock`,
+            `/r/${encodeURIComponent(reportId)}?t=${encodeURIComponent(token)}`,
+            token,
+            "セッションが切れました。再度パスコードを入力してください。"
+          ),
+          403
+        );
       }
       if (decision !== "yes" && decision !== "no") {
         return htmlResponse("Bad Request", 400);

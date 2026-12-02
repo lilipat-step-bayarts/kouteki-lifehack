@@ -132,3 +132,14 @@ jobs:
           git config --global user.email "bot@kouteki-lifehack.pages.dev"
           git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ store5/articles/ store5/dist/ 2>/dev/null || true
           git diff --staged --quiet || (git commit -m "chore(auto): 1〜5号店の記事更新＆本番デプロイ同期 [skip ci]" && git push)
+
+      - name: オーナー専用統合レポートサイト（日次タブ）へ自動同期
+        env:
+          WEEKLY_REPORT_API_SECRET: ${{ secrets.WEEKLY_REPORT_API_SECRET }}
+          STORE1_UPDATED: ${{ steps.dispatch.outputs.store1_updated }}
+          STORE2_UPDATED: ${{ steps.dispatch.outputs.store2_updated }}
+          STORE3_UPDATED: ${{ steps.dispatch.outputs.store3_updated }}
+          STORE4_UPDATED: ${{ steps.dispatch.outputs.store4_updated }}
+          STORE5_UPDATED: ${{ steps.dispatch.outputs.store5_updated }}
+        run: |
+          python3 scripts/push_daily_report.py || true

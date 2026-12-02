@@ -105,3 +105,9 @@ jobs:
           else
             echo "INFO: WEEKLY_REPORT_GH_TOKEN not set (optional; local PC sync also supported)."
           fi
+
+      - name: Seed initial daily 5-store report into dashboard
+        env:
+          WEEKLY_REPORT_API_SECRET: ${{ secrets.WEEKLY_REPORT_API_SECRET }}
+        run: |
+          python3 scripts/push_daily_report.py || true
