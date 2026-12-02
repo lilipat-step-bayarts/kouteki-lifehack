@@ -1,15 +1,35 @@
 @echo off
-chcp 65001 > nul
-echo ========================================================
-echo 【5号店 ソラ @SoraJapanNote 専用】初回ログイン保存
-echo ========================================================
+setlocal enabledelayedexpansion
 cd /d "%~dp0"
-pip install playwright
-playwright install chromium
+
+echo ============================================================
+echo  [Store 5: Sora @SoraJapanNote] First-Time X Login Setup
+echo ============================================================
 echo.
-echo 5号店（@SoraJapanNote）専用のブラウザ画面を開きます。
-echo 開いたブラウザで @SoraJapanNote にログインしてから閉じてください。
-python x_browser_bot.py --login --account store5_sora
+
+set "PYTHON_CMD="
+where python >nul 2>&1 && set "PYTHON_CMD=python"
+if not defined PYTHON_CMD (
+    where py >nul 2>&1 && set "PYTHON_CMD=py -3"
+)
+if not defined PYTHON_CMD (
+    if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PYTHON_CMD="%LOCALAPPDATA%\Programs\Python\Python312\python.exe""
+    if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" set "PYTHON_CMD="%LOCALAPPDATA%\Programs\Python\Python311\python.exe""
+    if exist "%ProgramFiles%\Python312\python.exe" set "PYTHON_CMD="%ProgramFiles%\Python312\python.exe""
+    if exist "%ProgramFiles%\Python311\python.exe" set "PYTHON_CMD="%ProgramFiles%\Python311\python.exe""
+)
+
+if not defined PYTHON_CMD (
+    echo [ERROR] Python was not found on this PC.
+    pause
+    exit /b 1
+)
+
+echo Using Python: !PYTHON_CMD!
+echo Opening Chrome browser for @SoraJapanNote login...
+echo Please log in to @SoraJapanNote, then close the browser window.
 echo.
-echo 🎉 5号店（ソラ）のログイン保存が完了しました！
+!PYTHON_CMD! x_browser_bot.py --login --account store5_sora
+echo.
+echo [DONE] Store 5 (@SoraJapanNote) login session saved!
 pause

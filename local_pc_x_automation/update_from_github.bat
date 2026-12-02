@@ -1,23 +1,23 @@
 @echo off
-chcp 65001 > nul
 setlocal
-
 cd /d "%~dp0"
-echo ====================================================================
-echo 🔄 GitHubから最新プログラム（自動いいね機能など）を取得・更新中...
-echo ====================================================================
 
-git pull origin main
+echo ============================================================
+echo  Syncing latest X bot scripts from GitHub (safe mode)
+echo  * Keeps browser_profiles and local_x_state.json untouched
+echo ============================================================
+echo.
 
-if %ERRORLEVEL% equ 0 (
-    echo.
-    echo ✅ 最新コードの同期が正常に完了しました！
+if exist ".git" (
+    git pull origin main
 ) else (
-    echo.
-    echo ⚠️ git pull でエラーが発生しました。
-    echo 変更がローカルにある場合は `git stash` してから再試行してください。
+    echo [INFO] Downloading latest files directly from GitHub...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+      "$base='https://raw.githubusercontent.com/lilipat-step-bayarts/kouteki-lifehack/main/local_pc_x_automation/';" ^
+      "$files=@('x_browser_bot.py','register_scheduler.ps1','login_store5_only.bat','test_post_store5.bat');" ^
+      "foreach($f in $files){ Write-Host ('Downloading ' + $f); Invoke-WebRequest -Uri ($base + $f) -OutFile $f -UseBasicParsing }"
 )
 
 echo.
-echo 5秒後に自動で閉じます...
-timeout /t 5 > nul
+echo [DONE] Update complete!
+pause
