@@ -30,28 +30,27 @@ JST = timezone(timedelta(hours=9))
 
 # GitHub Actions の cron 文字列 -> 厳密な対象ターゲット（遅延しても絶対にズレない）
 CRON_TO_TARGET = {
-    # Store 1 (ほぽりん)
+    # Store 1 (ほぽりん / 1日3記事: 06:53, 12:12, 17:53 JST)
     "53 21 * * *": "store1",  # 06:53 JST
-    "53 0 * * *": "store1",   # 09:53 JST
     "12 3 * * *": "store1",   # 12:12 JST
     "53 8 * * *": "store1",   # 17:53 JST
-    "53 11 * * *": "store1",  # 20:53 JST
-    # Store 2 (イケロ・1日1記事上限＋予備枠)
+    # Store 2 (イケロ / 1日3記事: 07:23, 12:42, 20:00 JST)
     "23 22 * * *": "store2",  # 07:23 JST
-    "23 1 * * *": "store2",   # 10:23 JST（朝枠が失敗した時の予備）
-    # Store 3 (オニゴン)
+    "42 3 * * *": "store2",   # 12:42 JST
+    "0 11 * * *": "store2",   # 20:00 JST
+    # Store 3 (オニゴン / 1日2記事)
     "23 13 * * *": "store3",  # 22:23 JST
     "23 15 * * *": "store3",  # 00:23 JST
-    # Store 4 (ゼウス・復活！空き時間帯で独立稼働)
+    # Store 4 (ゼウス / 1日2記事)
     "15 5 * * *": "store4",   # 14:15 JST
     "15 10 * * *": "store4",  # 19:15 JST
-    # Store 5 (ソラ・欧米Xピーク)
+    # Store 5 (ソラ / 1日2記事・欧米Xピーク)
     "45 23 * * *": "store5",  # 08:45 JST
     "45 12 * * *": "store5",  # 21:45 JST
     # 全5店舗 残タスク自動消化スイーパー（空き時間に未達店舗だけ独立救済）
     "15 2 * * *": "catchup",  # 11:15 JST（朝の取りこぼし救済）
     "15 7 * * *": "catchup",  # 16:15 JST（昼〜午後の取りこぼし救済）
-    "35 14 * * *": "catchup", # 23:35 JST（夜〜ソラ21:45枠の取りこぼし最終救済）
+    "35 14 * * *": "catchup", # 23:35 JST（夜〜20:00/21:45枠の取りこぼし最終救済）
 }
 
 STORE_JSON_PATHS = {
@@ -96,12 +95,13 @@ def expected_quota_by_now(store_key: str, now_jst: datetime) -> int:
     """現在JST時刻までに各店舗が最低限生成済みであるべき本数"""
     total_min = now_jst.hour * 60 + now_jst.minute
     if store_key == "store1":
-        # 06:53, 09:53, 12:12, 17:53, 20:53
-        thresholds = [420, 600, 740, 1080, 1260]
+        # 06:53, 12:12, 17:53 で1日3記事
+        thresholds = [420, 740, 1080]
         return sum(1 for t in thresholds if total_min >= t)
     if store_key == "store2":
-        # 07:23 (AdSense品質保護のため1日最大1記事)
-        return 1 if total_min >= 460 else 0
+        # 07:23, 12:42, 20:00 で1日3記事（重複成分ブロック付き）
+        thresholds = [450, 770, 1210]
+        return sum(1 for t in thresholds if total_min >= t)
     if store_key == "store3":
         # 00:23 と 22:23 で1日2記事
         return 2 if total_min >= 40 else 0
@@ -136,7 +136,7 @@ def determine_target_store(now_jst: datetime) -> str:
         return "catchup"
     if 22 <= h or h < 3:
         return "store3"
-    if m >= 20:
+    if h == 20 or m >= 20:
         return "store2"
     return "store1"
 
@@ -169,7 +169,7 @@ def run_store_isolated(store_key: str, catchup: bool = False) -> bool:
             print("\n=======================================================")
             print("🦊 【Store 2: イケロ】コスメ成分ラボ 記事生成＆ビルド")
             print("=======================================================")
-            run_command(["python3", "store2/scripts/generate_articles.py"])
+            run_command(["python3", "store2/scripts/generate_articles.py"] + extra)
             run_command(["python3", "store2/scripts/build_site.py"])
         elif store_key == "store3":
             print("\n=======================================================")

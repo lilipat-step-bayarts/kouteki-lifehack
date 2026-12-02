@@ -626,19 +626,17 @@ def main():
 
     if "--force" not in sys.argv:
         today_slots = {a.get("slot") for a in cleaned_articles if a.get("date") == TODAY_STR and a.get("slot")}
-        all_slots = ["slot1", "slot2", "slot3", "slot4", "slot5"]
+        all_slots = ["slot1", "slot3", "slot4"]  # 1日3枠（06:53 / 12:12 / 17:53 JST）
         if is_catchup:
             # 既に通過した時間帯の中で未生成のスロットを1件ピックアップして消化
             total_min = now_jst.hour * 60 + now_jst.minute
             elapsed_slots = []
             if total_min >= 410: elapsed_slots.append("slot1")   # 06:50+
-            if total_min >= 590: elapsed_slots.append("slot2")   # 09:50+
             if total_min >= 730: elapsed_slots.append("slot3")   # 12:10+
             if total_min >= 1070: elapsed_slots.append("slot4")  # 17:50+
-            if total_min >= 1250: elapsed_slots.append("slot5")  # 20:50+
             missing = [s for s in elapsed_slots if s not in today_slots]
             if not missing:
-                print(f"ℹ️ [Store 1] キャッチアップ不要：本日 {TODAY_STR} の経過済み枠はすべて生成済みです。")
+                print(f"ℹ️ [Store 1] キャッチアップ不要：本日 {TODAY_STR} の経過済み枠（最大3枠）はすべて生成済みです。")
                 return
             cur_slot = missing[0]
             slot_desc = f"残タスク消化枠 ({cur_slot})"
@@ -647,6 +645,8 @@ def main():
             if not cur_slot:
                 print(f"⏸️ [Store 1] 現在（{now_jst.strftime('%H:%M')} JST）は深夜・早朝のため生成をスキップします。")
                 return
+            if cur_slot not in all_slots:
+                cur_slot = "slot1" if cur_slot == "slot2" else "slot4"
             if cur_slot in today_slots:
                 # 現在枠が埋まっていても、それより前の枠に漏れがあれば1枠だけ自動救済
                 idx = all_slots.index(cur_slot) if cur_slot in all_slots else 0
