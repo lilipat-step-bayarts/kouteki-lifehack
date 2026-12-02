@@ -105,3 +105,19 @@ test_post_store5.bat
 python x_browser_bot.py --diagnose --headless
 ```
 - `store1_hoporin`, `store2_ikero`, `store3_onigon`, `store5_sora` のすべてが **「✅ 正常にログイン中！」** かつ記事取得OKになっていれば完全稼働準備完了です！
+
+---
+
+## 6. 全アカウント共通：PVが伸びた投稿の自動分析＆反響まとめ投稿（新機能）
+
+全4アカウント（ほぽりん・イケロ・オニゴン・ソラ）の直近ポストから **PV（表示回数）・いいね・RT・返信** をPlaywrightで自動収集（`$0.00`）し、伸びた投稿の勝ちパターン分析＆振り返り分析ポストの作成・投稿ができます。
+
+- **`run_analytics_report.bat`**（PV収集＆勝ちパターン分析レポート生成）
+  - 実行すると `analytics\x_analytics.json` と見やすいレポート **`analytics\viral_report.md`** を自動作成して開きます。
+  - 平均PV比（倍率）・エンゲージメント率・最強時間帯・伸びたフック要因（数字/疑問/画像/括弧）を自動算出します。
+- **`post_viral_analysis.bat`**（伸びた投稿の深掘り・反響まとめ分析ポスト投稿）
+  - まず全アカウントの分析投稿案を画面プレビュー表示 → **`Y` を入力した場合のみ** Xへ本番投稿します（誤爆防止・同一TOP投稿の重複投稿防止ガード付き）。
+  - 親ポストには外部URLを入れず、リプライ欄に該当記事URL＆元バズポストURLを自動返信します。
+  - 特定アカウントだけ実行したい場合：
+    `python x_analytics_bot.py --account store5_sora --collect --post-recap --headless`
+
