@@ -114,6 +114,30 @@ ACCOUNTS = {
         "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
         "protected_handles": {"onigon_yfks", "ramune_lilipat", "ikero_lab"}
+    },
+    "store5_sora": {
+        "name": "5号店（ソラ @SoraJapanNote）",
+        "handle": "SoraJapanNote",
+        "site_url": "https://sora.lilipat-cosme-bayarts.com",
+        "remote_articles_url": f"{GITHUB_RAW_BASE}/store5/articles/articles.json",
+        "local_articles_fallback": os.path.join(os.path.dirname(BASE_DIR), "store5", "articles", "articles.json"),
+        "id_key": "slug",
+        "active_window": "global_peak",  # 08:50-09:29 JST (US夜) & 21:50-22:29 JST (米欧ダブルピーク)
+        "max_posts_per_day": 2,
+        "min_post_interval_min": 300,    # 朝09:00枠＋夜22:00枠の1日2発
+        "search_keywords": [
+            "#JapanTravel lang:en",
+            "Japan trip konbini lang:en",
+            "Kyoto souvenir Japan lang:en",
+            "Tokyo travel tips lang:en"
+        ],
+        "max_followback_per_run": 2,     # 新規アカウント凍結防止のため安全上限
+        "max_new_follow_per_run": 2,
+        "max_unfollow_per_run": 2,
+        "max_likes_per_run": 2,
+        "max_likes_per_day": 6,
+        "unfollow_after_days": 30,
+        "protected_handles": {"sorajapannote", "ramune_lilipat", "ikero_lab"}
     }
 }
 
@@ -138,7 +162,8 @@ INITIAL_POSTED_SEED = {
     ],
     "store3_onigon": [
         "fanza-500yen-sale-guide"
-    ]
+    ],
+    "store5_sora": []
 }
 
 
@@ -151,7 +176,7 @@ def get_now_jst():
 
 
 def get_cycle_date_key(acc_cfg, now_jst):
-    """1・2号店は当日日付、3号店（夜間）は20:00〜翌02:59を同一ナイトサイクルとして集計"""
+    """1・2・5号店は当日日付、3号店（夜間）は20:00〜翌02:59を同一ナイトサイクルとして集計"""
     if acc_cfg["active_window"] == "night" and 0 <= now_jst.hour < 3:
         return (now_jst - timedelta(days=1)).strftime("%Y-%m-%d")
     return now_jst.strftime("%Y-%m-%d")
@@ -159,24 +184,32 @@ def get_cycle_date_key(acc_cfg, now_jst):
 
 def is_within_active_window(acc_cfg, now_jst):
     h = now_jst.hour
+    m = now_jst.minute
     if acc_cfg["active_window"] == "day":
         return 6 <= h < 22
+    elif acc_cfg["active_window"] == "global_peak":
+        # 欧米X閲覧ピーク: 08:50-09:29 JST (米国夜) & 21:50-22:29 JST (米欧重複ピーク)
+        return ((h == 8 and m >= 50) or (h == 9 and m < 30)) or ((h == 21 and m >= 50) or (h == 22 and m < 30))
     else:
         return (20 <= h <= 23) or (0 <= h < 3)
 
 
 def is_account_post_slot(key, now_jst):
     """
-    1日5回（30分ずらし）分散投稿スロット判定
+    分散投稿スロット判定
     - store1_hoporin（ほぽりん）: 毎時 00分〜29分（07:00, 10:00, 12:15, 18:00, 21:00枠）
     - store2_ikero（イケロ）: 毎時 30分〜59分（07:30, 10:30, 12:45, 18:30, 21:30枠 ※30分ずらし）
     - store3_onigon（オニゴン）: 夜間 20:00〜翌02:59
+    - store5_sora（ソラ）: 欧米Xピーク（09:00 JST 米国夜 / 22:00 JST 米欧ダブルピーク）
     """
+    h = now_jst.hour
     m = now_jst.minute
     if key == "store1_hoporin":
         return 0 <= m < 30
     elif key == "store2_ikero":
         return 30 <= m < 60
+    elif key == "store5_sora":
+        return ((h == 8 and m >= 50) or (h == 9 and m < 30)) or ((h == 21 and m >= 50) or (h == 22 and m < 30))
     elif key == "store3_onigon":
         return True
     return True
@@ -392,6 +425,24 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
                 article.get("image_url") or 
                 (local_card if os.path.exists(local_card) else remote_card)
             )
+        return main_text, reply_text, img_source
+
+    elif key == "store5_sora":
+        # 5号店（ソラ @SoraJapanNote）：英語100%＋日本アニメ調イラスト添付＋リプライ欄に記事URL
+        url = f"{acc_cfg['site_url']}/articles/{id_val}/"
+        main_text = (article.get("x_post_text") or "").strip()
+        if not main_text:
+            region = article.get("region", "Japan")
+            main_text = f"{title}\n\n{summary[:120]}\n\n#JapanTravel #{region.split()[0].replace('(', '').replace(')', '')}"
+
+        reply_lead = (article.get("x_reply_text") or "Read the full heritage story, shelf-life & customs guide here 👇").strip()
+        reply_text = f"{reply_lead}\n{url}"
+
+        # アニメ調イラスト画像の取得（ローカル優先、別PC運用時はGitHub Rawから自動取得）
+        img_rel = article.get("image") or "/assets/sora_hero.jpg"
+        local_img = os.path.join(os.path.dirname(BASE_DIR), "store5", img_rel.lstrip("/"))
+        remote_img = f"{GITHUB_RAW_BASE}/store5{img_rel}"
+        img_source = local_img if os.path.exists(local_img) else remote_img
         return main_text, reply_text, img_source
 
     else:  # store3_onigon (チュウ犬スタイル：極短文・共感・男の本音＋大判カード展開)
@@ -1150,9 +1201,21 @@ def run_diagnose(state, headless=False):
 
             # 時間帯判定
             in_window = is_within_active_window(acc_cfg, now_jst)
-            window_desc = "06:00〜21:59 JST" if acc_cfg["active_window"] == "day" else "20:00〜翌02:59 JST"
+            if acc_cfg["active_window"] == "day":
+                window_desc = "06:00〜21:59 JST"
+            elif acc_cfg["active_window"] == "global_peak":
+                window_desc = "08:50〜09:29 JST (米国夜) & 21:50〜22:29 JST (米欧ピーク)"
+            else:
+                window_desc = "20:00〜翌02:59 JST"
             in_slot = is_account_post_slot(key, now_jst)
-            slot_desc = "毎時00分〜29分（ほぽりん枠）" if key == "store1_hoporin" else ("毎時30分〜59分（イケロ30分ずらし枠）" if key == "store2_ikero" else "夜間20:00〜翌02:59")
+            if key == "store1_hoporin":
+                slot_desc = "毎時00分〜29分（ほぽりん枠）"
+            elif key == "store2_ikero":
+                slot_desc = "毎時30分〜59分（イケロ30分ずらし枠）"
+            elif key == "store5_sora":
+                slot_desc = "09:00枠（米国夜）＆ 22:00枠（米欧ダブルピーク）"
+            else:
+                slot_desc = "夜間20:00〜翌02:59"
             print(f"  ・稼働時間帯: {window_desc} ➔ {'✅ 現在稼働時間内' if in_window else '⏸️ 現在稼働時間外'}")
             print(f"  ・分散スロット: {slot_desc} ➔ {'✅ 担当スロット中' if in_slot else '⏳ 他店スロット中（30分ずらし待機）'}")
 

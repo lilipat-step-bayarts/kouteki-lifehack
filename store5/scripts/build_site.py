@@ -46,7 +46,7 @@ UBIGI_URL = os.environ.get("STORE5_UBIGI_URL", "https://cellulardata.ubigi.com/r
 
 # View Ads (Google AdSense / Mediavine ready)
 ADSENSE_CLIENT_ID = os.environ.get("STORE5_ADSENSE_CLIENT_ID", "ca-pub-3133098627249534")
-X_HANDLE = os.environ.get("STORE5_X_HANDLE", "")  # e.g. "@sora_japan_note"
+X_HANDLE = os.environ.get("STORE5_X_HANDLE", "@SoraJapanNote")
 
 # Travelpayouts Drive (Auto-monetizes Viator, GetYourGuide, Klook, Airalo, etc. across every page)
 TRAVELPAYOUTS_DRIVE_SCRIPT = """<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
@@ -1601,7 +1601,10 @@ def build_index(articles: list, today_str: str):
               <strong>good luck, safe voyages, and always finding your way home</strong>. Every guide in this notebook pairs
               original watercolor sketches with authentic local context—and links directly to official X accounts so you can verify real packaging and live seasonal drops.
             </p>
-            <a href="/about/" class="card-read-more">Read our Editorial &amp; Sketch Policy &rarr;</a>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
+              <a href="https://x.com/SoraJapanNote" target="_blank" rel="noopener noreferrer" class="btn-x">𝕏 Follow @SoraJapanNote ↗</a>
+              <a href="/about/" class="card-read-more">Read our Editorial &amp; Sketch Policy &rarr;</a>
+            </div>
           </div>
         </div>
       </div>
@@ -1797,7 +1800,10 @@ def build_article_page(art: dict, all_articles: list, today_str: str):
             <p>
               Sharing honest, ground-level Japanese souvenir stories, konbini discoveries, and respectful travel habits so your Japan journey feels deeper than a checklist.
             </p>
-            <a href="/about/" class="card-read-more">About Sora's Editorial Rules &rarr;</a>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
+              <a href="https://x.com/SoraJapanNote" target="_blank" rel="noopener noreferrer" class="btn-x">𝕏 Follow @SoraJapanNote ↗</a>
+              <a href="/about/" class="card-read-more">About Sora's Editorial Rules &rarr;</a>
+            </div>
           </div>
         </div>
       </div>
