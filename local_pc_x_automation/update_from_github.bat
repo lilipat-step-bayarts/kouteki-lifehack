@@ -16,6 +16,7 @@ call :download x_analytics_bot.py
 call :download weekly_report_sender.py
 call :download weekly_report_config.example.json
 call :download register_scheduler.ps1
+call :download setup_windows_scheduler.bat
 call :download login_store5_only.bat
 call :download test_post_store5.bat
 call :download run_analytics_report.bat
