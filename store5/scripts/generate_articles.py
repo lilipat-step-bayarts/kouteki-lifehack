@@ -224,19 +224,23 @@ def get_available_gemini_models(api_key: str) -> list:
 
         def priority(m_name: str):
             ml = m_name.lower()
-            if "2.5-flash" in ml and "lite" not in ml:
+            if ml == "gemini-flash-latest":
                 return 0
-            if "2.0-flash" in ml and "lite" not in ml:
+            if ml == "gemini-flash-lite-latest":
                 return 1
-            if "flash" in ml:
+            if "3" in ml and "flash" in ml and "lite" not in ml:
                 return 2
-            return 3
+            if "3" in ml and "flash" in ml:
+                return 3
+            if "flash" in ml and "2.5" not in ml and "2.0" not in ml:
+                return 4
+            return 5
 
         models.sort(key=priority)
         return models[:5]
     except Exception as e:
         print(f"⚠️ [Store 5] Gemini model list lookup failed: {e}")
-        return ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        return ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
 
 
 def call_gemini_json(prompt: str, api_key: str) -> dict | None:

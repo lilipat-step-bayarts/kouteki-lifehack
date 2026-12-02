@@ -444,12 +444,12 @@ def get_available_gemini_models(api_key):
             flash_models = [m for m in text_models if "flash" in m.lower()]
             def flash_priority(m_name):
                 ml = m_name.lower()
-                if ml == "gemini-2.5-flash": return 0
-                if "2.5-flash" in ml and "lite" not in ml and "preview" not in ml: return 1
-                if ml == "gemini-2.0-flash": return 2
-                if "2.5-flash-lite" in ml: return 3
-                if "2.0-flash" in ml: return 4
-                if "flash-latest" in ml: return 5
+                if ml == "gemini-flash-latest": return 0
+                if ml == "gemini-flash-lite-latest": return 1
+                if "3" in ml and "flash" in ml and "lite" not in ml: return 2
+                if "3" in ml and "flash" in ml: return 3
+                if "flash" in ml and "2.5" not in ml and "2.0" not in ml and "1.5" not in ml: return 4
+                if ml == "gemini-2.5-flash": return 5
                 return 6
             flash_models.sort(key=flash_priority)
             other_models = [m for m in text_models if "flash" not in m.lower()]
@@ -458,11 +458,10 @@ def get_available_gemini_models(api_key):
     except Exception as e:
         print(f"ℹ️ 利用可能モデル一覧の動的取得スキップ: {e}")
     return [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash-lite",
         "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash",
     ]
 
 

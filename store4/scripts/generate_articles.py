@@ -117,26 +117,24 @@ def get_available_gemini_models(api_key: str) -> list:
 
         def priority(m_name: str):
             ml = m_name.lower()
-            if ml == "gemini-2.5-flash":
+            if ml == "gemini-flash-latest":
                 return 0
-            if "2.5-flash" in ml and "lite" not in ml and "preview" not in ml:
+            if ml == "gemini-flash-lite-latest":
                 return 1
-            if ml == "gemini-2.0-flash":
+            if "3" in ml and "flash" in ml and "lite" not in ml:
                 return 2
-            if "2.5-flash-lite" in ml:
+            if "3" in ml and "flash" in ml:
                 return 3
-            if "2.0-flash" in ml:
+            if "flash" in ml and "2.5" not in ml and "2.0" not in ml:
                 return 4
-            if "flash" in ml:
-                return 5
-            return 6
+            return 5
 
         models.sort(key=priority)
         if models:
             return models
     except Exception as e:
         print(f"ℹ️ [Store 4] モデル一覧取得スキップ: {e}")
-    return ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"]
+    return ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
 
 
 def call_gemini_api(prompt: str, api_key: str):
@@ -152,24 +150,30 @@ def call_gemini_api(prompt: str, api_key: str):
                 "responseMimeType": "application/json",
             },
         }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-            text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
-            text = re.sub(r"^```(?:json)?\s*", "", text)
-            text = re.sub(r"\s*```$", "", text)
-            return json.loads(text)
-        except urllib.error.HTTPError as e:
-            err_msg = e.read().decode("utf-8", errors="ignore")[:120]
-            print(f"⚠️ [Store 4] Gemini ({model}) HTTP {e.code}: {err_msg}")
-        except Exception as e:
-            print(f"⚠️ [Store 4] Gemini ({model}) 失敗: {e}")
+        for attempt in range(2):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=75) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+                text = re.sub(r"^```(?:json)?\s*", "", text)
+                text = re.sub(r"\s*```$", "", text)
+                return json.loads(text)
+            except urllib.error.HTTPError as e:
+                err_msg = e.read().decode("utf-8", errors="ignore")[:120]
+                print(f"⚠️ [Store 4] Gemini ({model}) HTTP {e.code}: {err_msg}")
+                if e.code in (429, 503) and attempt == 0:
+                    time.sleep(4)
+                    continue
+                break
+            except Exception as e:
+                print(f"⚠️ [Store 4] Gemini ({model}) 失敗: {e}")
+                break
         time.sleep(1)
     return None
 
