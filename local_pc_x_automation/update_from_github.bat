@@ -12,6 +12,7 @@ set "BASE_URL=https://raw.githubusercontent.com/lilipat-step-bayarts/kouteki-lif
 set "FAIL_COUNT=0"
 
 call :download x_browser_bot.py
+call :download threads_browser_bot.py
 call :download x_analytics_bot.py
 call :download weekly_report_sender.py
 call :download weekly_report_config.example.json
@@ -19,6 +20,9 @@ call :download register_scheduler.ps1
 call :download setup_windows_scheduler.bat
 call :download login_store5_only.bat
 call :download test_post_store5.bat
+call :download login_threads_sora.bat
+call :download test_post_threads_sora.bat
+call :download run_threads_sora.bat
 call :download run_analytics_report.bat
 call :download post_viral_analysis.bat
 call :download setup_weekly_report.bat

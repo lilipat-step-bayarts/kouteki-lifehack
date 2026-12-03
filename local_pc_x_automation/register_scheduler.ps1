@@ -65,10 +65,28 @@ try {
         Write-Host "[WARN] Skipped approval watcher task (check_weekly_approval.bat not found)" -ForegroundColor Yellow
     }
 
+    # Store 5 Sora Threads Auto-Post: Daily at 09:15 JST (US peak) and 22:15 JST (EU/US overlap)
+    $threadsBatch = Join-Path $baseDir "run_threads_sora.bat"
+    if (Test-Path $threadsBatch) {
+        $threadsTaskName = "Threads_Sora_AutoPost"
+        $threadsTriggers = @(
+            (New-ScheduledTaskTrigger -Daily -At "09:15"),
+            (New-ScheduledTaskTrigger -Daily -At "22:15")
+        )
+        $threadsAction = New-ScheduledTaskAction -Execute $threadsBatch -Argument "--headless" -WorkingDirectory $baseDir
+        $threadsSettings = New-ScheduledTaskSettingsSet -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
+        Unregister-ScheduledTask -TaskName $threadsTaskName -Confirm:$false -ErrorAction SilentlyContinue
+        Register-ScheduledTask -TaskName $threadsTaskName -Trigger $threadsTriggers -Action $threadsAction -Settings $threadsSettings -Principal $principal -Description "Store 5 Sora (@sorajapannote) Threads Auto-Post Bot (09:15 and 22:15 JST)"
+        Write-Host "[OK] Registered Threads task: $threadsTaskName (Daily 09:15 and 22:15 JST)" -ForegroundColor Cyan
+    } else {
+        Write-Host "[WARN] Skipped Threads task (run_threads_sora.bat not found)" -ForegroundColor Yellow
+    }
+
     Write-Host ""
     Write-Host "============================================================" -ForegroundColor Green
     Write-Host " ALL TASKS REGISTERED SUCCESSFULLY!" -ForegroundColor Green
     Write-Host " - Daily X Auto-Post     : Store 1, 2, 3, and 5 (Sora 09:00 / 22:00)"
+    Write-Host " - Daily Threads AutoPost: Store 5 Sora @sorajapannote (09:15 / 22:15)"
     Write-Host " - Weekly Viral Report   : Every Saturday 09:05 JST"
     Write-Host " - Yes Approval Watcher  : Every 1 hour"
     Write-Host "============================================================" -ForegroundColor Green
