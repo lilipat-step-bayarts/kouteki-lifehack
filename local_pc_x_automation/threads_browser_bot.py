@@ -534,6 +534,30 @@ def _click_reply_trigger_via_dom(page):
         return None
 
 
+def _page_has_reply_url(page, expected_url_fragment="sora.lilipat-cosme-bayarts.com"):
+    """返信エリアまでスクロールして、本文テキストまたはa[href]（Threadsリダイレクト含む）にブログURLがあるか確認"""
+    try:
+        page.mouse.wheel(0, 700)
+        human_sleep(1.5, 2.2)
+        found = page.evaluate(
+            """(frag) => {
+                const body = (document.body && document.body.innerText) ? document.body.innerText : '';
+                if (body.includes(frag)) return true;
+                const links = Array.from(document.querySelectorAll('a[href]'));
+                for (const a of links) {
+                    const href = a.getAttribute('href') || '';
+                    const decoded = (() => { try { return decodeURIComponent(href); } catch (e) { return href; } })();
+                    if (href.includes(frag) || decoded.includes(frag)) return true;
+                }
+                return false;
+            }""",
+            expected_url_fragment,
+        )
+        return bool(found)
+    except Exception:
+        return False
+
+
 def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragment="sora.lilipat-cosme-bayarts.com"):
     """
     公開済みの最新投稿ページを開き、ブログURLの返信が付いているか検証する。
@@ -550,14 +574,11 @@ def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragme
         page.goto(post_url, wait_until="domcontentloaded", timeout=35000)
         human_sleep(3.5, 5.0)
 
-        body_text = page.locator("body").inner_text() or ""
-        if expected_url_fragment in body_text:
+        if _page_has_reply_url(page, expected_url_fragment):
             print("  ✅ 返信（ブログ記事URL）がすでに付いていることを確認しました！")
             return True
 
         print("  💬 返信がまだ付いていないため、投稿ページからブログURLリプライを追加します...")
-        page.mouse.wheel(0, 500)
-        human_sleep(1.0, 1.8)
 
         # 1. すでに編集欄が見えているか、または返信バー／吹き出しアイコンをクリックして開く
         editor = _find_visible_editor(page, page)
@@ -635,11 +656,10 @@ def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragme
         print("  🚀 返信ボタンをクリックしました。反映を待機中...")
         human_sleep(5.0, 7.5)
 
-        # 4. ページを再読み込みして実際にブログURLが返信に載ったか最終確認
+        # 4. ページを再読み込み＆スクロールして実際にブログURLが返信に載ったか最終確認
         page.goto(post_url, wait_until="domcontentloaded", timeout=35000)
         human_sleep(3.5, 5.0)
-        body_after = page.locator("body").inner_text() or ""
-        if expected_url_fragment in body_after:
+        if _page_has_reply_url(page, expected_url_fragment):
             print("  🎉 返信（ブログ記事URL）の公開を画面上で確認しました！")
             return True
 
