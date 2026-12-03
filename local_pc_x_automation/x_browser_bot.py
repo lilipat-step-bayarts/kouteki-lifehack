@@ -191,7 +191,7 @@ def is_within_active_window(acc_cfg, now_jst):
         # 欧米X閲覧ピーク: 08:50-09:29 JST (米国夜) & 21:50-22:29 JST (米欧重複ピーク)
         return ((h == 8 and m >= 50) or (h == 9 and m < 30)) or ((h == 21 and m >= 50) or (h == 22 and m < 30))
     else:
-        return (20 <= h <= 23) or (0 <= h < 3)
+        return (22 <= h <= 23) or (0 <= h < 3)
 
 
 def is_account_post_slot(key, now_jst):
@@ -342,21 +342,32 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
             time_hook = "【夜の家計見直し速報🌙】"
         url = f"{acc_cfg['site_url']}/articles/{id_val}"
 
-        # ヒロ@ヒロデザch流：高CTR「意外な対比」フレーズを抽出
-        c_top, c_bottom, c_sub = "", "", ""
-        try:
-            from generate_eyecatch import extract_contrast_phrases
-            c_top, c_bottom, c_sub = extract_contrast_phrases(key, article)
-        except Exception:
-            pass
+        # 1. 最優先：記事ごとにGeminiが書き下ろした人間味のある個別X投稿文を使用（ボット臭ゼロ）
+        custom_main = (article.get("x_post_text") or "").strip()
+        custom_reply = (article.get("x_reply_text") or "").strip()
 
-        main_patterns = [
-            f"{time_hook}\n『{short_title}』\n\n常識：{c_top if c_top else '「自分には関係ない…」'}\n現実：【{c_bottom if c_bottom else '申請すれば数十万円の差！'}】\n\n国は自動で振り込んでくれません！知らないと大損する公的給付金・控除の要点を図解解説🐧✨\n\n👇受給条件・シミュレーターの詳細はリプ欄へ！\n#公的ライフハック #給付金 #ほぽりん",
-            f"【知らなきゃ大損する公的制度🐧】\n『{short_title}』\n\n{c_top if c_top else '「知らずにスルーしていませんか？」'}\n実は…【{c_bottom if c_bottom else '合法的に手取りを守る裏ワザ！'}】\n\n知っている人だけが得をする公的支援の最新情報を整理しました✨\n\n👇具体的な申請手順・対象者条件はリプ欄へ！\n#公的ライフハック #節税 #ほぽりん",
-            f"{time_hook}\n『{short_title}』\n\n手取りを守るための最新公的マネー知識です🐧\n会社も国も教えてくれない重要ポイントを整理しました✨\n\n👇詳細・公式申請ガイドはリプ欄へ！\n#公的ライフハック #家計防衛 #ほぽりん"
-        ]
-        main_text = random.choice(main_patterns)
-        reply_text = f"🐧【詳細な申請手順・シミュレーターはこちら】\n『{short_title}』の公式情報・申請ステップまとめ👇\n{url}\n\n※あとで見返せるように【ブックマーク🔖】推奨です！"
+        if custom_main:
+            main_text = custom_main
+        else:
+            clean_sum = (summary or "").replace("！", "。").strip()
+            if len(clean_sum) > 85:
+                clean_sum = clean_sum[:82] + "…"
+            human_openers = [
+                f"{short_title}について調べてみました。\n\n{clean_sum}\n\n意外と窓口で聞かないと分からない点が多いですね🐧",
+                f"身近なのに見落としがちな「{short_title}」。\n\n{clean_sum}\n\n必要なときに慌てないようメモがてら整理しました🐧",
+                f"「{short_title}」、条件をちゃんと読むと対象になる人けっこう多いです。\n\n{clean_sum}",
+            ]
+            main_text = random.choice(human_openers)
+
+        if custom_reply:
+            reply_text = f"{custom_reply}\n{url}"
+        else:
+            reply_leads = [
+                "対象条件や申請の流れをこちらにまとめています。",
+                "手続きの目安と注意点はこちらに書きました。",
+                "公的機関の案内をもとに整理したページはこちらです。",
+            ]
+            reply_text = f"{random.choice(reply_leads)}\n{url}"
 
         # 高CTR「意外な対比」サムネイル画像を自動生成
         img_source = None
@@ -377,37 +388,34 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
         return main_text, reply_text, img_source
 
     elif key == "store2_ikero":
-        if 5 <= hour < 10:
-            time_hook = "【朝のコスメ成分速報🦊】"
-            lead = "白キツネ研究員イケロです🧪高いデパコスを買う前に知ってほしい成分の真実✨"
-        elif 10 <= hour < 12:
-            time_hook = "【午前の成分解析ラボ🔬】"
-            lead = "白キツネ研究員イケロの午前の知恵袋🦊知らなきゃ損する成分の真実を解説🧪✨"
-        elif 12 <= hour < 15:
-            time_hook = "【お昼のコスメ比較🔬】"
-            lead = "白キツネ研究員イケロの知恵袋🦊1,000円台で同じ有効成分が入ってる名品まとめ👇"
-        elif 15 <= hour < 20:
-            time_hook = "【夕方の美容成分ラボ🦊】"
-            lead = "お仕事帰りのドラッグストアで買えるデパコス級スキンケアを徹底比較🧪"
-        else:
-            time_hook = "【夜のスキンケア速報🌙】"
-            lead = "知恵の白キツネ・イケロが忖度なしで解説する成分の真実👇"
         url = f"{acc_cfg['site_url']}/articles/{id_val}"
 
-        # ヒロ@ヒロデザch流：高CTR「意外な対比」フレーズを抽出
-        c_top, c_bottom, c_sub = "", "", ""
-        try:
-            from generate_eyecatch import extract_contrast_phrases
-            c_top, c_bottom, c_sub = extract_contrast_phrases(key, article)
-        except Exception:
-            pass
+        # 1. 最優先：記事ごとに書き下ろした人間味のある個別X投稿文を使用（ボット臭ゼロ）
+        custom_main = (article.get("x_post_text") or "").strip()
+        custom_reply = (article.get("x_reply_text") or "").strip()
 
-        main_patterns = [
-            f"{time_hook}\n『{short_title}』\n\n思い込み：{c_top if c_top else '「デパコスだから効果抜群？」'}\n科学の真実：【{c_bottom if c_bottom else '全成分表示を見極めよ！'}】\n\n{lead}\n実は有効成分がほぼ同じ？！知らなきゃ一生損するスキンケアの科学を徹底比較🧪✨\n\n👇1,000円台のおすすめ名品・成分比較はリプ欄へ！\n#コスメ成分 #プチプラコスメ #スキンケア #イケロ",
-            f"【デパコスvsプチプラ成分比較🦊】\n『{short_title}』\n\n{c_top if c_top else '「高い美容液を買い続けるべき？」'}\n実は…【{c_bottom if c_bottom else 'プチプラ名品で十分代用可能！'}】\n\n高い化粧品＝肌に良いとは限りません。\n全成分表示を見極めて、コスパ最強で美肌を作る秘訣を解説します🧪✨\n\n👇詳しい成分分析・おすすめ一覧はリプ欄へ！\n#コスメ成分 #美容垢さんと繋がりたい #イケロ"
-        ]
-        main_text = random.choice(main_patterns)
-        reply_text = f"🦊【詳しい成分解説・おすすめアイテムはこちら】\n『{short_title}』の科学的根拠＆プチプラ名品比較まとめ👇\n{url}\n\n※お買い物前のチェック用に【ブックマーク🔖】推奨です！"
+        if custom_main:
+            main_text = custom_main
+        else:
+            clean_sum = (summary or "").replace("！", "。").strip()
+            if len(clean_sum) > 85:
+                clean_sum = clean_sum[:82] + "…"
+            human_openers = [
+                f"{short_title}について全成分ベースで整理してみました🦊\n\n{clean_sum}",
+                f"ドラッグストアの成分表を見ていて気になった「{short_title}」。\n\n{clean_sum}\n\n処方の違いがわかると選びやすくなりますね。",
+                f"{short_title}、価格より配合設計で選ぶと納得感が違います。\n\n{clean_sum}🦊",
+            ]
+            main_text = random.choice(human_openers)
+
+        if custom_reply:
+            reply_text = f"{custom_reply}\n{url}"
+        else:
+            reply_leads = [
+                "詳しい成分の働きと選び方はこちらにまとめました。",
+                "全成分の見分け方と配合のコツはこちらに書いています。",
+                "研究メモの全文はこちらです🦊",
+            ]
+            reply_text = f"{random.choice(reply_leads)}\n{url}"
 
         # 高CTR「意外な対比」サムネイル画像を自動生成
         img_source = None

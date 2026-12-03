@@ -73,6 +73,7 @@ jobs:
           DMM_AFFILIATE_ID: ${{ secrets.DMM_AFFILIATE_ID }}
           ADULT_ADMAX_TAG_ID: ${{ secrets.ADULT_ADMAX_TAG_ID }}
         run: |
+          pip install -q pillow || true
           TARGET="${{ inputs.target || 'auto' }}"
           python3 scripts/dispatch_generation.py --target "$TARGET"
 
@@ -139,7 +140,7 @@ jobs:
         run: |
           git config --global user.name "Hoporin AutoBot"
           git config --global user.email "bot@kouteki-lifehack.pages.dev"
-          git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ store5/articles/ store5/dist/ 2>/dev/null || true
+          git add -A articles/ dist/ store2/articles/ store2/dist/ store3/articles/ store3/dist/ store4/articles/ store4/dist/ store5/articles/ store5/assets/ store5/dist/ 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "chore(auto): 1〜5号店の記事更新＆本番デプロイ同期 [skip ci]"
             git pull --rebase origin main || true

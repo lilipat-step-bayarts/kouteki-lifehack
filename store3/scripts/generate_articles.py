@@ -615,7 +615,90 @@ def create_dynamic_fallback_article(date_str, seq_num):
     return meta, md
 
 
+def _generate_store3_gemini_article(existing_titles: list, api_key: str):
+    """Store 3（オニゴン）向けに既存タイトルと一切重複しない深夜エンタメ・ガジェット・配信ガイドをGeminiで生成"""
+    import re as _re
+    import time as _time
+    import urllib.error as _uerr
+    import urllib.request as _ureq
+
+    # アクティブな最新Flashモデルを取得
+    models = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
+    try:
+        req = _ureq.Request(f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}")
+        with _ureq.urlopen(req, timeout=15) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        excl = ("tts", "image", "audio", "vision", "embedding", "aqa", "imagen", "robotics", "computer-use")
+        found = []
+        for m in data.get("models", []):
+            name = m.get("name", "").replace("models/", "")
+            if "generateContent" in m.get("supportedGenerationMethods", []) and not any(x in name.lower() for x in excl):
+                found.append(name)
+        def _prio(n):
+            nl = n.lower()
+            if nl == "gemini-flash-latest": return 0
+            if nl == "gemini-flash-lite-latest": return 1
+            if "3" in nl and "flash" in nl and "lite" not in nl: return 2
+            if "3" in nl and "flash" in nl: return 3
+            return 4
+        found.sort(key=_prio)
+        if found:
+            models = found[:5]
+    except Exception:
+        pass
+
+    titles_block = "\n".join(f"- {t}" for t in existing_titles)
+    prompt = f"""あなたは深夜のエンタメ・ガジェット・配信サービス案内人「オニゴン」😈です。
+大人の夜更かし時間をちょっと快適・楽しくする実在テーマ（例：寝ながら使えるワイヤレスイヤホン/ヘッドホン選び、深夜の電子書籍・漫画アプリの賢い比較、動画配信サービス（DMM TV等）のコスパ比較、VRゴーグル入門、睡眠の質を落とさないブルーライト・間接照明ハック、ひとり飲みおつまみ、深夜の映画/アニメ名作ガイド等）について、**既存記事と一切被らないオリジナル記事**を1本作成してください。
+
+【絶対厳守ルール】
+1. 以下の「全既存記事タイトル一覧」と同じ・似たテーマは絶対に書かないこと（ループ厳禁）：
+--- 既存記事一覧 ---
+{titles_block}
+--------------------
+2. 露骨な誇張・煽り（「情弱」「大後悔」「絶対」「完全詐欺」など）は避け、夜更かし好きな友達が本音で語るような自然な人間味のある文章にしてください。
+3. 出力は必ず以下のJSONスキーマに一致する単一のJSONオブジェクトのみで返してください。
+
+{{
+  "slug": "lowercase-english-hyphen-unique-slug",
+  "title": "自然で思わず読みたくなる見出し（30〜48文字）",
+  "category": "カテゴリ（例: 深夜オーディオ, 電子書籍・漫画, 動画・配信ガイド, ナイトガジェット, リラックス・睡眠）",
+  "tags": ["夜更かし", "テーマタグ1", "テーマタグ2"],
+  "summary": "親しみやすい要約（100〜160文字）",
+  "reading_time": 4,
+  "icon": "😈",
+  "x_post_text": "深夜に普通の人がボソッとつぶやくような自然なX投稿文（60〜110文字・URLなし・テンプレ禁止）",
+  "markdown_content": "# 見出し\\n\\n自然な導入...\\n\\n## 1. ここがポイント\\n\\n具体的な比較・体験目線の解説（1,200〜1,800文字）...\\n"
+}}
+"""
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.8, "maxOutputTokens": 4096, "responseMimeType": "application/json"},
+        }
+        for attempt in range(2):
+            req = _ureq.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                with _ureq.urlopen(req, timeout=60) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                txt = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+                txt = _re.sub(r"^```(?:json)?\s*", "", txt)
+                txt = _re.sub(r"\s*```$", "", txt)
+                return json.loads(txt)
+            except _uerr.HTTPError as e:
+                if e.code in (429, 503) and attempt == 0:
+                    _time.sleep(4)
+                    continue
+                break
+            except Exception:
+                break
+        _time.sleep(1)
+    return None
+
+
 def main():
+    import re as _re
     os.makedirs(ARTICLES_DIR, exist_ok=True)
 
     existing_articles = []
@@ -627,47 +710,81 @@ def main():
             existing_articles = []
 
     existing_slugs = {a["slug"]: a for a in existing_articles}
+    existing_titles = {a.get("title", "").strip() for a in existing_articles}
 
-    # 1. 初期記事データの書き込み・更新
+    # 1. 初期記事データ（未存在のみ追加、既存の上書きループはしない）
     for item in INITIAL_ARTICLES_DATA:
         meta = item["meta"]
         slug = meta["slug"]
-        md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
-        with open(md_path, "w", encoding="utf-8") as f:
-            f.write(item["markdown"].strip() + "\n")
-        existing_slugs[slug] = meta
-
-    # 2. 日次ストックから未追加があれば追加
-    for pool_item in DAILY_POOL:
-        slug = pool_item["meta"]["slug"]
-        if slug not in existing_slugs:
-            meta = dict(pool_item["meta"])
-            meta["date"] = TODAY_STR
+        if slug not in existing_slugs and meta.get("title", "").strip() not in existing_titles:
             md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
             with open(md_path, "w", encoding="utf-8") as f:
-                f.write(pool_item["markdown"].strip() + "\n")
+                f.write(item["markdown"].strip() + "\n")
             existing_slugs[slug] = meta
-            print(f"Added daily pool article for Store 3: {slug}")
-            break
+            existing_titles.add(meta.get("title", "").strip())
 
-    # 3. 今日の記事がなければ損失回避型フォールバック記事を2本生成
+    # 2. 日次ストックから未追加（かつタイトル未重複）があれば追加
     today_count = sum(1 for a in existing_slugs.values() if a.get("date") == TODAY_STR)
+    added = 0
     if today_count < 2:
-        for slot in range(1, 3):
-            meta, md = create_dynamic_fallback_article(TODAY_STR, slot)
-            if meta["slug"] not in existing_slugs:
-                md_path = os.path.join(ARTICLES_DIR, f"{meta['slug']}.md")
+        for pool_item in DAILY_POOL:
+            slug = pool_item["meta"]["slug"]
+            title = pool_item["meta"].get("title", "").strip()
+            if slug not in existing_slugs and title not in existing_titles:
+                meta = dict(pool_item["meta"])
+                meta["date"] = TODAY_STR
+                md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
                 with open(md_path, "w", encoding="utf-8") as f:
-                    f.write(md.strip() + "\n")
-                existing_slugs[meta["slug"]] = meta
-                print(f"Generated high-urgency fallback article for Store 3: {meta['slug']}")
+                    f.write(pool_item["markdown"].strip() + "\n")
+                existing_slugs[slug] = meta
+                existing_titles.add(title)
+                added += 1
+                today_count += 1
+                print(f"Added unique daily pool article for Store 3: {slug}")
+                break
+
+    # 3. Gemini AIで重複ゼロの新規記事を1本生成（固定4日ループは完全廃止！）
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if added == 0 and today_count < 2 and gemini_key:
+        for attempt in range(2):
+            raw = _generate_store3_gemini_article(list(existing_titles), gemini_key)
+            if not raw or not isinstance(raw, dict):
+                continue
+            slug = _re.sub(r"[^a-z0-9\-]", "-", str(raw.get("slug", "")).lower()).strip("-")
+            title = str(raw.get("title", "")).strip()
+            md = str(raw.get("markdown_content", "")).strip()
+            if not slug or not title or len(md) < 300:
+                continue
+            if slug in existing_slugs or title in existing_titles:
+                print(f"🛡️ [Store 3] 重複記事ブロック (attempt {attempt + 1}): {title[:40]}")
+                continue
+            meta = {
+                "slug": slug,
+                "title": title,
+                "date": TODAY_STR,
+                "category": str(raw.get("category", "深夜エンタメ")).strip(),
+                "tags": raw.get("tags") or ["夜更かし", "エンタメ"],
+                "summary": str(raw.get("summary", title)).strip(),
+                "reading_time": int(raw.get("reading_time") or 4),
+                "featured": True,
+                "icon": str(raw.get("icon", "😈")).strip(),
+                "x_post_text": _re.sub(r"https?://\S+", "", str(raw.get("x_post_text", ""))).strip(),
+            }
+            md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
+            with open(md_path, "w", encoding="utf-8") as f:
+                f.write(md + "\n")
+            existing_slugs[slug] = meta
+            existing_titles.add(title)
+            added += 1
+            print(f"✨ [Store 3 Gemini新着記事生成成功] {title[:40]} (slug={slug})")
+            break
 
     # 日付降順でソートして保存
     all_list = sorted(existing_slugs.values(), key=lambda x: x.get("date", ""), reverse=True)
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(all_list, f, ensure_ascii=False, indent=2)
 
-    print(f"✅ Store 3 articles generated ({len(all_list)} articles total).")
+    print(f"✅ Store 3 articles updated ({len(all_list)} unique articles total, +{added} new).")
 
 
 if __name__ == "__main__":

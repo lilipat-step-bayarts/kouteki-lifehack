@@ -513,10 +513,122 @@ def call_gemini_api(prompt, api_key):
 
 
 
-def generate_article_with_gemini(existing_titles, api_key):
-    """Gemini APIを活用して、既存タイトルと重複しない本格的な公的ライフハック記事を生成"""
+def extract_system_key(text: str) -> str:
+    """記事タイトル・ID・要約から公的制度のコアキーを抽出し、同一制度の重複量産を物理的に防ぐ"""
+    t = (text or "").lower()
+    mapping = [
+        ("shoubyou_teatekin", ["傷病手当", "shoubyou"]),
+        ("shussan_teatekin", ["出産手当金", "産休中の生活費", "syussan-zen"]),
+        ("shussan_ichijikin", ["出産育児一時金", "直接支払制度", "出産費用が実質無料"]),
+        ("kaigo_kyugyo", ["介護休業", "kaigo-kyu", "kaigo-kyugyo"]),
+        ("ikuji_kyugyo", ["育児休業", "育休", "出生後休業支援", "育児時短", "ikuji"]),
+        ("jiritsu_shien_iryou", ["自立支援医療", "精神通院", "jiritsu", "jiritushien"]),
+        ("jidou_fuyou_teate", ["児童扶養手当", "ひとり親", "jidou-fuyou", "jidoufuyou", "hitorioya"]),
+        ("jidou_teate", ["児童手当", "jidou-teate"]),
+        ("kougaku_ryouyouhi", ["高額療養費", "限度額適用認定証", "kougaku-ryouyouhi"]),
+        ("kougaku_kaigo_gassan", ["高額介護合算", "kougaku-kaigo"]),
+        ("kyuushokusha_shien", ["求職者支援", "職業訓練受講給付金", "kyuushokusha", "kyuugyoku"]),
+        ("kyouiku_kunren", ["教育訓練給付", "リスキリング", "kyouiku-kunren"]),
+        ("juukyo_kakuho", ["住居確保給付金", "juukyo-kakuho"]),
+        ("hikkoshi_hojo", ["転居補助", "引越し補助", "引っ越し補助", "hikkoshi-yachin"]),
+        ("tokutei_shishutsu", ["特定支出控除", "tokutei-shishutsu"]),
+        ("tokutei_riyuu_rishoku", ["特定理由離職", "特定受給資格者", "tokutei-riyuu"]),
+        ("shugyou_sokushin", ["就業促進手当", "再就職手当", "shugyou-shien", "shugyou-kouzoku"]),
+        ("shougai_nenkin", ["障害年金", "shougai-nenkin"]),
+        ("izoku_nenkin", ["遺族年金", "izoku-nenkin"]),
+        ("fuka_nenkin", ["付加年金", "fuka-nenkin"]),
+        ("nenkin_seikatsusha", ["年金生活者支援給付金", "nenkin-seikatsusha"]),
+        ("nenkin_kuriage", ["繰上げ", "繰下げ", "nenkin-kuriage"]),
+        ("zaishoku_rourei", ["在職老齢年金", "zaishoku-nenkin"]),
+        ("kokuho_genmen", ["国民健康保険料", "国保", "非自発的失業", "kokuho-genmen", "kokuhoshu"]),
+        ("kokumin_nenkin_menjo", ["国民年金保険料", "法定免除", "申請免除", "学生納付特例"]),
+        ("furusato_nozei", ["ふるさと納税", "ワンストップ特例", "furusato-nozei"]),
+        ("self_medication", ["セルフメディケーション", "self-medication"]),
+        ("iryouhi_koujo", ["医療費控除", "iryouhi-koujo"]),
+        ("zasson_koujo", ["雑損控除", "災害減免"]),
+        ("jutaku_loan", ["住宅ローン控除", "住宅ローン減税", "jutaku-kounyuu"]),
+        ("jutaku_shoene", ["住宅省エネ", "窓リノベ", "給湯省エネ", "jutaku-shoene"]),
+        ("nisa_tax", ["新nisa", "nisa-juminzei"]),
+        ("nenshu_kabe", ["年収の壁", "nenshu-no-kabe"]),
+        ("koutou_kyouiku", ["高等教育の修学支援", "大学無償化", "koutou-kyouiku"]),
+        ("kekkon_shinkyu", ["結婚新生活支援", "kekkon-shinkyu"]),
+        ("souzoku_zoyo", ["相続税", "贈与税", "souzoku-zoyo"]),
+        ("65sai_ichijikin", ["高年齢求職者給付金", "65歳", "65sai-ichijikin"]),
+        ("kounenrei_koyou", ["高年齢雇用継続", "60sai"]),
+        ("rousai_tsuukin", ["労災保険", "通勤災害", "休業補償給付"]),
+        ("koyou_hoken_shitsugyou", ["基本手当", "失業保険"]),
+        ("shougai_fukushi", ["障害福祉サービス", "shougai-fukushi"]),
+        ("shougakukin_henkan", ["奨学金返還支援", "減額返還"]),
+        ("bohan_hojo", ["防犯カメラ補助", "防犯対策補助"]),
+        ("helmet_hojo", ["自転車ヘルメット補助", "ヘルメット購入補助"]),
+        ("takuhaibox_hojo", ["宅配ボックス補助", "置き配補助"]),
+        ("shouene_kaden", ["省エネ家電", "エアコン買替補助", "冷蔵庫買替"]),
+        ("ev_solar_hojo", ["太陽光発電補助", "蓄電池補助", "cev補助"]),
+        ("pet_funin_hojo", ["不妊治療", "先進医療助成", "プレコンセプション"]),
+        ("gan_kenshin", ["がん検診無料", "クーポン検診", "特定健診"]),
+        ("nanbyou_iryou", ["指定難病", "小児慢性特定疾病"]),
+        ("shakai_hoken_ryou_koujo", ["社会保険料控除", "家族の年金"]),
+        ("fuyou_koujo", ["扶養控除", "配偶者特別控除", "老人扶養"]),
+        ("kifu_koujo", ["寄附金控除", "認定npo"]),
+        ("kigyou_kyousai", ["小規模企業共済", "経営セーフティ共済"]),
+        ("ideco_koujo", ["ideco", "個人型確定拠出年金"]),
+        ("cooling_off", ["クーリングオフ", "消費生活センター"]),
+        ("houterasu", ["法テラス", "無料法律相談"]),
+        ("seikatsu_fukushi_shikin", ["生活福祉資金貸付", "緊急小口資金"]),
+        ("kaigo_hoken_kaishu", ["介護保険の住宅改修", "福祉用具購入費"]),
+        ("kosodate_baby_sitter", ["ベビーシッター利用支援", "病児保育", "ファミリーサポート"]),
+        ("boshi_fushi_kashitsuke", ["母子父子寡婦福祉資金"]),
+        ("toshokan_ebook", ["電子図書館", "自治体アプリ"]),
+        ("myna_nenkin", ["ねんきんネット", "マイナポータル"]),
+        ("juminzei_hikazei", ["住民税非課税世帯"]),
+        ("denki_gas_hojo", ["電気・ガス", "denki-gas"]),
+        ("kyuuyou_shotoku_fukugyou", ["副業の確定申告", "20万円ルール", "青色申告特別控除"]),
+        ("kousei_seikyu", ["更正の請求", "還付申告", "5年間さかのぼり"]),
+        ("bunkatsu_noufu", ["納税の猶予", "換価の猶予", "住民税の減免"]),
+    ]
+    for key, kws in mapping:
+        if any(k in t for k in kws):
+            return key
+    return ""
+
+
+UNEXPLORED_TOPIC_SEEDS = [
+    ("zasson_koujo", "台風・地震・空き巣被害の確定申告「雑損控除」と災害減免法の違い"),
+    ("rousai_tsuukin", "通勤途中のケガでも使える「労災保険（通勤災害）」の医療費ゼロと休業補償"),
+    ("shougakukin_henkan", "自治体・企業の「奨学金返還支援制度」と返済が苦しい時の減額返還・猶予手続き"),
+    ("kaigo_hoken_kaishu", "介護保険で手すり・段差解消が1割負担になる「住宅改修費支給（上限20万円）」"),
+    ("kosodate_baby_sitter", "自治体の「ベビーシッター利用支援・病児保育補助」の賢い使い方"),
+    ("kousei_seikyu", "過去5年分さかのぼって払いすぎた税金を取り戻す「還付申告・更正の請求」"),
+    ("shakai_hoken_ryou_koujo", "子どもの国民年金や親の国保を代わりに払ったときの「社会保険料控除」"),
+    ("nanbyou_iryou", "医療費の上限が大きく下がる「指定難病・小児慢性特定疾病の医療費助成」"),
+    ("shouene_kaden", "自治体の「省エネ家電（エアコン・冷蔵庫）買替補助金」の探し方と申請の流れ"),
+    ("takuhaibox_hojo", "再配達ストレス解消＋補助が出る自治体の「宅配ボックス設置補助金」"),
+    ("bohan_hojo", "自宅の防犯対策に使える自治体の「防犯カメラ・防犯フィルム補助金」"),
+    ("helmet_hojo", "大人も子どもも対象になることが多い自治体の「自転車ヘルメット購入補助」"),
+    ("houterasu", "弁護士費用が心配なときの「法テラス（無料法律相談・民事法律扶助）」の使い方"),
+    ("cooling_off", "定期購入や訪問販売で困ったときの「クーリングオフ」と消費者ホットライン188"),
+    ("seikatsu_fukushi_shikin", "無利子・低利子で生活を立て直す社会福祉協議会の「生活福祉資金貸付制度」"),
+    ("myna_nenkin", "将来の年金見込額と納付漏れを5分で確認できる「ねんきんネット・マイナポータル」"),
+    ("kigyou_kyousai", "フリーランス・個人事業主の退職金づくり＆全額所得控除「小規模企業共済」"),
+    ("ideco_koujo", "掛金が全額所得控除になる「iDeCo（個人型確定拠出年金）」の年末調整と注意点"),
+    ("gan_kenshin", "自治体から届く「がん検診無料クーポン・ワンコイン検診」の上手な受け方"),
+    ("bunkatsu_noufu", "税金が一括で払えないときに延滞税を抑える「納税の猶予・分割納付」相談"),
+    ("kyuuyou_shotoku_fukugyou", "会社員の副業で知っておきたい「20万円ルール」の住民税申告と経費の整理"),
+    ("fuyou_koujo", "別居の親へ仕送りしている人も対象になる「老人扶養控除」の条件と必要書類"),
+    ("pet_funin_hojo", "保険適用外の検査や治療をカバーする自治体の「不妊治療・先進医療助成」"),
+    ("kifu_koujo", "ふるさと納税以外にもある「認定NPO法人への寄附金控除（最大約40%税額控除）」"),
+    ("toshokan_ebook", "スマホで無料読書できる自治体の「電子図書館サービス」登録方法と活用コツ"),
+]
+
+
+def generate_article_with_gemini(existing_titles, seen_system_keys, api_key):
+    """Gemini APIを活用して、既存制度と一切重複しない人間味ある公的ライフハック記事＋個別X投稿文を生成"""
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
-    recent_titles_str = "\n".join([f"- {t}" for t in existing_titles[:40]])
+    all_titles_str = "\n".join([f"- {t}" for t in existing_titles])
+
+    # まだ一度も書いていない未開拓テーマ候補を抽出して提案
+    fresh_candidates = [desc for k, desc in UNEXPLORED_TOPIC_SEEDS if k not in seen_system_keys]
+    fresh_str = "\n".join([f"- {d}" for d in fresh_candidates[:10]]) if fresh_candidates else "- 既存一覧に一切載っていない実在の自治体補助・税制控除・社会保険手続き"
 
     strategy_block = ""
     try:
@@ -529,36 +641,41 @@ def generate_article_with_gemini(existing_titles, api_key):
     except Exception:
         strategy_block = ""
 
-    prompt = f"""あなたは公的制度・給付金・税制・生活防衛ハック専門の愛されキャラクター「ほぽりん」（ペンギン研究家 🐧）です。
-日本の厚生労働省、国税庁、こども家庭庁、経済産業省、各自治体が実施している「実在する公的支援制度・給付金・減税・補助金」について、一般の人が「知らなきゃ損する」超有益な最新解説記事を1件作成してください。
+    prompt = f"""あなたは公的制度・家計・手続きをわかりやすく紐解くキャラクター「ほぽりん」（ペンギン研究家 🐧）です。
+日本の公的機関（厚労省・国税庁・経産省・自治体等）が実施している実在の制度について、**まるで親切な知人が「これ、知っておくとちょっと助かるよ」と丁寧に調べて教えてくれるような人間味のある解説記事**を1件作成してください。
 {strategy_block}
-【厳守ルール】
-1. 【重複絶対禁止】以下の「既存記事タイトル一覧」にある制度・テーマとは絶対に被らない、未執筆の公的制度・支援策を取り上げてください。
---- 既存記事一覧 ---
-{recent_titles_str}
---------------------
-2. 実在する正確な制度・根拠法・公的機関に基づき執筆してください（架空の制度や嘘は厳禁）。
-   例: 傷病手当金、高額療養費、介護休業給付金、自立支援医療、児童扶養手当、特定支出控除、住宅ローン減税、セルフメディケーション税制、求職者支援制度、遺族年金、障害年金、自治体の住居確保給付金・転居補助、リスキリング給付金など実在制度。
-3. 対象者、受給額・軽減額の目安、具体的な申請ステップ、よくある疑問（Q&A）、ほぽりんのアドバイス（語尾に🐧）を含めてください。
-4. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクト（マークダウンのコードブロックなし）として出力してください。
+【絶対厳守ルール（重複禁止＆人間味最優先）】
+1. 【制度の重複を完全禁止】以下の「全既存記事一覧（{len(existing_titles)}件）」にすでに登場している制度（傷病手当金・介護休業・自立支援医療・児童扶養手当・求職者支援・教育訓練・高額療養費・住居確保・障害年金・遺族年金など）は、切り口を変えても絶対に書かないでください！
+--- 全既存記事一覧（すべて除外対象） ---
+{all_titles_str}
+----------------------------------------
+2. 今回の執筆候補（まだ未執筆の実在テーマ例・この中から1つ選ぶか、一覧にない別の実在制度を選ぶこと）：
+{fresh_str}
+3. 【ボット臭・煽り言葉の禁止】
+   - 次の誇張ワードはタイトル・本文・X投稿文のすべてで使用禁止：「裏ワザ」「知らなきゃ大損」「完全死守」「最強防衛術」「情弱」「破滅」「タダ同然」「ガッツリ」「衝撃」。
+   - 落ち着いた誠実な語り口で、「意外と見落としがちな手続きのポイント」「実際に窓口や書類でつまずきやすい点」を具体的に書いてください。
+4. 【人間味のあるオリジナルX投稿文（脱テンプレ）】
+   - `x_post_text`: テンプレ構文（`常識：〜/現実：〜`や`国は自動で振り込んでくれません！`）は一切使わず、**普通の人が日常の中で「あ、これ知らない人多いかも」とつぶやくような自然な日本語（95〜135文字、URLなし、ハッシュタグは0〜1個まで）**で1記事ごとに書き下ろしてください。
+   - `x_reply_text`: 毎回同じ定型文（「ブックマーク推奨！」等）は禁止。記事の具体内容に触れた自然な1文（URLは自動で後ろに付くので書かない）。
+5. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクトのみで返してください。
 
 【出力JSONフォーマット】
 {{
-  "id": "英数字ハイフンのみのユニークなID（例: jiritushien-iryouhi-shougai-2026）",
-  "category": "カテゴリ名（例: 医療・福祉支援, 子育て支援, 税金・控除, 雇用・再就職, 住まい・暮らし）",
-  "title": "【読者の目を引くフック】制度の正式名と最大のメリット（35〜55文字程度）",
-  "summary": "3秒でわかる結論・概要（100〜180文字程度）",
+  "id": "英数字ハイフンのみのユニークなID（例: zasson-koujo-saigai-tax-2026）",
+  "category": "カテゴリ名（例: 医療・福祉支援, 子育て支援, 税金・控除, 雇用・働き方, 住まい・暮らし）",
+  "title": "誠実で内容がすぐ伝わる見出し（32〜50文字・誇張禁止）",
+  "summary": "要点がやさしく伝わる概要（100〜170文字）",
   "target_audience": [
     "対象となる条件1",
     "対象となる条件2",
     "対象となる条件3"
   ],
-  "benefit_amount": "いくら得する・受給できるかの目安（例: 自己負担額が3割から1割に軽減、月最大2万円支給 等）",
-  "table_headers": ["区分・条件", "支援内容・給付額", "自己負担・カバー率", "申請窓口・備考"],
+  "benefit_amount": "軽減額・補助額のリアルな目安",
+  "table_headers": ["区分・条件", "支援内容・目安", "注意点・期限", "申請窓口"],
   "table_rows": [
-    ["項目1", "内容1", "割合1", "窓口1"],
-    ["項目2", "内容2", "割合2", "窓口2"],
-    ["項目3", "内容3", "割合3", "窓口3"]
+    ["項目1", "内容1", "注意点1", "窓口1"],
+    ["項目2", "内容2", "注意点2", "窓口2"],
+    ["項目3", "内容3", "注意点3", "窓口3"]
   ],
   "steps": [
     {{"step": "Step 1", "title": "ステップ1の要点", "desc": "具体的な手続き説明"}},
@@ -566,15 +683,17 @@ def generate_article_with_gemini(existing_titles, api_key):
     {{"step": "Step 3", "title": "ステップ3の要点", "desc": "具体的な手続き説明"}}
   ],
   "faq": [
-    {{"q": "読者が最も気になる疑問1", "a": "わかりやすい具体的回答1"}},
-    {{"q": "読者が最も気になる疑問2", "a": "わかりやすい具体的回答2"}}
+    {{"q": "読者が実際に迷いやすい疑問1", "a": "丁寧で具体的な回答1"}},
+    {{"q": "読者が実際に迷いやすい疑問2", "a": "丁寧で具体的な回答2"}}
   ],
-  "contrast_top": "サムネ上段：世間の常識・思い込み・不安のフレーズ（例: 「自己都合退職」だから諦める…？）（15〜22文字程度）",
-  "contrast_bottom": "サムネ下段：意外な現実・衝撃のパンチライン（例: 待期ゼロで即日全額受給！）（12〜18文字程度）",
-  "contrast_sub": "サムネサブ帯：制度の具体的メリット・解決策（例: ★ 会社都合に変更して国保税も7割免除する全手順）（20〜32文字程度）",
-  "hoporin_tip": "ほぽりん（ペンギン研究家）からの生活防衛ワンポイントアドバイス！語尾に🐧をつけてください。",
-  "source_name": "公的機関の正式名称（例: 厚生労働省「自立支援医療制度の概要」）",
-  "source_url": "実在する公的機関の公式ページURL（例: https://www.mhlw.go.jp/... 等）",
+  "contrast_top": "サムネ上段：よくある素朴な疑問（12〜20文字）",
+  "contrast_bottom": "サムネ下段：制度の核心ポイント（10〜18文字）",
+  "contrast_sub": "サムネサブ帯：対象者や窓口の目安（18〜30文字）",
+  "x_post_text": "ボット臭ゼロ・人間味のある自然なX投稿文（95〜135文字・URLなし・ハッシュタグ0〜1個）",
+  "x_reply_text": "URLの前に添える自然なひとこと（25〜55文字・URLなし）",
+  "hoporin_tip": "ほぽりんからのやさしい実用メモ（語尾に🐧）",
+  "source_name": "公的機関の正式名称",
+  "source_url": "実在する公的機関の公式ページURL",
   "date": "{today_str}"
 }}
 """
@@ -599,7 +718,7 @@ def get_current_slot_store1(now_jst):
 def main():
     os.makedirs(ARTICLES_DIR, exist_ok=True)
 
-    # 1. 既存記事を読み込み（重複を排除）
+    # 1. 既存記事を読み込み（タイトル・ID・制度キーをすべて把握）
     existing_articles = []
     if os.path.exists(JSON_PATH):
         try:
@@ -610,6 +729,7 @@ def main():
 
     seen_titles = set()
     seen_ids = set()
+    seen_system_keys = set()
     cleaned_articles = []
 
     for art in existing_articles:
@@ -618,6 +738,9 @@ def main():
         if title not in seen_titles and art_id not in seen_ids:
             seen_titles.add(title)
             seen_ids.add(art_id)
+            s_key = extract_system_key(f"{art_id} {title} {art.get('summary', '')}")
+            if s_key:
+                seen_system_keys.add(s_key)
             cleaned_articles.append(art)
 
     now_jst = datetime.now(JST)
@@ -628,7 +751,6 @@ def main():
         today_slots = {a.get("slot") for a in cleaned_articles if a.get("date") == TODAY_STR and a.get("slot")}
         all_slots = ["slot1", "slot3", "slot4"]  # 1日3枠（06:53 / 12:12 / 17:53 JST）
         if is_catchup:
-            # 既に通過した時間帯の中で未生成のスロットを1件ピックアップして消化
             total_min = now_jst.hour * 60 + now_jst.minute
             elapsed_slots = []
             if total_min >= 410: elapsed_slots.append("slot1")   # 06:50+
@@ -648,7 +770,6 @@ def main():
             if cur_slot not in all_slots:
                 cur_slot = "slot1" if cur_slot == "slot2" else "slot4"
             if cur_slot in today_slots:
-                # 現在枠が埋まっていても、それより前の枠に漏れがあれば1枠だけ自動救済
                 idx = all_slots.index(cur_slot) if cur_slot in all_slots else 0
                 earlier_missing = [s for s in all_slots[:idx] if s not in today_slots]
                 if earlier_missing:
@@ -661,42 +782,55 @@ def main():
 
     added_count = 0
 
-    # 2. Gemini API連携によるAI記事自動生成（定型文廃止）
+    # 2. Gemini API連携によるAI記事自動生成（同一制度キー重複ブロック＋最大3回リトライ）
     if GEMINI_API_KEY:
-        print("🚀 [Store 1: ほぽりん] Gemini API連携によるAI新着記事生成を開始します...")
-        try:
-            ai_article = generate_article_with_gemini(list(seen_titles), GEMINI_API_KEY)
-            if ai_article and isinstance(ai_article, dict):
-                art_id = ai_article.get("id") or f"lifehack-{TODAY_STR}-{int(time.time())}"
-                # ハイフン・英数字に正規化
-                art_id = re.sub(r"[^a-zA-Z0-9\-]", "-", art_id).strip("-").lower()
-                ai_article["id"] = art_id
-                title = ai_article.get("title", "")
+        print("🚀 [Store 1: ほぽりん] Gemini API連携による完全重複なし・人間味記事生成を開始します...")
+        for attempt in range(3):
+            try:
+                ai_article = generate_article_with_gemini(list(seen_titles), seen_system_keys, GEMINI_API_KEY)
+                if ai_article and isinstance(ai_article, dict):
+                    art_id = ai_article.get("id") or f"lifehack-{TODAY_STR}-{int(time.time())}"
+                    art_id = re.sub(r"[^a-zA-Z0-9\-]", "-", art_id).strip("-").lower()
+                    ai_article["id"] = art_id
+                    title = (ai_article.get("title") or "").strip()
+                    new_sys_key = extract_system_key(f"{art_id} {title} {ai_article.get('summary', '')}")
 
-                if title and title not in seen_titles and art_id not in seen_ids:
-                    if "date" not in ai_article or not ai_article["date"]:
-                        ai_article["date"] = TODAY_STR
-                    ai_article["slot"] = cur_slot or "slot1"
-                    
-                    seen_titles.add(title)
-                    seen_ids.add(art_id)
-                    cleaned_articles.append(ai_article)
+                    if new_sys_key and new_sys_key in seen_system_keys:
+                        print(f"🛡️ [Store 1] 重複制度ブロック (attempt {attempt + 1}): '{new_sys_key}' ({title[:36]}) は既出のためリトライします...")
+                        continue
 
-                    # Markdown記事ファイルを生成
-                    md_path = os.path.join(ARTICLES_DIR, f"{art_id}.md")
-                    with open(md_path, "w", encoding="utf-8") as f:
-                        f.write(generate_markdown_article(ai_article))
+                    if title and title not in seen_titles and art_id not in seen_ids:
+                        if "date" not in ai_article or not ai_article["date"]:
+                            ai_article["date"] = TODAY_STR
+                        ai_article["slot"] = cur_slot or "slot1"
+                        # URLが混入しないようクリーン化
+                        if ai_article.get("x_post_text"):
+                            ai_article["x_post_text"] = re.sub(r"https?://\S+", "", str(ai_article["x_post_text"])).strip()
 
-                    added_count += 1
-                    print(f"✨ [Store 1 Gemini AI新着記事生成成功] {title[:36]}... (ID: {art_id}, Slot: {ai_article['slot']})")
-        except Exception as e:
-            print(f"⚠️ [Store 1] Gemini API記事生成中に例外発生: {e}")
+                        seen_titles.add(title)
+                        seen_ids.add(art_id)
+                        if new_sys_key:
+                            seen_system_keys.add(new_sys_key)
+                        cleaned_articles.append(ai_article)
 
-    # 3. フォールバック（APIキー未設定またはAPIエラー時のセーフティネット）
+                        md_path = os.path.join(ARTICLES_DIR, f"{art_id}.md")
+                        with open(md_path, "w", encoding="utf-8") as f:
+                            f.write(generate_markdown_article(ai_article))
+
+                        added_count += 1
+                        print(f"✨ [Store 1 Gemini AI新着記事生成成功] {title[:36]}... (ID: {art_id}, Slot: {ai_article['slot']})")
+                        break
+            except Exception as e:
+                print(f"⚠️ [Store 1] Gemini API記事生成中に例外発生 (attempt {attempt + 1}): {e}")
+
+    # 3. フォールバック（厳格な重複ブロック付き：既出制度は絶対に追加しない）
     if added_count == 0:
         if not GEMINI_API_KEY:
             print("ℹ️ GEMINI_API_KEY が未設定のため、未執筆テーマプールからのフォールバック追加を確認します。")
         for topic in STORE1_TOPIC_POOL:
+            t_key = extract_system_key(f"{topic.get('id', '')} {topic.get('title', '')}")
+            if t_key and t_key in seen_system_keys:
+                continue
             if topic["title"] not in seen_titles and topic["id"] not in seen_ids:
                 topic_date = topic.get("date", TODAY_STR)
                 if topic_date > TODAY_STR:
@@ -707,8 +841,9 @@ def main():
                 new_item["slot"] = cur_slot or "slot1"
                 seen_titles.add(new_item["title"])
                 seen_ids.add(new_item["id"])
+                if t_key:
+                    seen_system_keys.add(t_key)
                 cleaned_articles.append(new_item)
-                # Markdown生成
                 md_path = os.path.join(ARTICLES_DIR, f"{new_item['id']}.md")
                 if not os.path.exists(md_path):
                     with open(md_path, "w", encoding="utf-8") as f:

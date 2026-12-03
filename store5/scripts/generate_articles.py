@@ -318,8 +318,8 @@ def generate_article_with_gemini(existing_articles: list, target_category: str, 
     except Exception:
         strategy_block = ""
 
-    prompt = f"""You are Sora the Traveling Swallow, editor of "Sora's Japan Notebook" (https://sora.lilipat-cosme-bayarts.com),
-an acclaimed English-language Japan travel publication written for US, UK, European, and Australian travelers.
+    prompt = f"""You are Sora, a warm, observant Japan-based travel writer and illustrator behind "Sora's Japan Notebook" (https://sora.lilipat-cosme-bayarts.com).
+You write like a real human friend who actually walks down side streets, chats with shopkeepers, and jots down small discoveries in a notebook — NEVER like an AI listicle, clickbait marketer, or corporate press release.
 
 TODAY (JST): {TODAY_STR} ({month_name})
 TARGET CATEGORY: {target_category} ({cat_label_map[target_category]})
@@ -327,24 +327,30 @@ TARGET CATEGORY: {target_category} ({cat_label_map[target_category]})
 TASK:
 {cat_instruction}
 {strategy_block}
-STRICT EDITORIAL & LEGAL RULES:
-1. ZERO DUPLICATION: Never repeat any destination+souvenir or core topic already listed below:
+STRICT EDITORIAL, ANTI-DUPLICATION & HUMAN-VOICE RULES:
+1. ZERO DUPLICATION (CRITICAL): Never repeat ANY prefecture+souvenir, food item, etiquette topic, or close variation of ANY article listed below:
 {existing_summary}
-2. AUTHENTIC INSIDER VALUE: Go far beyond generic travel clichés. Include real historical context, local habits, practical flight/customs/allergen/dietary warnings, and specific Japanese characters travelers can look for in stores.
+2. GENUINELY HUMAN VOICE:
+   - Write in warm, natural, magazine-grade English (600–850 words in `content`).
+   - Open with a vivid, relatable human moment (standing at a station kiosk, noticing something unexpected, talking to a local baker, getting caught in a light rain, etc.) instead of "Japan is famous for..." or "When visiting Japan...".
+   - Avoid AI clichés ("delve into", "tapestry", "hidden gem", "must-try", "elevate your", "testament to", "game-changer", "unlock").
+   - Include real historical context, practical flight/customs/allergen/dietary warnings, and exact Japanese characters travelers can spot on signs or packages.
+   - Use Markdown `##`, `###`, short readable paragraphs, and one `> **Sora's Field Note:**` box.
 3. COPYRIGHT & X-ONLY RULE:
    - Never scrape or reference Instagram/TikTok embeds.
-   - Provide `official_x_url` pointing ONLY to `https://x.com/...` (either an official Japanese brand/tourism X account or a clean Japanese X search URL like `https://x.com/search?q=...&src=typed_query` so readers can view real current product photos safely).
-   - Set `official_x_embed_url` to null unless you are 100% certain of a real official X status URL.
-4. NATURAL ENGAGING ENGLISH: Warm, vivid, magazine-grade English (550–800 words in `content` using Markdown `##`, `###`, bullet lists, and one `> **Sora's Insider Note:**` callout).
-5. X (TWITTER) LAUNCH COPY:
-   - `x_post_text`: Punchy, curiosity-driven English post for US/EU readers (MAX 220 characters, NO URLs inside, 1–2 relevant hashtags like `#JapanTravel`).
-   - `x_reply_text`: Short friendly reply inviting readers to read the full shelf-life/customs/insider guide (NO URL needed—our bot appends the exact article URL automatically).
+   - Provide `official_x_url` pointing ONLY to `https://x.com/...` (official brand/tourism X account or a clean Japanese X search URL like `https://x.com/search?q=...&src=typed_query`).
+   - Set `official_x_embed_url` to null unless 100% certain of a real official X status URL.
+4. NATURAL HUMAN X POST (NO BOT FEEL):
+   - `x_post_text`: Write like a real human traveler sharing one surprising, warm observation on X (110–210 chars, NO URLs inside, NO clickbait like "WAIT—YOU WON'T BELIEVE", MAX 1 natural hashtag like `#JapanTravel` or even 0 hashtags). Vary your style naturally (short anecdote, gentle question, honest cultural detail).
+   - `x_reply_text`: Natural 1-sentence human follow-up leading into the article link (NO repetitive "Read the full guide here 👇" boilerplate; vary it naturally).
+5. UNIQUE VISUAL PROMPT:
+   - Provide `image_prompt`: a concrete English scene prompt (Japanese anime/Ghibli-style travel art, zero text, zero logos, zero trademarks) AND `wikimedia_query`: a 2–4 word English search term for real authentic Japan photography (e.g. `Nara Kakinohazushi sushi`, `Uji matcha tea shop Kyoto`).
 
 Return ONLY a single valid JSON object matching this schema:
 {{
   "slug": "lowercase-english-hyphen-slug-unique",
-  "title": "Compelling Editorial Headline (55–85 chars)",
-  "subtitle": "Intriguing 1-sentence deck (90–145 chars)",
+  "title": "Warm Editorial Headline (50–80 chars, no clickbait)",
+  "subtitle": "Natural 1-sentence deck (85–140 chars)",
   "summary": "SEO meta description (120–160 chars)",
   "category": "{target_category}",
   "category_label": "{cat_label_map[target_category]}",
@@ -352,7 +358,8 @@ Return ONLY a single valid JSON object matching this schema:
   "souvenir_name": "Short clear name of the souvenir / topic",
   "japanese_label": "Japanese characters + hiragana reading (e.g. 柿の葉寿司 (かきのはずし))",
   "reading_time": 5,
-  "image_key": "Pick the single best key from: {image_keys}",
+  "image_prompt": "Warm Studio Ghibli inspired Japanese anime background illustration of [exact scene], sunlit, hand-painted, no text, no logos, no watermarks",
+  "wikimedia_query": "2-4 word clean English Wikimedia search term for this exact Japanese place or item",
   "is_limited": {str(target_category == 'konbini').lower()},
   "end_date": "{(NOW_JST + timedelta(days=75)).strftime('%Y-%m-%d') if target_category == 'konbini' else ''}",
   "official_x_url": "https://x.com/search?q=...",
@@ -372,30 +379,262 @@ Return ONLY a single valid JSON object matching this schema:
     "cta_label": "Short CTA button text",
     "search_query": "Clean English search query for Viator/GYG/Klook (e.g. Nara deer park cultural walking tour)"
   }},
-  "x_post_text": "Hooky English X post without URL (<= 220 chars, 1-2 hashtags)",
-  "x_reply_text": "Short English reply text before URL (e.g. Full heritage story, shelf-life & customs guide here 👇)",
-  "content": "## First Heading\\n\\nRich markdown article body (550–800 words)..."
+  "x_post_text": "Warm, genuinely human English X post without URL (110–210 chars, 0–1 hashtag)",
+  "x_reply_text": "Natural 1-sentence human note before the URL",
+  "content": "## First Heading\\n\\nRich human-written markdown article body (600–850 words)..."
 }}
 """
     return call_gemini_json(prompt, api_key)
 
 
-def sanitize_article(raw: dict, slot: str) -> dict:
+def _try_generate_gemini_image(image_prompt: str, out_path: str, api_key: str) -> bool:
+    """Gemini / Imagen API で記事専用のオリジナルアニメ調イラストを生成（成功時True）"""
+    if not api_key or not image_prompt:
+        return False
+    import base64
+
+    # 1. Try Gemini native image output models
+    gemini_img_models = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
+    for model in gemini_img_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": image_prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"]},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for cand in data.get("candidates", []):
+                for part in cand.get("content", {}).get("parts", []):
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        raw_bytes = base64.b64decode(inline["data"])
+                        with open(out_path, "wb") as f:
+                            f.write(raw_bytes)
+                        print(f"🎨 [Store 5] Unique anime illustration generated via {model}: {os.path.basename(out_path)}")
+                        return True
+        except Exception as e:
+            print(f"ℹ️ [Store 5] Gemini image ({model}) unavailable: {str(e)[:100]}")
+
+    # 2. Try Imagen predict endpoint
+    for im_model in ["imagen-3.0-generate-002", "imagen-4.0-generate-001"]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{im_model}:predict?key={api_key}"
+        payload = {
+            "instances": [{"prompt": image_prompt}],
+            "parameters": {"sampleCount": 1, "aspectRatio": "16:9"},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            preds = data.get("predictions") or []
+            if preds and preds[0].get("bytesBase64Encoded"):
+                raw_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
+                with open(out_path, "wb") as f:
+                    f.write(raw_bytes)
+                print(f"🎨 [Store 5] Unique illustration generated via {im_model}: {os.path.basename(out_path)}")
+                return True
+        except Exception as e:
+            print(f"ℹ️ [Store 5] Imagen ({im_model}) unavailable: {str(e)[:100]}")
+
+    return False
+
+
+def _try_fetch_wikimedia_photo(query: str, out_path: str, used_sources: set) -> tuple[bool, str, str]:
+    """Wikimedia Commons から権利クリーンな実写日本写真を1記事1枚ユニーク取得（再利用ゼロ）"""
+    if not query:
+        return False, "", ""
+    try:
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f"{query} filetype:bitmap",
+                "gsrnamespace": 6,
+                "gsrlimit": 12,
+                "prop": "imageinfo",
+                "iiprop": "url|size|mime|extmetadata",
+                "iiurlwidth": 1280,
+                "format": "json",
+            }
+        )
+        api_url = f"https://commons.wikimedia.org/w/api.php?{params}"
+        req = urllib.request.Request(
+            api_url,
+            headers={"User-Agent": "SorasJapanNotebook/1.0 (https://sora.lilipat-cosme-bayarts.com)"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+
+        pages = (data.get("query") or {}).get("pages") or {}
+        bad_words = ("logo", "map", "flag", "icon", "diagram", "svg", "coat of arms", "locator", "chart", "signature")
+        for _, page in pages.items():
+            title_l = (page.get("title") or "").lower()
+            if any(b in title_l for b in bad_words):
+                continue
+            infos = page.get("imageinfo") or []
+            if not infos:
+                continue
+            info = infos[0]
+            mime = info.get("mime", "")
+            w = info.get("width", 0)
+            h = info.get("height", 0)
+            thumb_url = info.get("thumburl") or info.get("url") or ""
+            orig_url = info.get("url") or thumb_url
+            if mime not in ("image/jpeg", "image/png") or w < 800 or h < 450 or w < h:
+                continue
+            if orig_url in used_sources or thumb_url in used_sources:
+                continue
+
+            meta = info.get("extmetadata") or {}
+            lic = (meta.get("LicenseShortName") or {}).get("value", "")
+            if not any(ok in lic.lower() for ok in ("cc", "public domain", "pd")):
+                continue
+            artist_raw = (meta.get("Artist") or {}).get("value", "Wikimedia Commons")
+            artist = re.sub(r"<[^>]+>", "", artist_raw).strip()[:60] or "Wikimedia Commons"
+
+            dl_req = urllib.request.Request(
+                thumb_url,
+                headers={"User-Agent": "SorasJapanNotebook/1.0 (https://sora.lilipat-cosme-bayarts.com)"},
+            )
+            with urllib.request.urlopen(dl_req, timeout=25) as img_resp:
+                img_bytes = img_resp.read()
+            if len(img_bytes) < 15000:
+                continue
+            with open(out_path, "wb") as f:
+                f.write(img_bytes)
+            credit = f"Photo by {artist} via Wikimedia Commons ({lic})"
+            print(f"📷 [Store 5] Unique Wikimedia photo saved: {os.path.basename(out_path)} ({lic})")
+            return True, orig_url, credit
+    except Exception as e:
+        print(f"ℹ️ [Store 5] Wikimedia lookup skipped: {str(e)[:100]}")
+    return False, "", ""
+
+
+def _create_bespoke_notebook_card(candidate: dict, out_path: str) -> bool:
+    """最終フォールバック：Pillowで記事固有の和紙・旅行ノート風カバーを生成（画像ループ絶対防止）"""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        import hashlib
+
+        h_int = int(hashlib.sha256(candidate["slug"].encode("utf-8")).hexdigest()[:8], 16)
+        palettes = [
+            ((249, 244, 234), (42, 71, 94), (201, 93, 68)),    # indigo & vermilion
+            ((246, 247, 238), (58, 90, 64), (212, 138, 66)),   # matcha & persimmon
+            ((250, 243, 241), (109, 61, 78), (199, 125, 138)), # sakura & plum
+            ((242, 246, 249), (38, 70, 83), (42, 157, 143)),   # coastal blue & teal
+            ((251, 246, 236), (112, 66, 20), (196, 109, 59)),  # autumn cedar & gold
+        ]
+        bg, primary, accent = palettes[h_int % len(palettes)]
+        W, H = 1280, 720
+        img = Image.new("RGB", (W, H), bg)
+        draw = ImageDraw.Draw(img)
+
+        # Subtle Japanese decorative geometric bands & circular stamp
+        draw.rectangle([0, 0, W, 24], fill=primary)
+        draw.rectangle([0, H - 24, W, H], fill=primary)
+        draw.rectangle([48, 48, W - 48, H - 48], outline=primary, width=3)
+        draw.ellipse([W - 290, 90, W - 90, 290], outline=accent, width=5)
+        draw.ellipse([W - 275, 105, W - 105, 275], outline=accent, width=2)
+
+        font_paths = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        f_lg = f_md = f_sm = ImageFont.load_default()
+        for fp in font_paths:
+            if os.path.exists(fp):
+                f_lg = ImageFont.truetype(fp, 52)
+                f_md = ImageFont.truetype(fp, 30)
+                f_sm = ImageFont.truetype(fp, 24)
+                break
+
+        region = (candidate.get("region") or "Japan").upper()[:28]
+        draw.text((90, 95), f"SORA'S JAPAN NOTEBOOK  |  {region}", fill=accent, font=f_sm)
+
+        # Wrap title nicely
+        words = (candidate.get("title") or candidate["slug"]).split()
+        lines, cur = [], ""
+        for w in words:
+            if len(cur + " " + w) <= 32:
+                cur = (cur + " " + w).strip()
+            else:
+                if cur:
+                    lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        y = 220
+        for ln in lines[:4]:
+            draw.text((90, y), ln, fill=primary, font=f_lg)
+            y += 72
+
+        sub = (candidate.get("souvenir_name") or candidate.get("category_label") or "")[:48]
+        draw.text((90, H - 135), f"Field Note: {sub}  ({TODAY_STR})", fill=accent, font=f_md)
+        draw.text((W - 235, 175), "JAPAN", fill=accent, font=f_md)
+
+        img.save(out_path, "JPEG", quality=90)
+        print(f"🖼️ [Store 5] Unique bespoke travel card created: {os.path.basename(out_path)}")
+        return True
+    except Exception as e:
+        print(f"⚠️ [Store 5] Bespoke card creation failed: {e}")
+        return False
+
+
+def ensure_unique_article_image(candidate: dict, existing_articles: list, api_key: str) -> tuple[str, str, str]:
+    """絶対に既存記事と画像が被らないよう、記事専用のユニーク画像を生成・取得する"""
+    assets_dir = os.path.join(STORE5_DIR, "assets")
+    os.makedirs(assets_dir, exist_ok=True)
+    used_images = {a.get("image") for a in existing_articles if a.get("image")}
+    used_sources = {a.get("image_source_url") for a in existing_articles if a.get("image_source_url")}
+
+    slug = candidate["slug"]
+    out_filename = f"art_{slug}.jpg"
+    out_path = os.path.join(assets_dir, out_filename)
+    web_path = f"/assets/{out_filename}"
+
+    # 1. Primary: Gemini / Imagen anime illustration
+    img_prompt = candidate.get("image_prompt") or (
+        f"Japanese anime travel background art style, Studio Ghibli inspired warm sunlit scene of "
+        f"{candidate.get('souvenir_name') or candidate.get('title')} in {candidate.get('region', 'Japan')}, "
+        f"hand-painted cozy aesthetic, no text, no logos, no watermarks"
+    )
+    if _try_generate_gemini_image(img_prompt, out_path, api_key):
+        return web_path, "", ""
+
+    # 2. Secondary: Free Wikimedia Commons unique authentic Japan photo
+    wiki_q = candidate.get("wikimedia_query") or f"{candidate.get('region', 'Japan')} {candidate.get('souvenir_name', '')}".strip()
+    ok, src_url, credit = _try_fetch_wikimedia_photo(wiki_q, out_path, used_sources)
+    if ok:
+        return web_path, src_url, credit
+
+    # 3. Tertiary: Guaranteed-unique bespoke Japanese travel-notebook card (never reuses another article's file)
+    if _create_bespoke_notebook_card(candidate, out_path):
+        return web_path, "", ""
+
+    # Final safety guard: pick an unused image from AVAILABLE_IMAGES only if one exists
+    for img_path in AVAILABLE_IMAGES.values():
+        if img_path not in used_images:
+            return img_path, "", ""
+    return web_path, "", ""
+
+
+def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str) -> dict:
     slug = re.sub(r"[^a-z0-9\-]", "-", str(raw.get("slug", "")).lower()).strip("-")
     slug = re.sub(r"-{2,}", "-", slug)
     if not slug:
         slug = f"japan-story-{TODAY_STR}-{int(time.time())}"
-
-    img_key = raw.get("image_key", "")
-    image = raw.get("image") or AVAILABLE_IMAGES.get(img_key)
-    if not image or not image.startswith("/assets/"):
-        cat = raw.get("category", "souvenir")
-        if cat == "konbini":
-            image = "/assets/sketch_konbini_winter.jpg"
-        elif cat == "etiquette":
-            image = "/assets/sora_hero.jpg"
-        else:
-            image = "/assets/sketch_kyoto_yatsuhashi.jpg"
 
     # Enforce X-only rule strictly
     x_url = str(raw.get("official_x_url") or "")
@@ -410,15 +649,15 @@ def sanitize_article(raw: dict, slot: str) -> dict:
 
     x_post = str(raw.get("x_post_text") or "").strip()
     if not x_post:
-        x_post = f"{raw.get('title', '')}\n\n{raw.get('subtitle', '')}\n\n#JapanTravel"
+        x_post = f"{raw.get('title', '')}\n\n{raw.get('subtitle', '')}"
     # Ensure no raw URL leaked into main X post
     x_post = re.sub(r"https?://\S+", "", x_post).strip()
 
     x_reply = str(raw.get("x_reply_text") or "").strip()
     if not x_reply:
-        x_reply = "Read the full story, shelf-life & customs check in Sora's Japan Notebook 👇"
+        x_reply = "I wrote down the practical notes and local backstory here if you're planning a trip:"
 
-    return {
+    base_candidate = {
         "id": raw.get("id") or slug,
         "slug": slug,
         "title": str(raw.get("title", "")).strip(),
@@ -433,7 +672,8 @@ def sanitize_article(raw: dict, slot: str) -> dict:
         "souvenir_name": str(raw.get("souvenir_name", "")).strip(),
         "japanese_label": str(raw.get("japanese_label", "")).strip(),
         "reading_time": int(raw.get("reading_time") or 5),
-        "image": image,
+        "image_prompt": str(raw.get("image_prompt", "")).strip(),
+        "wikimedia_query": str(raw.get("wikimedia_query", "")).strip(),
         "is_limited": is_limited,
         "end_date": end_date,
         "official_x_url": x_url,
@@ -447,19 +687,45 @@ def sanitize_article(raw: dict, slot: str) -> dict:
         "content": str(raw.get("content", "")).strip(),
     }
 
+    # Only generate unique image AFTER duplicate checks pass (handled in main); keep placeholder if pre-check
+    if raw.get("_preserve_image") and raw.get("image"):
+        base_candidate["image"] = raw["image"]
+    else:
+        base_candidate["image"] = ""
+    return base_candidate
+
+
+def _topic_tokens(text: str) -> set:
+    stop = {
+        "japan", "japanese", "guide", "story", "souvenir", "insider", "travel", "why", "how",
+        "the", "and", "for", "with", "from", "what", "you", "your", "that", "this", "into",
+        "about", "rules", "etiquette", "seasonal", "winter", "spring", "summer", "autumn",
+        "konbini", "snacks", "snack", "local", "traditional", "best", "know", "before",
+    }
+    words = re.findall(r"[a-z]{3,}", (text or "").lower())
+    return {w for w in words if w not in stop}
+
 
 def is_duplicate_article(candidate: dict, existing: list) -> bool:
     c_slug = candidate["slug"].lower()
     c_title = candidate["title"].lower()
     c_souvenir = candidate.get("souvenir_name", "").lower()
+    c_tokens = _topic_tokens(f"{c_slug} {c_title} {c_souvenir}")
+
     for a in existing:
         if a.get("slug", "").lower() == c_slug:
             return True
         if a.get("title", "").lower() == c_title:
             return True
         ex_souv = a.get("souvenir_name", "").lower()
-        if c_souvenir and ex_souv and (c_souvenir == ex_souv):
+        if c_souvenir and ex_souv and (c_souvenir == ex_souv or c_souvenir in ex_souv or ex_souv in c_souvenir):
             return True
+        ex_tokens = _topic_tokens(f"{a.get('slug', '')} {a.get('title', '')} {ex_souv}")
+        if len(c_tokens) >= 3 and len(ex_tokens) >= 3:
+            overlap = len(c_tokens & ex_tokens) / min(len(c_tokens), len(ex_tokens))
+            if overlap >= 0.55:
+                print(f"⚠️ [Store 5] Topic overlap ({overlap:.0%}) with existing '{a.get('slug')}' -> blocked!")
+                return True
     return False
 
 
@@ -491,19 +757,13 @@ def main():
             return
         today_slots = {a.get("slot") for a in today_articles if a.get("slot")}
         if is_catchup or slot == "slot_manual" or slot in today_slots:
-            # まだ埋まっていない欧米ピーク枠を自動で補完する
             elapsed_peaks = ["slot_us_evening"]
-            if NOW_JST.hour >= 21 and NOW_JST.minute >= 30:
-                elapsed_peaks.append("slot_eu_us_overlap")
-            elif NOW_JST.hour >= 22:
+            if (NOW_JST.hour == 21 and NOW_JST.minute >= 30) or NOW_JST.hour >= 22:
                 elapsed_peaks.append("slot_eu_us_overlap")
             missing_peaks = [s for s in elapsed_peaks if s not in today_slots]
             if not missing_peaks:
-                if slot in today_slots:
-                    print(f"ℹ️ [Store 5] Slot '{slot}' already generated for {TODAY_STR}. Skipping to avoid duplicates.")
-                    return
-                if is_catchup:
-                    print(f"ℹ️ [Store 5] Catch-up not needed for {TODAY_STR} (elapsed peak slots already covered).")
+                if slot in today_slots or is_catchup:
+                    print(f"ℹ️ [Store 5] No missing peak slot to generate for {TODAY_STR}. Skipping.")
                     return
             else:
                 slot = missing_peaks[0]
@@ -514,34 +774,52 @@ def main():
 
     added_article = None
 
-    # 1. Primary path: Gemini API generation
+    # 1. Primary path: Gemini API generation (up to 2 attempts to strictly guarantee zero topic duplication)
     if GEMINI_API_KEY:
-        raw = generate_article_with_gemini(articles, target_category, GEMINI_API_KEY)
-        if raw:
-            cand = sanitize_article(raw, slot)
-            if not is_duplicate_article(cand, articles) and len(cand["content"]) >= 400:
-                added_article = cand
-            else:
-                print(f"⚠️ [Store 5] Gemini candidate skipped (duplicate or too short): {cand.get('slug')}")
+        for attempt in range(2):
+            raw = generate_article_with_gemini(articles, target_category, GEMINI_API_KEY)
+            if raw:
+                cand = sanitize_article(raw, slot, articles, GEMINI_API_KEY)
+                if not is_duplicate_article(cand, articles) and len(cand["content"]) >= 400:
+                    img_path, src_url, credit = ensure_unique_article_image(cand, articles, GEMINI_API_KEY)
+                    cand["image"] = img_path
+                    if src_url:
+                        cand["image_source_url"] = src_url
+                    if credit:
+                        cand["image_credit"] = credit
+                    cand.pop("image_prompt", None)
+                    cand.pop("wikimedia_query", None)
+                    added_article = cand
+                    break
+                else:
+                    print(f"⚠️ [Store 5] Attempt {attempt + 1} rejected (duplicate or too short): {cand.get('slug')}")
     else:
         print("ℹ️ [Store 5] GEMINI_API_KEY not set; checking curated backup pool...")
 
-    # 2. Fallback path: Curated backup pool
+    # 2. Fallback path: Curated backup pool (only if truly unique AND gets a unique image!)
     if not added_article:
         for item in CURATED_BACKUP_POOL:
-            cand = sanitize_article(item, slot)
+            cand = sanitize_article(item, slot, articles, GEMINI_API_KEY)
             if not is_duplicate_article(cand, articles):
+                img_path, src_url, credit = ensure_unique_article_image(cand, articles, GEMINI_API_KEY)
+                cand["image"] = img_path
+                if src_url:
+                    cand["image_source_url"] = src_url
+                if credit:
+                    cand["image_credit"] = credit
+                cand.pop("image_prompt", None)
+                cand.pop("wikimedia_query", None)
                 added_article = cand
-                print(f"📦 [Store 5] Using curated backup article: {cand['title']}")
+                print(f"📦 [Store 5] Using curated backup article with unique image: {cand['title']}")
                 break
 
     if added_article:
         articles.insert(0, added_article)
         save_articles(articles)
-        print(f"✅ Added Store 5 article [{added_article['category']}]: {added_article['title']} (slug={added_article['slug']})")
+        print(f"✅ Added Store 5 article [{added_article['category']}]: {added_article['title']} (slug={added_article['slug']}, image={added_article['image']})")
         print(f"📣 Ready for local X post: {added_article['x_post_text'][:90]}...")
     else:
-        print("ℹ️ No new Store 5 article added in this run.")
+        print("ℹ️ No new Store 5 article added in this run (strict anti-duplication guard active).")
 
 
 if __name__ == "__main__":
