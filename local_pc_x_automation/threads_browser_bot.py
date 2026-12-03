@@ -425,51 +425,121 @@ def click_post_button(scope, page):
     return False
 
 
-def try_reply_after_publish(page, reply_text):
-    """フォールバック: コンポーザー内でツリー追加できなかった場合、プロフィール最新投稿へリプライ"""
-    try:
-        print("  🔄 フォールバック: プロフィール最新投稿へ記事URLをリプライします...")
-        page.goto(f"{THREADS_BASE_URL}/@{THREADS_HANDLE}", wait_until="domcontentloaded", timeout=30000)
-        human_sleep(4.0, 6.0)
+def find_latest_post_url(page):
+    """プロフィールページから最新投稿の個別URL (https://www.threads.com/@handle/post/XXXX) を取得"""
+    profile_url = f"{THREADS_BASE_URL}/@{THREADS_HANDLE}"
+    page.goto(profile_url, wait_until="domcontentloaded", timeout=35000)
+    human_sleep(3.5, 5.0)
 
-        reply_icon_selectors = [
-            'svg[aria-label="Reply"]',
-            'svg[aria-label="返信"]',
-            '[aria-label="Reply"]',
-            '[aria-label="返信"]',
-        ]
-        clicked = False
-        for sel in reply_icon_selectors:
-            loc = page.locator(sel)
-            if loc.count() > 0 and loc.first.is_visible():
-                loc.first.click()
-                clicked = True
-                break
-        if not clicked:
-            print("  ⚠️ 最新投稿の返信ボタンが見つかりませんでした。")
+    # 下に少しスクロールして投稿カードが確実に描画されるようにする
+    page.mouse.wheel(0, 350)
+    human_sleep(1.0, 1.8)
+
+    links = page.locator(f'a[href*="/@{THREADS_HANDLE}/post/"]')
+    cnt = links.count()
+    for i in range(cnt):
+        href = (links.nth(i).get_attribute("href") or "").strip()
+        m = re.search(rf"/@{re.escape(THREADS_HANDLE)}/post/([A-Za-z0-9_-]+)", href, re.IGNORECASE)
+        if m:
+            post_id = m.group(1)
+            return f"{THREADS_BASE_URL}/@{THREADS_HANDLE}/post/{post_id}"
+    return None
+
+
+def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragment="sora.lilipat-cosme-bayarts.com"):
+    """
+    公開済みの最新投稿ページを開き、ブログURLの返信が付いているか検証する。
+    付いていなければ投稿ページの返信欄（『sorajapannoteに返信...』等）から自動で返信を追加・検証する。
+    """
+    try:
+        post_url = find_latest_post_url(page)
+        if not post_url:
+            save_debug_screenshot(page, "threads_latest_post_not_found")
+            print("  ⚠️ プロフィールから最新投稿URLを見つけられませんでした。")
             return False
 
-        human_sleep(2.0, 3.0)
-        dialog = page.locator('div[role="dialog"]').first
-        scope = dialog if dialog.count() > 0 else page
-        tb = scope.locator('div[contenteditable="true"][role="textbox"]').first
+        print(f"  🔎 最新投稿ページで返信有無を確認中: {post_url}")
+        page.goto(post_url, wait_until="domcontentloaded", timeout=35000)
+        human_sleep(3.5, 5.0)
+
+        body_text = page.locator("body").inner_text() or ""
+        if expected_url_fragment in body_text:
+            print("  ✅ 返信（ブログ記事URL）がすでに付いていることを確認しました！")
+            return True
+
+        print("  💬 返信がまだ付いていないため、投稿ページからブログURLリプライを追加します...")
+
+        # 1. 投稿ページ下部の『sorajapannoteに返信... / Reply to sorajapannote...』入力バーまたは吹き出しアイコンをクリック
+        reply_triggers = [
+            page.get_by_text(re.compile(rf"({re.escape(THREADS_HANDLE)}に返信|Reply to {re.escape(THREADS_HANDLE)})", re.IGNORECASE)),
+            page.locator('div[role="button"]:has(svg[aria-label="返信"])'),
+            page.locator('div[role="button"]:has(svg[aria-label="Reply"])'),
+            page.locator('svg[aria-label="返信"]'),
+            page.locator('svg[aria-label="Reply"]'),
+        ]
+
+        opened = False
+        for loc in reply_triggers:
+            try:
+                if loc.count() > 0:
+                    target = loc.first
+                    target.scroll_into_view_if_needed()
+                    human_sleep(0.5, 1.0)
+                    target.click()
+                    human_sleep(1.8, 3.0)
+                    if page.locator('div[contenteditable="true"][role="textbox"]').count() > 0:
+                        opened = True
+                        break
+            except Exception:
+                continue
+
+        if not opened:
+            save_debug_screenshot(page, "threads_reply_box_not_found")
+            print("  ⚠️ 返信入力欄を開けませんでした。")
+            return False
+
+        # 2. 返信モーダルまたはインライン返信欄のテキストボックスに入力
+        dialogs = page.locator('div[role="dialog"]')
+        scope = dialogs.last if dialogs.count() > 0 else page
+        tb = scope.locator('div[contenteditable="true"][role="textbox"]').last
+        tb.scroll_into_view_if_needed()
         tb.click()
-        human_sleep(0.5, 1.0)
+        human_sleep(0.6, 1.2)
         page.keyboard.insert_text(reply_text)
         human_sleep(1.5, 2.5)
+        print("  ✍️ リプライ本文（ブログURL）を入力しました。")
 
-        if click_post_button(scope, page):
-            human_sleep(4.0, 6.0)
-            print("  💬 フォールバック返信（記事URL）を公開しました！")
+        # 3. 「投稿 / Post」ボタンをクリック
+        if not click_post_button(scope, page):
+            save_debug_screenshot(page, "threads_reply_post_btn_not_found")
+            print("  ⚠️ 返信の「投稿 / Post」ボタンが見つかりませんでした。")
+            return False
+
+        print("  🚀 返信ボタンをクリックしました。反映を待機中...")
+        human_sleep(5.0, 7.5)
+
+        # 4. ページを再読み込みして実際にブログURLが返信に載ったか最終確認
+        page.goto(post_url, wait_until="domcontentloaded", timeout=35000)
+        human_sleep(3.5, 5.0)
+        body_after = page.locator("body").inner_text() or ""
+        if expected_url_fragment in body_after:
+            print("  🎉 返信（ブログ記事URL）の公開を画面上で確認しました！")
             return True
+
+        save_debug_screenshot(page, "threads_reply_verify_failed")
+        print("  ⚠️ 返信送信後の画面にURLが表示されませんでした（スクショを確認してください）。")
+        return False
     except Exception as e:
-        print(f"  ⚠️ フォールバック返信エラー: {e}")
-    return False
+        save_debug_screenshot(page, "threads_reply_exception")
+        print(f"  ⚠️ 返信確認・追加処理でエラー: {e}")
+        return False
 
 
 def post_thread_with_image_and_reply(page, main_text, reply_text, image_path, topic_tag):
     """
     Threads Web上で親投稿（画像付き・URLなし）＋ツリー2投稿目（ブログ記事URL）を自動公開する
+    - まずコンポーザー内で「スレッドに追加 / スレッドを追加 / Add to thread」を試行（画像添付前のコンパクト状態で押すため成功率高）
+    - さらに公開後、最新投稿ページを必ず開き、ブログURL返信が付いていなければ自動補完する自己修復設計
     """
     if not open_threads_composer(page):
         save_debug_screenshot(page, "threads_composer_not_found")
@@ -495,40 +565,40 @@ def post_thread_with_image_and_reply(page, main_text, reply_text, image_path, to
     # 2. トピックタグ設定（任意・失敗しても続行）
     try_set_topic_tag(scope, topic_tag)
 
-    # 3. 記事固有画像の添付
-    attach_image_in_composer(page, scope, image_path)
-
-    # 4. 同じモーダル内で「スレッドに追加 / Add to thread」を押して2投稿目（記事URL）を作成
+    # 3. 画像を貼る前のコンパクトな状態で「スレッドに追加 / スレッドを追加 / Add to thread」を試行
     added_reply_inline = False
-    add_thread_selectors = [
-        'div[role="button"]:has-text("Add to thread")',
-        'div[role="button"]:has-text("スレッドに追加")',
-        'button:has-text("Add to thread")',
-        'button:has-text("スレッドに追加")',
-        'span:has-text("Add to thread")',
-        'span:has-text("スレッドに追加")',
+    add_thread_pattern = re.compile(r"(Add to thread|スレッド[にを]追加|返信を追加)", re.IGNORECASE)
+    add_candidates = [
+        scope.locator('div[role="button"]').filter(has_text=add_thread_pattern),
+        scope.locator('button').filter(has_text=add_thread_pattern),
+        scope.get_by_text(add_thread_pattern),
     ]
-    for sel in add_thread_selectors:
+    for loc in add_candidates:
         try:
-            btn = scope.locator(sel)
-            if btn.count() > 0 and btn.first.is_visible():
-                btn.first.click()
+            if loc.count() > 0:
+                btn = loc.first
+                btn.scroll_into_view_if_needed()
+                human_sleep(0.5, 1.0)
+                btn.click()
                 human_sleep(1.5, 2.5)
                 new_boxes = scope.locator('div[contenteditable="true"][role="textbox"]')
                 if new_boxes.count() >= 2:
                     second_box = new_boxes.nth(1)
+                    second_box.scroll_into_view_if_needed()
                     second_box.click()
                     human_sleep(0.6, 1.2)
                     page.keyboard.insert_text(reply_text)
-                    human_sleep(1.8, 3.0)
+                    human_sleep(1.5, 2.5)
                     added_reply_inline = True
                     print("  💬 スレッド2投稿目（ブログ記事URL）を入力しました！")
                     break
         except Exception:
             continue
 
+    # 4. 親投稿（1つ目の枠の input[type="file"]）へ記事固有画像を添付
+    attach_image_in_composer(page, scope, image_path)
+
     # 5. 「投稿 / Post」ボタンをクリック
-    # 画像のアップロード完了を少し待ってから送信
     human_sleep(2.0, 3.5)
     if not click_post_button(scope, page):
         save_debug_screenshot(page, "threads_post_btn_not_found")
@@ -547,13 +617,11 @@ def post_thread_with_image_and_reply(page, main_text, reply_text, image_path, to
         save_debug_screenshot(page, "threads_dialog_still_open")
         print("  ⚠️ 投稿モーダルがまだ開いている可能性があります（画像処理遅延または確認要）。")
     else:
-        print("  🎉 Threads投稿が正常に公開されました！")
+        print("  🎉 Threads親投稿が正常に公開されました！")
 
-    # もしインラインの「スレッドに追加」ができなかった場合は、公開後リプライを実行
-    if not added_reply_inline:
-        try_reply_after_publish(page, reply_text)
-
-    return added_reply_inline
+    # 6. 【自己修復検証】最新投稿ページを開き、ブログURL返信が付いていなければ自動で追加
+    reply_confirmed = verify_and_ensure_reply_on_latest_post(page, reply_text)
+    return added_reply_inline or reply_confirmed
 
 
 def select_next_article(articles, state, slug=""):
@@ -737,6 +805,57 @@ def run_post(headless=False, force=False, dry_run=False, slug=""):
             context.close()
 
 
+def run_reply_latest(headless=False, slug=""):
+    """直近の公開済み投稿に対して、ブログURL返信が無ければ自動で追加・検証する"""
+    state = load_state()
+    articles = fetch_store5_articles()
+    if not articles:
+        print("⚠️ Store 5 の記事リストを取得できませんでした。")
+        return
+
+    target_slug = slug
+    if not target_slug:
+        posted = state.get("posted_slugs") or []
+        if posted:
+            target_slug = posted[-1]
+        else:
+            target_slug = articles[0].get("slug", "")
+
+    target = next((a for a in articles if a.get("slug") == target_slug), None)
+    if not target:
+        print(f"⚠️ 対象記事が見つかりません: {target_slug}")
+        return
+
+    _, reply_text, _, _, _ = build_threads_copy(target)
+    print("============================================================")
+    print(f"💬 [Store 5 ソラ @{THREADS_HANDLE}] 最新投稿へのブログURL返信チェック＆補完")
+    print(f"   対象記事: {target['slug']}")
+    print("============================================================")
+
+    if not os.path.isdir(PROFILE_PATH):
+        print(f"❌ プロファイルが見つかりません: {PROFILE_PATH}")
+        return
+
+    with sync_playwright() as p:
+        context = p.chromium.launch_persistent_context(
+            user_data_dir=PROFILE_PATH,
+            headless=headless,
+            viewport={"width": 1280, "height": 860},
+            locale="ja-JP",
+            timezone_id="Asia/Tokyo",
+            args=["--disable-blink-features=AutomationControlled"],
+        )
+        page = context.pages[0] if context.pages else context.new_page()
+        try:
+            ok, reason = check_threads_login_status(page)
+            if not ok:
+                print(f"⚠️ Threadsにログインされていません: {reason}")
+                return
+            verify_and_ensure_reply_on_latest_post(page, reply_text)
+        finally:
+            context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Store 5 (Sora @sorajapannote) Local PC Playwright Threads Auto-Poster (No Facebook needed)"
@@ -746,6 +865,7 @@ def main():
     parser.add_argument("--force", action="store_true", help="時間帯や間隔制限を無視して今すぐ1件投稿")
     parser.add_argument("--dry-run", action="store_true", help="投稿内容のプレビューのみ表示（投稿しない）")
     parser.add_argument("--diagnose", action="store_true", help="ログイン状態・未投稿記事数を診断")
+    parser.add_argument("--reply-latest", action="store_true", help="最新投稿にブログURL返信が付いていなければ追加する")
     parser.add_argument("--slug", default="", help="特定スラッグの記事を指定して投稿")
     args = parser.parse_args()
 
@@ -753,6 +873,8 @@ def main():
         run_login()
     elif args.diagnose:
         run_diagnose(headless=args.headless)
+    elif args.reply_latest:
+        run_reply_latest(headless=args.headless, slug=args.slug)
     else:
         run_post(headless=args.headless, force=args.force, dry_run=args.dry_run, slug=args.slug)
 
