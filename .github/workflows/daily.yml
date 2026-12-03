@@ -134,6 +134,15 @@ jobs:
             (cd store5 && npx wrangler pages deploy dist --project-name=sora-japan-notebook --branch=main --commit-dirty=true || true)
           fi
 
+      - name: 5号店ソラ Threads公式API自動投稿（画像＋自動リプライURL）
+        if: steps.dispatch.outputs.store5_updated == 'true'
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+        run: |
+          sleep 10
+          python3 store5/scripts/post_to_threads.py || true
+
       # X（旧Twitter）への投稿・フォロー・片思い解除は別PCのローカルブラウザ自動運用（local_pc_x_automation/）へ完全移行済（API課金 $0.00）
 
       - name: 生成した記事・ビルド成果物・投稿履歴をGitHubに自動コミット＆保存

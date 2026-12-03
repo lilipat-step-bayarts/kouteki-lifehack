@@ -657,6 +657,9 @@ def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str
     if not x_reply:
         x_reply = "I wrote down the practical notes and local backstory here if you're planning a trip:"
 
+    threads_post = re.sub(r"https?://\S+", "", str(raw.get("threads_post_text") or "")).strip()
+    threads_reply = re.sub(r"https?://\S+", "", str(raw.get("threads_reply_text") or "")).strip()
+
     base_candidate = {
         "id": raw.get("id") or slug,
         "slug": slug,
@@ -684,6 +687,8 @@ def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str
         "recommended_tour": raw.get("recommended_tour") or {},
         "x_post_text": x_post,
         "x_reply_text": x_reply,
+        "threads_post_text": threads_post,
+        "threads_reply_text": threads_reply,
         "content": str(raw.get("content", "")).strip(),
     }
 
