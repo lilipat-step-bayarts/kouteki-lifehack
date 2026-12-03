@@ -326,6 +326,7 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
     """
     hour = now_jst.hour
     title = article.get("title", "")
+    summary = article.get("summary", "")
     short_title = title[:36] + "…" if len(title) > 37 else title
     id_val = article.get(acc_cfg["id_key"], "")
 
