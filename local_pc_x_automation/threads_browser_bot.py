@@ -399,20 +399,24 @@ def try_set_topic_tag(scope, topic_tag):
 
 
 def click_post_button(scope, page):
-    """モーダル内の「投稿 / Post」ボタンを探してクリックする"""
-    # モーダル内のボタンを優先検索（厳密一致で誤クリック防止）
-    for container in (scope, page):
+    """モーダル・返信欄内の「投稿 / Post」ボタンを探してクリックする"""
+    patterns = [
+        (scope, re.compile(r"^(Post|投稿)$")),
+        (page, re.compile(r"^(Post|投稿)$")),
+        (scope, re.compile(r"^(Reply|返信)$")),
+    ]
+    for container, pat in patterns:
         candidates = [
-            container.locator('div[role="button"]').filter(has_text=re.compile(r"^(Post|投稿)$")),
-            container.locator('button').filter(has_text=re.compile(r"^(Post|投稿)$")),
+            container.locator('div[role="button"]').filter(has_text=pat),
+            container.locator('button').filter(has_text=pat),
         ]
         for loc in candidates:
             cnt = loc.count()
             if cnt > 0:
-                # 複数ある場合はモーダル下部（最後）のボタンが送信ボタン
                 for idx in range(cnt - 1, -1, -1):
                     btn = loc.nth(idx)
                     try:
+                        btn.scroll_into_view_if_needed()
                         if not btn.is_visible():
                             continue
                         aria_disabled = (btn.get_attribute("aria-disabled") or "").lower()
@@ -446,10 +450,94 @@ def find_latest_post_url(page):
     return None
 
 
+def _find_visible_editor(scope, page):
+    """ThreadsのLexical/contenteditable入力欄を確実に検出する"""
+    editor_selectors = [
+        'div[role="dialog"] div[contenteditable="true"][role="textbox"]',
+        'div[role="dialog"] div[data-lexical-editor="true"]',
+        'div[role="dialog"] [contenteditable="true"]',
+        'div[contenteditable="true"][role="textbox"]',
+        'div[data-lexical-editor="true"]',
+        '[contenteditable="true"]',
+        'textarea',
+    ]
+    for container in (scope, page):
+        for sel in editor_selectors:
+            try:
+                loc = container.locator(sel)
+                cnt = loc.count()
+                if cnt > 0:
+                    for idx in range(cnt - 1, -1, -1):
+                        el = loc.nth(idx)
+                        if el.is_visible():
+                            return el
+            except Exception:
+                continue
+    return None
+
+
+def _click_reply_trigger_via_dom(page):
+    """SVGのaria-label・内包<title>・返信プレースホルダーをDOM横断検索してクリック"""
+    try:
+        return page.evaluate(
+            """(handle) => {
+                const keywords = [
+                    handle + 'に返信',
+                    'reply to ' + handle,
+                    '返信',
+                    'reply',
+                    'comment',
+                    'コメント'
+                ].map(s => s.toLowerCase());
+
+                // 1. まず下部の「sorajapannoteに返信...」バーを探す
+                const allEls = Array.from(document.querySelectorAll('div, span, p, button, textarea, input'));
+                for (const el of allEls) {
+                    const txt = (el.innerText || el.textContent || '').trim().toLowerCase();
+                    const ph = (el.getAttribute('placeholder') || el.getAttribute('aria-placeholder') || el.getAttribute('aria-label') || '').trim().toLowerCase();
+                    if ((txt && (txt.includes(handle.toLowerCase() + 'に返信') || txt.includes('reply to ' + handle.toLowerCase()))) ||
+                        (ph && (ph.includes(handle.toLowerCase() + 'に返信') || ph.includes('reply to ' + handle.toLowerCase())))) {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.width > 0 && rect.height > 0) {
+                            const clickable = el.closest('[role="button"], button') || el;
+                            clickable.scrollIntoView({block: 'center'});
+                            clickable.click();
+                            return 'reply-bar:' + (txt || ph).slice(0, 40);
+                        }
+                    }
+                }
+
+                // 2. 次にSVGのaria-labelまたは子要素<title>が「返信 / Reply」のアイコンボタンを探す
+                const svgs = Array.from(document.querySelectorAll('svg'));
+                for (const svg of svgs) {
+                    const aria = (svg.getAttribute('aria-label') || '').trim().toLowerCase();
+                    const titleEl = svg.querySelector('title');
+                    const titleTxt = titleEl ? (titleEl.textContent || '').trim().toLowerCase() : '';
+                    const label = aria || titleTxt;
+                    if (label === '返信' || label === 'reply' || label === 'コメント' || label === 'comment') {
+                        const btn = svg.closest('[role="button"], button') || svg.parentElement;
+                        if (btn) {
+                            const rect = btn.getBoundingClientRect();
+                            if (rect.width > 0 && rect.height > 0) {
+                                btn.scrollIntoView({block: 'center'});
+                                btn.click();
+                                return 'svg-btn:' + label;
+                            }
+                        }
+                    }
+                }
+                return null;
+            }""",
+            THREADS_HANDLE,
+        )
+    except Exception:
+        return None
+
+
 def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragment="sora.lilipat-cosme-bayarts.com"):
     """
     公開済みの最新投稿ページを開き、ブログURLの返信が付いているか検証する。
-    付いていなければ投稿ページの返信欄（『sorajapannoteに返信...』等）から自動で返信を追加・検証する。
+    付いていなければ投稿ページの返信欄（『sorajapannoteに返信...』または吹き出しボタン）から自動で返信を追加・検証する。
     """
     try:
         post_url = find_latest_post_url(page)
@@ -468,42 +556,71 @@ def verify_and_ensure_reply_on_latest_post(page, reply_text, expected_url_fragme
             return True
 
         print("  💬 返信がまだ付いていないため、投稿ページからブログURLリプライを追加します...")
+        page.mouse.wheel(0, 500)
+        human_sleep(1.0, 1.8)
 
-        # 1. 投稿ページ下部の『sorajapannoteに返信... / Reply to sorajapannote...』入力バーまたは吹き出しアイコンをクリック
-        reply_triggers = [
-            page.get_by_text(re.compile(rf"({re.escape(THREADS_HANDLE)}に返信|Reply to {re.escape(THREADS_HANDLE)})", re.IGNORECASE)),
-            page.locator('div[role="button"]:has(svg[aria-label="返信"])'),
-            page.locator('div[role="button"]:has(svg[aria-label="Reply"])'),
-            page.locator('svg[aria-label="返信"]'),
-            page.locator('svg[aria-label="Reply"]'),
-        ]
+        # 1. すでに編集欄が見えているか、または返信バー／吹き出しアイコンをクリックして開く
+        editor = _find_visible_editor(page, page)
+        if editor is None:
+            dom_hit = _click_reply_trigger_via_dom(page)
+            if dom_hit:
+                print(f"  🖱️ 返信トリガーをクリックしました ({dom_hit})")
+                human_sleep(2.0, 3.2)
+                dialogs = page.locator('div[role="dialog"]')
+                scope_try = dialogs.last if dialogs.count() > 0 else page
+                editor = _find_visible_editor(scope_try, page)
 
-        opened = False
-        for loc in reply_triggers:
-            try:
-                if loc.count() > 0:
-                    target = loc.first
-                    target.scroll_into_view_if_needed()
-                    human_sleep(0.5, 1.0)
-                    target.click()
-                    human_sleep(1.8, 3.0)
-                    if page.locator('div[contenteditable="true"][role="textbox"]').count() > 0:
-                        opened = True
-                        break
-            except Exception:
-                continue
+        if editor is None:
+            # Playwrightロケータでも再試行
+            reply_triggers = [
+                page.locator('svg:has(title:text-is("返信"))'),
+                page.locator('svg:has(title:text-is("Reply"))'),
+                page.locator('[aria-placeholder*="に返信"], [aria-placeholder*="Reply"]'),
+                page.locator('[placeholder*="に返信"], [placeholder*="Reply"]'),
+                page.locator('div[role="button"]:has(svg[aria-label="返信"])'),
+                page.locator('div[role="button"]:has(svg[aria-label="Reply"])'),
+            ]
+            for loc in reply_triggers:
+                try:
+                    if loc.count() > 0:
+                        target = loc.first
+                        target.scroll_into_view_if_needed()
+                        human_sleep(0.5, 1.0)
+                        target.click(force=True)
+                        human_sleep(2.0, 3.2)
+                        dialogs = page.locator('div[role="dialog"]')
+                        scope_try = dialogs.last if dialogs.count() > 0 else page
+                        editor = _find_visible_editor(scope_try, page)
+                        if editor is not None:
+                            break
+                except Exception:
+                    continue
 
-        if not opened:
+        if editor is None:
             save_debug_screenshot(page, "threads_reply_box_not_found")
+            try:
+                debug_labels = page.evaluate(
+                    """() => {
+                        const out = [];
+                        document.querySelectorAll('svg').forEach(s => {
+                            const a = s.getAttribute('aria-label');
+                            const t = s.querySelector('title')?.textContent;
+                            if (a || t) out.push((a || '') + '|' + (t || ''));
+                        });
+                        return out.slice(0, 20);
+                    }"""
+                )
+                print(f"  ℹ️ ページ内SVGラベル一覧: {debug_labels}")
+            except Exception:
+                pass
             print("  ⚠️ 返信入力欄を開けませんでした。")
             return False
 
         # 2. 返信モーダルまたはインライン返信欄のテキストボックスに入力
         dialogs = page.locator('div[role="dialog"]')
         scope = dialogs.last if dialogs.count() > 0 else page
-        tb = scope.locator('div[contenteditable="true"][role="textbox"]').last
-        tb.scroll_into_view_if_needed()
-        tb.click()
+        editor.scroll_into_view_if_needed()
+        editor.click()
         human_sleep(0.6, 1.2)
         page.keyboard.insert_text(reply_text)
         human_sleep(1.5, 2.5)
