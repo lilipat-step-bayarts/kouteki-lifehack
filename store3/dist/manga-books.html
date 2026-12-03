@@ -64,9 +64,8 @@
     <!-- 広告コンテンツエリア -->
     <div class="p-4 sm:p-5 space-y-3.5">
       
-      <!-- 忍者AdMax 成人向け広告枠（ビュー課金） -->
-      <div class="flex flex-col items-center justify-center min-h-[250px] bg-slate-950 rounded-2xl p-2 border border-purple-500/30">
-        <span class="text-[9px] text-slate-500 mb-1">スポンサードリンク</span>
+      <!-- 忍者AdMax 成人向け広告枠（ビュー課金・広告描画時のみ展開） -->
+      <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
         <!-- admax -->
         <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         <!-- admax -->
@@ -113,6 +112,33 @@
 </div>
 
 <script>
+  function syncAdmaxSlots() {
+    try {
+      var slots = document.querySelectorAll('.admax-slot-wrap');
+      slots.forEach(function(slot) {
+        var hasAd = false;
+        var children = slot.querySelectorAll('iframe, img, ins, a, object, embed');
+        for (var i = 0; i < children.length; i++) {
+          var r = children[i].getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            hasAd = true;
+            break;
+          }
+        }
+        if (hasAd) {
+          slot.style.display = 'flex';
+          slot.classList.add('mb-4', 'bg-slate-950/60', 'rounded-xl', 'p-2', 'border', 'border-purple-500/20');
+        } else {
+          slot.style.display = 'none';
+        }
+      });
+    } catch(e) {}
+  }
+  window.addEventListener('load', function() {
+    setTimeout(syncAdmaxSlots, 1200);
+    setTimeout(syncAdmaxSlots, 3500);
+  });
+
   function showInterstitialAd() {
     try {
       if (sessionStorage.getItem('onigon_interstitial_closed') === 'true') {
@@ -257,7 +283,7 @@
           </div>
           
         <!-- admax -->
-        <div class="mb-4 flex flex-col items-center justify-center min-h-[250px] bg-slate-950/60 rounded-xl p-2 border border-purple-500/20">
+        <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
           <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         </div>
         <!-- admax -->
@@ -431,7 +457,7 @@
           </div>
           
         <!-- admax -->
-        <div class="mb-4 flex flex-col items-center justify-center min-h-[250px] bg-slate-950/60 rounded-xl p-2 border border-purple-500/20">
+        <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
           <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         </div>
         <!-- admax -->

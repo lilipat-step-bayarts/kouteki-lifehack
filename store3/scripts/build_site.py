@@ -41,7 +41,7 @@ def get_adult_ad_unit(slot_type="top"):
     if ADULT_ADMAX_TAG_ID:
         admax_script_html = f"""
         <!-- admax -->
-        <div class="mb-4 flex flex-col items-center justify-center min-h-[250px] bg-slate-950/60 rounded-xl p-2 border border-purple-500/20">
+        <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
           <script src="https://adm.shinobi.jp/s/{ADULT_ADMAX_TAG_ID}"></script>
         </div>
         <!-- admax -->
@@ -215,9 +215,8 @@ AGE_GATE_MODAL = f"""
     <!-- 広告コンテンツエリア -->
     <div class="p-4 sm:p-5 space-y-3.5">
       
-      <!-- 忍者AdMax 成人向け広告枠（ビュー課金） -->
-      <div class="flex flex-col items-center justify-center min-h-[250px] bg-slate-950 rounded-2xl p-2 border border-purple-500/30">
-        <span class="text-[9px] text-slate-500 mb-1">スポンサードリンク</span>
+      <!-- 忍者AdMax 成人向け広告枠（ビュー課金・広告描画時のみ展開） -->
+      <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
         <!-- admax -->
         <script src="https://adm.shinobi.jp/s/{ADULT_ADMAX_TAG_ID}"></script>
         <!-- admax -->
@@ -264,6 +263,33 @@ AGE_GATE_MODAL = f"""
 </div>
 
 <script>
+  function syncAdmaxSlots() {{
+    try {{
+      var slots = document.querySelectorAll('.admax-slot-wrap');
+      slots.forEach(function(slot) {{
+        var hasAd = false;
+        var children = slot.querySelectorAll('iframe, img, ins, a, object, embed');
+        for (var i = 0; i < children.length; i++) {{
+          var r = children[i].getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {{
+            hasAd = true;
+            break;
+          }}
+        }}
+        if (hasAd) {{
+          slot.style.display = 'flex';
+          slot.classList.add('mb-4', 'bg-slate-950/60', 'rounded-xl', 'p-2', 'border', 'border-purple-500/20');
+        }} else {{
+          slot.style.display = 'none';
+        }}
+      }});
+    }} catch(e) {{}}
+  }}
+  window.addEventListener('load', function() {{
+    setTimeout(syncAdmaxSlots, 1200);
+    setTimeout(syncAdmaxSlots, 3500);
+  }});
+
   function showInterstitialAd() {{
     try {{
       if (sessionStorage.getItem('onigon_interstitial_closed') === 'true') {{
@@ -934,6 +960,10 @@ def build_article_page(article_meta, all_articles):
       <h1 class="text-xl md:text-2xl font-black text-white leading-snug">
         {article_meta['title']}
       </h1>
+
+      {f'''<div class="rounded-2xl overflow-hidden border border-fuchsia-500/40 bg-slate-950 shadow-xl">
+        <img src="{article_meta["thumbnail"]}" alt="{article_meta["title"]}" class="w-full max-h-[420px] object-cover object-top" loading="lazy">
+      </div>''' if article_meta.get("thumbnail") else ""}
 
       <!-- オニゴン要約ボックス -->
       <div class="p-4 bg-gradient-to-r from-purple-950/90 to-slate-900 rounded-2xl border border-fuchsia-500/40 flex items-start gap-3.5">

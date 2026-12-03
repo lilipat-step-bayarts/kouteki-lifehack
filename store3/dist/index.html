@@ -73,9 +73,8 @@
     <!-- 広告コンテンツエリア -->
     <div class="p-4 sm:p-5 space-y-3.5">
       
-      <!-- 忍者AdMax 成人向け広告枠（ビュー課金） -->
-      <div class="flex flex-col items-center justify-center min-h-[250px] bg-slate-950 rounded-2xl p-2 border border-purple-500/30">
-        <span class="text-[9px] text-slate-500 mb-1">スポンサードリンク</span>
+      <!-- 忍者AdMax 成人向け広告枠（ビュー課金・広告描画時のみ展開） -->
+      <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
         <!-- admax -->
         <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         <!-- admax -->
@@ -122,6 +121,33 @@
 </div>
 
 <script>
+  function syncAdmaxSlots() {
+    try {
+      var slots = document.querySelectorAll('.admax-slot-wrap');
+      slots.forEach(function(slot) {
+        var hasAd = false;
+        var children = slot.querySelectorAll('iframe, img, ins, a, object, embed');
+        for (var i = 0; i < children.length; i++) {
+          var r = children[i].getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) {
+            hasAd = true;
+            break;
+          }
+        }
+        if (hasAd) {
+          slot.style.display = 'flex';
+          slot.classList.add('mb-4', 'bg-slate-950/60', 'rounded-xl', 'p-2', 'border', 'border-purple-500/20');
+        } else {
+          slot.style.display = 'none';
+        }
+      });
+    } catch(e) {}
+  }
+  window.addEventListener('load', function() {
+    setTimeout(syncAdmaxSlots, 1200);
+    setTimeout(syncAdmaxSlots, 3500);
+  });
+
   function showInterstitialAd() {
     try {
       if (sessionStorage.getItem('onigon_interstitial_closed') === 'true') {
@@ -284,7 +310,7 @@
           </div>
           
         <!-- admax -->
-        <div class="mb-4 flex flex-col items-center justify-center min-h-[250px] bg-slate-950/60 rounded-xl p-2 border border-purple-500/20">
+        <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
           <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         </div>
         <!-- admax -->
@@ -709,58 +735,10 @@
             <span>🔥</span><span>深夜のセール攻略・ASMR・高評価作品レビュー</span>
           </h2>
         </div>
-        <span class="text-xs text-slate-400 font-mono">全22記事</span>
+        <span class="text-xs text-slate-400 font-mono">全20記事</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        
-        <a href="/articles/midnight-audiobook-habit" class="group bg-slate-900/90 rounded-2xl p-5 border border-purple-500/30 hover:border-fuchsia-400/70 shadow-lg hover:shadow-fuchsia-950/40 transition-all flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-slate-400 flex-wrap gap-1.5">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full border text-[11px] bg-purple-950 text-fuchsia-300 border-purple-700/60 font-bold">
-                  😈 深夜オーディオ
-                </span>
-                
-              </div>
-              <time datetime="2026-12-04" class="font-mono text-slate-400">2026-12-04</time>
-            </div>
-            <h3 class="text-base font-black text-white group-hover:text-fuchsia-300 transition leading-snug">
-              耳だけで物語を味わう。夜更かしが捗るオーディオブックの魅力
-            </h3>
-            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed">
-              深夜の暗い部屋、目を閉じたまま物語の世界に浸れるオーディオブックの魅力をご紹介。スマホの光を落として耳だけで楽しむ、大人の新しい夜更かし読書スタイルをオニゴンがゆるりとお届けします。
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-fuchsia-400 font-bold">
-            <span>オニゴンの徹底解説を読む →</span>
-            <span class="text-slate-500 font-normal">約4分</span>
-          </div>
-        </a>
-        
-        <a href="/articles/midnight-ambient-light-sleep-hack" class="group bg-slate-900/90 rounded-2xl p-5 border border-purple-500/30 hover:border-fuchsia-400/70 shadow-lg hover:shadow-fuchsia-950/40 transition-all flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-xs text-slate-400 flex-wrap gap-1.5">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full border text-[11px] bg-purple-950 text-fuchsia-300 border-purple-700/60 font-bold">
-                  😈 リラックス・睡眠
-                </span>
-                
-              </div>
-              <time datetime="2026-12-04" class="font-mono text-slate-400">2026-12-04</time>
-            </div>
-            <h3 class="text-base font-black text-white group-hover:text-fuchsia-300 transition leading-snug">
-              深夜のスマホはもう古い。間接照明とアンビエントライトでつくる極上の夜更かし部屋
-            </h3>
-            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed">
-              深夜のベッドルーム、スマホの青白い光で目を痛めていませんか？睡眠の質を落とさずに夜の自由時間を最高にリラックスさせる、間接照明とアンビエントライトの賢い選び方と配置のコツをオニゴンがゆるっと解説します。
-            </p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-fuchsia-400 font-bold">
-            <span>オニゴンの徹底解説を読む →</span>
-            <span class="text-slate-500 font-normal">約4分</span>
-          </div>
-        </a>
         
         <a href="/articles/asmr-sleep-earphone-ku100-guide-2026-12-03-s1" class="group bg-slate-900/90 rounded-2xl p-5 border border-purple-500/30 hover:border-fuchsia-400/70 shadow-lg hover:shadow-fuchsia-950/40 transition-all flex flex-col justify-between">
           <div class="space-y-2.5">
@@ -1298,7 +1276,7 @@
           </div>
           
         <!-- admax -->
-        <div class="mb-4 flex flex-col items-center justify-center min-h-[250px] bg-slate-950/60 rounded-xl p-2 border border-purple-500/20">
+        <div class="admax-slot-wrap flex flex-col items-center justify-center overflow-hidden">
           <script src="https://adm.shinobi.jp/s/510c352d44b5c4c8109a0972bbd6c310"></script>
         </div>
         <!-- admax -->

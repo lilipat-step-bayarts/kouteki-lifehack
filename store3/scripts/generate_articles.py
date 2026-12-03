@@ -615,12 +615,225 @@ def create_dynamic_fallback_article(date_str, seq_num):
     return meta, md
 
 
-def _generate_store3_gemini_article(existing_titles: list, api_key: str):
-    """Store 3（オニゴン）向けに既存タイトルと一切重複しない深夜エンタメ・ガジェット・配信ガイドをGeminiで生成"""
+def _build_fanza_aff_url(raw_url: str, aff_id: str = "Onigon-001") -> str:
+    if "al.dmm.co.jp" in (raw_url or ""):
+        return raw_url
+    encoded = urllib.parse.quote(raw_url or "https://video.dmm.co.jp/", safe="")
+    return f"https://al.dmm.co.jp/?lurl={encoded}&af_id={aff_id}&ch=link_tool&ch_id=link"
+
+
+def _pick_onigon_topic_brief(existing_titles: list, existing_slugs: set) -> dict:
+    """
+    オニゴン本来の目的（FANZA新人セクシー女優紹介・動画セール/キャンペーン攻略・同人ASMR/コミック・VR・見放題）
+    に100%合致し、かつ既存記事と一切被らない執筆トピックを自動選定する。
+    """
+    joined_existing = " ".join(existing_titles).lower()
+
+    # 1. 最優先: newcomers.json に載っている実在の大型新人女優で、まだ個別特集になっていない女優を選ぶ
+    newcomers_path = os.path.join(ARTICLES_DIR, "newcomers.json")
+    if os.path.exists(newcomers_path):
+        try:
+            with open(newcomers_path, "r", encoding="utf-8") as f:
+                newcomers = json.load(f)
+            for nc in newcomers:
+                name = (nc.get("stage_name") or "").strip()
+                if not name:
+                    continue
+                if name.lower() not in joined_existing:
+                    aff_url = _build_fanza_aff_url(
+                        nc.get("affiliate_url") or nc.get("raw_url") or "https://video.dmm.co.jp/"
+                    )
+                    return {
+                        "kind": "newcomer_actress",
+                        "topic_title_hint": f"大型新人セクシー女優『{name}』（{nc.get('label_genre', '専属')}）のデビュー作見どころ・注目ポイント＆お得に見る方法",
+                        "category": "新人女優特集",
+                        "icon": "🌟",
+                        "thumbnail": nc.get("package_image_url") or "",
+                        "cta_label": f"【FANZA公式】{name}のデビュー作品・無料サンプルを見る ↗",
+                        "cta_url": aff_url,
+                        "context": (
+                            f"【実在の新人女優データ（newcomers.jsonより）】\n"
+                            f"- 女優名: {name}\n"
+                            f"- レーベル: {nc.get('label_genre', '')}\n"
+                            f"- 配信日: {nc.get('debut_month', '')}\n"
+                            f"- 公式キャッチコピー: {nc.get('catchcopy', '')}\n"
+                            f"- 特徴タグ: {', '.join(nc.get('tags') or [])}\n"
+                            f"- ランキング/評価: {nc.get('badge_text', '')} / 星{nc.get('rating', 4.8)}\n"
+                            f"- オニゴンコメント素材: {nc.get('onigon_comment', '')}\n"
+                            f"- 公式アフィリエイトURL: {aff_url}\n"
+                            f"※露骨な性的描写や規約違反ワードは避けつつ、女優の魅力・レーベルの強み・4K画質や無料サンプル動画の見どころ・セールやクーポンでお得に視聴するコツを熱量高く紹介すること。"
+                        ),
+                    }
+        except Exception:
+            pass
+
+    # 2. 次点: campaign_intel.json の開催中FANZA/DMMキャンペーンで未執筆のものをピックアップ
+    campaign_path = os.path.join(ARTICLES_DIR, "campaign_intel.json")
+    if os.path.exists(campaign_path):
+        try:
+            with open(campaign_path, "r", encoding="utf-8") as f:
+                ci = json.load(f)
+            for camp in ci.get("all_active_campaigns") or []:
+                service = (camp.get("service") or "").strip()
+                ctitle = (camp.get("title") or "").strip()
+                if not ctitle or "━" in ctitle or service == "DMMスクラッチ":
+                    continue
+                if any(k in service for k in ("FANZA", "DMMブックス", "アダルト")) and ctitle[:10].lower() not in joined_existing:
+                    target_raw = "https://video.dmm.co.jp/"
+                    if "ブックス" in service:
+                        target_raw = "https://book.dmm.co.jp/"
+                    elif "同人" in service:
+                        target_raw = "https://www.dmm.co.jp/dc/doujin/"
+                    aff_url = _build_fanza_aff_url(target_raw)
+                    pts = " / ".join((camp.get("points") or [])[:3])
+                    return {
+                        "kind": "campaign",
+                        "topic_title_hint": f"【{service}開催中】{ctitle}の狙い目・割引率＆賢い買い方まとめ",
+                        "category": "セール・キャンペーン速報",
+                        "icon": "🔥",
+                        "thumbnail": "",
+                        "cta_label": f"【公式】{service} {ctitle} 特設会場を見る ↗",
+                        "cta_url": aff_url,
+                        "context": (
+                            f"【実在の開催中キャンペーン情報】\n"
+                            f"- サービス: {service}\n"
+                            f"- キャンペーン名: {ctitle}\n"
+                            f"- 要点: {pts}\n"
+                            f"- 公式アフィリエイトURL: {aff_url}\n"
+                        ),
+                    }
+        except Exception:
+            pass
+
+    # 3. 固有テーマバンク（FANZA動画・メーカー別特集・セクシー女優選び・セール攻略・同人ASMR・電子コミック・VR・深夜マッチング）
+    topic_bank = [
+        {
+            "key": "s1-moodyz-label-compare",
+            "category": "メーカー・女優特集",
+            "icon": "🎬",
+            "cta_label": "【FANZA公式】S1・MOODYZ人気専属作品セール会場を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "FANZA二大巨頭『S1 NO.1 STYLE』vs『MOODYZ』徹底比較！専属女優の傾向と半額セールで狙うべき名作の選び方",
+            "context": "S1（高画質・王道アイドル系専属）とMOODYZ（企画力・大型新人・25周年セール等）の違い、初心者でも外さないチェック方法、セール時の買い方を解説。",
+        },
+        {
+            "key": "ideapocket-kawaii-prestige-guide",
+            "category": "メーカー・女優特集",
+            "icon": "💎",
+            "cta_label": "【FANZA公式】人気メーカー専属デビュー・話題作一覧を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "アイデアポケット・kawaii*・プレステージの違いとは？好みのセクシー女優に最短で出会うメーカー別ガイド",
+            "context": "人気3大レーベルの映像美・キャスティング傾向・新人発掘の楽しみ方と、無料サンプル動画と週末セールを組み合わせた失敗しない買い方を解説。",
+        },
+        {
+            "key": "madonna-monroe-mature-label-guide",
+            "category": "メーカー・女優特集",
+            "icon": "🌹",
+            "cta_label": "【FANZA公式】Madonna・MONROE人気作品＆セール一覧へ ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "ドラマ性と演技力で選ぶ大人向け王道レーベル『Madonna』『MONROE』攻略！高評価名作をセールで安く楽しむ方法",
+            "context": "ストーリー重視派に支持されるMadonnaやMONROEの特徴、お気に入り登録で30%〜50%OFFセールを待つコツ、DMMプレミアム見放題との使い分けを解説。",
+        },
+        {
+            "key": "fanza-video-30pct-50pct-sale-calendar",
+            "category": "セール・キャンペーン速報",
+            "icon": "🔥",
+            "cta_label": "【FANZA公式】開催中の動画30%〜70%OFFセール会場を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "FANZA動画の大型セール（30%OFF・半額・10円動画）を逃さない年間カレンダーと「お気に入り通知」活用術",
+            "context": "週末セール・月末セール・季節の大型キャンペーンの傾向、まとめ買いクーポンの重ね掛け、DMMポイントチャージ還元を併用して実質最安値で買う具体手順。",
+        },
+        {
+            "key": "fanza-streaming-vs-download-4k",
+            "category": "動画・視聴ガイド",
+            "icon": "📱",
+            "cta_label": "【FANZA公式】4K高画質・ストリーミング対応作品をチェック ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "FANZA動画は「ストリーミング」と「ダウンロード」どっちがお得？4K画質の差・スマホ容量・バレない視聴術を徹底比較",
+            "context": "HD版・4K版の価格差、DMM TVアプリ/ブラウザ視聴の違い、シークレットモード活用や端末ストレージを消費しない楽しみ方を具体的に解説。",
+        },
+        {
+            "key": "fanza-vr-actress-distance-guide",
+            "category": "VR・高画質ガイド",
+            "icon": "🥽",
+            "cta_label": "【FANZA公式】8K VR人気作品＆100円お試しVR一覧を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "推しのセクシー女優が目の前に！FANZA「8K VR」でハズレを引かないカメラ距離・視点チェック＆セール買いの極意",
+            "context": "VR作品ならではの注目ポイント（8K解像度・天井アングル・バイノーラル音声）、初回限定VRセールやワンコインVRから始める失敗しない選び方。",
+        },
+        {
+            "key": "fanza-doujin-10yen-weekend-hunt",
+            "category": "同人・ASMR音声",
+            "icon": "🎧",
+            "cta_label": "【FANZA同人公式】週末10円〜半額セール・音声ランキングへ ↗",
+            "cta_url": _build_fanza_aff_url("https://www.dmm.co.jp/dc/doujin/"),
+            "topic_title_hint": "FANZA同人の金曜〜月曜セールが熱すぎる！バイノーラルASMR・CG集・同人ゲームを10円〜半額で発掘する検索テク",
+            "context": "FANZA同人の絞り込み検索（割引率順・累計ランキング・無料体験版あり・ブラウザ対応）、KU100音声や人気同人ゲームを最安で集める立ち回り。",
+        },
+        {
+            "key": "fanza-books-coupon-manga-guide",
+            "category": "電子コミック・無料試し読み",
+            "icon": "📚",
+            "cta_label": "【FANZAブックス公式】初回クーポン＆1巻無料コーナーを見る ↗",
+            "cta_url": _build_fanza_aff_url("https://book.dmm.co.jp/"),
+            "topic_title_hint": "FANZAブックスの初回90%OFFクーポン＆スーパーセールで大人向け電子コミックを爆安まとめ買いする手順",
+            "context": "初回クーポンの割引上限を最大限に活かすカート調整テク、1巻無料キャンペーンから名作単行本を見つけるコツ、ブラウザ即読みの快適さ。",
+        },
+        {
+            "key": "fanza-tv-plus-vs-standard-guide",
+            "category": "見放題サブスク検証",
+            "icon": "💎",
+            "cta_label": "【DMM公式】DMMプレミアム（FANZA TV見放題）詳細を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://premium.dmm.com/"),
+            "topic_title_hint": "FANZA TV（月額550円）とFANZA TV Plusの違いを徹底整理！見放題で人気女優の過去名作を漁る最強ルート",
+            "context": "月額550円のDMMプレミアムに含まれるFANZA TVと上位プランの違い、無料トライアル/ポイント活用、見放題で推し女優を見つけて新作だけセールで買う戦略。",
+        },
+        {
+            "key": "fanza-best-omnibus-costperf-hack",
+            "category": "セール・キャンペーン速報",
+            "icon": "💰",
+            "cta_label": "【FANZA公式】ベスト・総集編500円セール対象作品を見る ↗",
+            "cta_url": _build_fanza_aff_url("https://video.dmm.co.jp/"),
+            "topic_title_hint": "収録8時間超えがワンコイン？FANZA「単体ベスト・総集編」を500円セールで狙うとコスパ最強な理由と注意点",
+            "context": "単体ベスト盤とメーカー総集編の違い、1分あたり1円以下の異常コスパ、購入前に収録チャプター一覧とサンプル動画を確認すべき理由。",
+        },
+    ]
+
+    for item in topic_bank:
+        if item["key"] not in existing_slugs and item["topic_title_hint"][:14].lower() not in joined_existing:
+            return {
+                "kind": "fanza_guide",
+                "topic_title_hint": item["topic_title_hint"],
+                "category": item["category"],
+                "icon": item["icon"],
+                "thumbnail": "",
+                "cta_label": item["cta_label"],
+                "cta_url": item["cta_url"],
+                "context": item["context"] + f"\n- 公式アフィリエイトURL: {item['cta_url']}",
+            }
+
+    # 全バンク消費後は開催日付きの最新FANZA週末セール・注目作まとめを生成
+    aff_url = _build_fanza_aff_url("https://video.dmm.co.jp/")
+    return {
+        "kind": "fanza_latest_roundup",
+        "topic_title_hint": f"【{TODAY_STR}最新】今夜チェックすべきFANZA動画セール・注目新人・同人ASMRの賢い選び方",
+        "category": "セール・キャンペーン速報",
+        "icon": "🔥",
+        "thumbnail": "",
+        "cta_label": "【FANZA公式】本日のセール・話題の新作ランキングを見る ↗",
+        "cta_url": aff_url,
+        "context": f"FANZA動画のセール・新人デビュー作・同人ASMR・電子コミックを、無料サンプルとクーポン活用で失敗なく楽しむための最新チェックポイント。\n- 公式アフィリエイトURL: {aff_url}",
+    }
+
+
+def _generate_store3_gemini_article(existing_titles: list, existing_slugs: set, api_key: str):
+    """Store 3（オニゴン）向けに、FANZA新人女優・動画キャンペーン・セール攻略・同人ASMR等の本来目的100%の記事をGeminiで重複ゼロ生成"""
     import re as _re
     import time as _time
     import urllib.error as _uerr
     import urllib.request as _ureq
+
+    brief = _pick_onigon_topic_brief(existing_titles, existing_slugs)
 
     # アクティブな最新Flashモデルを取得
     models = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3-flash-preview"]
@@ -647,35 +860,47 @@ def _generate_store3_gemini_article(existing_titles: list, api_key: str):
     except Exception:
         pass
 
-    titles_block = "\n".join(f"- {t}" for t in existing_titles)
-    prompt = f"""あなたは深夜のエンタメ・ガジェット・配信サービス案内人「オニゴン」😈です。
-大人の夜更かし時間をちょっと快適・楽しくする実在テーマ（例：寝ながら使えるワイヤレスイヤホン/ヘッドホン選び、深夜の電子書籍・漫画アプリの賢い比較、動画配信サービス（DMM TV等）のコスパ比較、VRゴーグル入門、睡眠の質を落とさないブルーライト・間接照明ハック、ひとり飲みおつまみ、深夜の映画/アニメ名作ガイド等）について、**既存記事と一切被らないオリジナル記事**を1本作成してください。
+    titles_block = "\n".join(f"- {t}" for t in existing_titles[-25:])
+    prompt = f"""あなたはFANZA動画・新人セクシー女優特集・10円/500円セール攻略・同人ASMR・電子コミックを案内する深夜のキュレーター「オニゴン」😈です。
+
+【今回の執筆テーマ（必ずこのテーマに沿って書くこと！）】
+- テーマ方針: {brief['topic_title_hint']}
+- カテゴリ: {brief['category']}
+- 素材・公式リンク情報:
+{brief['context']}
 
 【絶対厳守ルール】
-1. 以下の「全既存記事タイトル一覧」と同じ・似たテーマは絶対に書かないこと（ループ厳禁）：
+1. 記事のテーマは必ず **FANZA / DMM の新人セクシー女優・動画キャンペーン・セール攻略・同人ASMR・電子コミック・VR・見放題サブスク** のいずれかに直結させること。
+2. **禁止ジャンル（絶対に書いてはいけない）**: 間接照明、アンビエントライト、オーディオブック、一般小説、カフェ、インテリア、ただの睡眠グッズ・一般家電など、FANZA/DMMエンタメと無関係な話題は一切書かないこと！
+3. 露骨・過激な性的描写や公序良俗違反の表現は避け、DMMアフィリエイト規約を遵守した「健全でわかりやすい作品レビュー・セール攻略・楽しみ方ガイド」として書くこと。
+4. 以下の既存記事タイトルと内容が被らない独自の切り口にすること：
 --- 既存記事一覧 ---
 {titles_block}
 --------------------
-2. 露骨な誇張・煽り（「情弱」「大後悔」「絶対」「完全詐欺」など）は避け、夜更かし好きな友達が本音で語るような自然な人間味のある文章にしてください。
-3. 出力は必ず以下のJSONスキーマに一致する単一のJSONオブジェクトのみで返してください。
+5. 過度な煽り（「情弱」「完全詐欺」など）は避け、詳しい友達が本音で教えてくれるような自然で親しみやすいトーンにすること。
+6. 記事の最後には必ず、提供された公式アフィリエイトURL（{brief['cta_url']}）への自然な案内リンクを含めること。
+7. 出力は必ず以下のJSONスキーマに一致する単一のJSONオブジェクトのみで返してください。
 
 {{
   "slug": "lowercase-english-hyphen-unique-slug",
-  "title": "自然で思わず読みたくなる見出し（30〜48文字）",
-  "category": "カテゴリ（例: 深夜オーディオ, 電子書籍・漫画, 動画・配信ガイド, ナイトガジェット, リラックス・睡眠）",
-  "tags": ["夜更かし", "テーマタグ1", "テーマタグ2"],
-  "summary": "親しみやすい要約（100〜160文字）",
+  "title": "クリックしたくなる自然な見出し（32〜50文字）",
+  "category": "{brief['category']}",
+  "tags": ["FANZA", "テーマタグ1", "テーマタグ2", "テーマタグ3"],
+  "summary": "要点が3秒で伝わる自然な要約（100〜160文字）",
   "reading_time": 4,
-  "icon": "😈",
-  "x_post_text": "深夜に普通の人がボソッとつぶやくような自然なX投稿文（60〜110文字・URLなし・テンプレ禁止）",
-  "markdown_content": "# 見出し\\n\\n自然な導入...\\n\\n## 1. ここがポイント\\n\\n具体的な比較・体験目線の解説（1,200〜1,800文字）...\\n"
+  "icon": "{brief['icon']}",
+  "x_post_text": "深夜に普通のファンがボソッとつぶやくような自然なX投稿文（60〜110文字・URLなし・テンプレ禁止・テーマの女優名やセール名に触れる）",
+  "markdown_content": "# 見出し\\n\\n自然な導入...\\n\\n## 1. ここが注目ポイント\\n\\n具体的な解説・比較表・チェックポイント（1,200〜1,800文字）...\\n\\n## まとめ\\n\\n👉 **[{brief['cta_label']}]({brief['cta_url']})**\\n"
 }}
 """
+    off_topic_ng = ("間接照明", "アンビエントライト", "オーディオブック", "アロマディフューザー", "観葉植物")
+    required_domain_words = ("fanza", "dmm", "女優", "新人", "デビュー", "セール", "動画", "同人", "asmr", "vr", "コミック", "ブックス", "ハッピーメール")
+
     for model in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.8, "maxOutputTokens": 4096, "responseMimeType": "application/json"},
+            "generationConfig": {"temperature": 0.75, "maxOutputTokens": 4096, "responseMimeType": "application/json"},
         }
         for attempt in range(2):
             req = _ureq.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
@@ -685,7 +910,23 @@ def _generate_store3_gemini_article(existing_titles: list, api_key: str):
                 txt = body["candidates"][0]["content"]["parts"][0]["text"].strip()
                 txt = _re.sub(r"^```(?:json)?\s*", "", txt)
                 txt = _re.sub(r"\s*```$", "", txt)
-                return json.loads(txt)
+                parsed = json.loads(txt)
+                # ドメイン逸脱チェック
+                check_blob = (str(parsed.get("title", "")) + " " + str(parsed.get("markdown_content", ""))).lower()
+                if any(ng in check_blob for ng in off_topic_ng):
+                    print(f"🛡️ [Store 3] 無関係ジャンルをブロック: {parsed.get('title', '')[:40]}")
+                    continue
+                if not any(w in check_blob for w in required_domain_words):
+                    print(f"🛡️ [Store 3] FANZA/DMM関連語不足のためブロック: {parsed.get('title', '')[:40]}")
+                    continue
+                # 公式アフィリエイトリンクが含まれていなければ末尾に確実に補完
+                md_text = str(parsed.get("markdown_content", "")).strip()
+                if "al.dmm.co.jp" not in md_text:
+                    md_text += f"\n\n---\n\n### 公式チェックリンク\n\n👉 **[{brief['cta_label']}]({brief['cta_url']})**\n"
+                    parsed["markdown_content"] = md_text
+                if brief.get("thumbnail"):
+                    parsed["thumbnail"] = brief["thumbnail"]
+                return parsed
             except _uerr.HTTPError as e:
                 if e.code in (429, 503) and attempt == 0:
                     _time.sleep(4)
@@ -743,11 +984,11 @@ def main():
                 print(f"Added unique daily pool article for Store 3: {slug}")
                 break
 
-    # 3. Gemini AIで重複ゼロの新規記事を1本生成（固定4日ループは完全廃止！）
+    # 3. Gemini AIでオニゴン本来路線（FANZA新人女優・動画キャンペーン・セール・同人ASMR等）の重複ゼロ新規記事を1本生成
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if added == 0 and today_count < 2 and gemini_key:
         for attempt in range(2):
-            raw = _generate_store3_gemini_article(list(existing_titles), gemini_key)
+            raw = _generate_store3_gemini_article(list(existing_titles), set(existing_slugs.keys()), gemini_key)
             if not raw or not isinstance(raw, dict):
                 continue
             slug = _re.sub(r"[^a-z0-9\-]", "-", str(raw.get("slug", "")).lower()).strip("-")
@@ -762,14 +1003,16 @@ def main():
                 "slug": slug,
                 "title": title,
                 "date": TODAY_STR,
-                "category": str(raw.get("category", "深夜エンタメ")).strip(),
-                "tags": raw.get("tags") or ["夜更かし", "エンタメ"],
+                "category": str(raw.get("category", "新人女優特集")).strip(),
+                "tags": raw.get("tags") or ["FANZA", "深夜エンタメ"],
                 "summary": str(raw.get("summary", title)).strip(),
                 "reading_time": int(raw.get("reading_time") or 4),
                 "featured": True,
                 "icon": str(raw.get("icon", "😈")).strip(),
                 "x_post_text": _re.sub(r"https?://\S+", "", str(raw.get("x_post_text", ""))).strip(),
             }
+            if raw.get("thumbnail"):
+                meta["thumbnail"] = str(raw["thumbnail"]).strip()
             md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
             with open(md_path, "w", encoding="utf-8") as f:
                 f.write(md + "\n")
