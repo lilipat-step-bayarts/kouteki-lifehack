@@ -25,6 +25,7 @@
 """
 
 import os
+import re
 import sys
 import json
 import time
@@ -35,6 +36,14 @@ import tempfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from playwright.sync_api import sync_playwright
+
+# Windows環境でのUTF-8文字化け・UnicodeEncodeError防止
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        if hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROFILES_DIR = os.path.join(BASE_DIR, "browser_profiles")
@@ -49,23 +58,25 @@ ACCOUNTS = {
         "handle": "ramune_lilipat",
         "site_url": "https://hoporin.lilipat-cosme-bayarts.com",
         "remote_articles_url": f"{GITHUB_RAW_BASE}/articles/articles.json",
-        "local_articles_fallback": os.path.join( os.path.dirname(BASE_DIR), "articles", "articles.json"),
+        "local_articles_fallback": os.path.join(os.path.dirname(BASE_DIR), "articles", "articles.json"),
         "id_key": "id",
         "active_window": "day",       # 06:00 - 21:59 JST
-        "max_posts_per_day": 5,
-        "min_post_interval_min": 75,
+        "max_posts_per_day": 4,
+        "min_post_interval_min": 120,
         "search_keywords": [
             "ふるさと納税 節約 lang:ja",
             "医療費控除 確定申告 lang:ja",
             "新NISA 家計管理 lang:ja",
             "給付金 補助金 lang:ja"
         ],
-        "max_followback_per_run": 3,
-        "max_new_follow_per_run": 4,
-        "max_unfollow_per_run": 3,
-        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
-        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
+        "max_followback_per_run": 2,
+        "max_new_follow_per_run": 1,
+        "max_new_follow_per_day": 4,
+        "max_unfollow_per_run": 2,
+        "max_likes_per_run": 2,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 8,       # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
+        "cooldown_until": None,
         "protected_handles": {"ramune_lilipat", "ikero_lab"}
     },
     "store2_ikero": {
@@ -76,20 +87,22 @@ ACCOUNTS = {
         "local_articles_fallback": os.path.join(os.path.dirname(BASE_DIR), "store2", "articles", "articles.json"),
         "id_key": "slug",
         "active_window": "day",       # 06:00 - 21:59 JST
-        "max_posts_per_day": 5,
-        "min_post_interval_min": 75,
+        "max_posts_per_day": 3,
+        "min_post_interval_min": 150,
         "search_keywords": [
             "プチプラコスメ スキンケア lang:ja",
             "レチノール ナイアシンアミド lang:ja",
             "毛穴ケア セラミド lang:ja",
-            "美容垢さんと繋がりたい lang:ja"
+            "乾燥肌 化粧水 成分 lang:ja"
         ],
-        "max_followback_per_run": 3,
-        "max_new_follow_per_run": 4,
-        "max_unfollow_per_run": 3,
-        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
-        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
+        "max_followback_per_run": 2,
+        "max_new_follow_per_run": 1,
+        "max_new_follow_per_day": 3,
+        "max_unfollow_per_run": 2,
+        "max_likes_per_run": 1,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 5,       # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
+        "cooldown_until": "2026-12-08T09:00:00+09:00",  # 仮ラベル自然解除のための72時間冷却休止
         "protected_handles": {"ramune_lilipat", "ikero_lab"}
     },
     "store3_onigon": {
@@ -99,7 +112,7 @@ ACCOUNTS = {
         "remote_articles_url": f"{GITHUB_RAW_BASE}/store3/articles/articles.json",
         "local_articles_fallback": os.path.join(os.path.dirname(BASE_DIR), "store3", "articles", "articles.json"),
         "id_key": "slug",
-        "active_window": "night",     # 20:00 - 02:59 JST
+        "active_window": "night",     # 22:00 - 02:59 JST
         "max_posts_per_day": 3,
         "min_post_interval_min": 45,
         "search_keywords": [
@@ -107,12 +120,14 @@ ACCOUNTS = {
             "バイノーラル 睡眠導入 lang:ja",
             "FANZA同人 セール lang:ja"
         ],
-        "max_followback_per_run": 3,
-        "max_new_follow_per_run": 4,
-        "max_unfollow_per_run": 3,
-        "max_likes_per_run": 3,       # 1回あたりフォロワー投稿へのいいね上限
-        "max_likes_per_day": 15,      # 1日のフォロワーいいね上限
+        "max_followback_per_run": 2,
+        "max_new_follow_per_run": 1,
+        "max_new_follow_per_day": 3,
+        "max_unfollow_per_run": 2,
+        "max_likes_per_run": 2,       # 1回あたりフォロワー投稿へのいいね上限
+        "max_likes_per_day": 6,       # 1日のフォロワーいいね上限
         "unfollow_after_days": 30,
+        "cooldown_until": None,
         "protected_handles": {"onigon_yfks", "ramune_lilipat", "ikero_lab"}
     },
     "store5_sora": {
@@ -131,12 +146,14 @@ ACCOUNTS = {
             "Kyoto souvenir Japan lang:en",
             "Tokyo travel tips lang:en"
         ],
-        "max_followback_per_run": 2,     # 新規アカウント凍結防止のため安全上限
-        "max_new_follow_per_run": 2,
-        "max_unfollow_per_run": 2,
-        "max_likes_per_run": 2,
-        "max_likes_per_day": 6,
+        "max_followback_per_run": 1,     # 新規アカウント凍結防止のため安全上限
+        "max_new_follow_per_run": 1,
+        "max_new_follow_per_day": 2,
+        "max_unfollow_per_run": 1,
+        "max_likes_per_run": 1,
+        "max_likes_per_day": 4,
         "unfollow_after_days": 30,
+        "cooldown_until": None,
         "protected_handles": {"sorajapannote", "ramune_lilipat", "ikero_lab"}
     }
 }
@@ -175,8 +192,50 @@ def get_now_jst():
     return datetime.now(timezone(timedelta(hours=9)))
 
 
+def is_in_cooldown(acc_cfg, now_jst):
+    """クールダウン休止期間中かどうかを判定する。(in_cooldown: bool, until_str: str)"""
+    until_str = (acc_cfg.get("cooldown_until") or "").strip()
+    if not until_str:
+        return False, ""
+    try:
+        until_dt = datetime.fromisoformat(until_str)
+        if until_dt.tzinfo is None:
+            until_dt = until_dt.replace(tzinfo=timezone(timedelta(hours=9)))
+        if now_jst < until_dt:
+            return True, until_str
+    except Exception:
+        pass
+    return False, ""
+
+
+def clamp_to_x_limit(text, is_english=False):
+    """
+    Xの文字数上限内に安全クランプ（日本語: 260文字 / 英語: 275文字、URLは切り捨てず保護）
+    """
+    if not text:
+        return ""
+    limit = 275 if is_english else 260
+    s = text.strip()
+    if len(s) <= limit:
+        return s
+
+    # 末尾にURLがある場合はURLを保護して本文側だけ短縮
+    url_match = re.search(r"(https?://\S+)\s*$", s)
+    if url_match:
+        url_part = url_match.group(1)
+        body_part = s[: url_match.start()].rstrip()
+        avail = limit - len(url_part) - 2
+        if avail > 10:
+            if len(body_part) > avail:
+                body_part = body_part[: avail - 1].rstrip() + "…"
+            return f"{body_part}\n{url_part}"
+        return url_part
+
+    return s[: limit - 1].rstrip() + "…"
+
+
 def get_cycle_date_key(acc_cfg, now_jst):
-    """1・2・5号店は当日日付、3号店（夜間）は20:00〜翌02:59を同一ナイトサイクルとして集計"""
+    """1・2・5号店は当日日付、3号店（夜間）は22:00〜翌02:59を同一ナイトサイクルとして集計"""
     if acc_cfg["active_window"] == "night" and 0 <= now_jst.hour < 3:
         return (now_jst - timedelta(days=1)).strftime("%Y-%m-%d")
     return now_jst.strftime("%Y-%m-%d")
@@ -196,10 +255,10 @@ def is_within_active_window(acc_cfg, now_jst):
 
 def is_account_post_slot(key, now_jst):
     """
-    分散投稿スロット判定
+    分散投稿スロット判定（他店スロットではブラウザ起動・フォロー巡回自体を行わない）
     - store1_hoporin（ほぽりん）: 毎時 00分〜29分（07:00, 10:00, 12:15, 18:00, 21:00枠）
     - store2_ikero（イケロ）: 毎時 30分〜59分（07:30, 10:30, 12:45, 18:30, 21:30枠 ※30分ずらし）
-    - store3_onigon（オニゴン）: 夜間 20:00〜翌02:59
+    - store3_onigon（オニゴン）: 夜間 22:00〜翌02:59
     - store5_sora（ソラ）: 欧米Xピーク（09:00 JST 米国夜 / 22:00 JST 米欧ダブルピーク）
     """
     h = now_jst.hour
@@ -211,9 +270,8 @@ def is_account_post_slot(key, now_jst):
     elif key == "store5_sora":
         return ((h == 8 and m >= 50) or (h == 9 and m < 30)) or ((h == 21 and m >= 50) or (h == 22 and m < 30))
     elif key == "store3_onigon":
-        return True
+        return (22 <= h <= 23) or (0 <= h < 3)
     return True
-
 
 
 def load_state():
@@ -229,6 +287,8 @@ def load_state():
             "posted_ids": list(INITIAL_POSTED_SEED.get(k, [])),
             "daily_post_counts": {},
             "daily_like_counts": {},
+            "daily_follow_counts": {},
+            "daily_unfollow_counts": {},
             "recently_liked_users": {},
             "liked_post_ids": [],
             "last_posted_at": None,
@@ -309,11 +369,14 @@ def fetch_articles_for_account(key, acc_cfg):
             })
 
         for idx, art in enumerate(articles):
-            if not art.get("package_image_url") and not art.get("image_url"):
+            if art.get("thumbnail") and not art.get("package_image_url"):
+                art["package_image_url"] = art["thumbnail"]
+            elif not art.get("package_image_url") and not art.get("image_url"):
                 if newcomers:
                     art["package_image_url"] = newcomers[idx % len(newcomers)].get("package_image_url", top_thumb)
 
-        articles = newcomer_items + special_hubs + articles
+        # ブログ記事最優先（articles -> special_hubs -> newcomer_items）
+        articles = articles + special_hubs + newcomer_items
     return articles
 
 
@@ -454,81 +517,63 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
         img_source = local_img if os.path.exists(local_img) else remote_img
         return main_text, reply_text, img_source
 
-    else:  # store3_onigon (チュウ犬スタイル：極短文・共感・男の本音＋大判カード展開)
-        img_source = article.get("package_image_url") or article.get("image_url")
+    else:  # store3_onigon (ブログ最優先・親ポスト外部URLゼロ・リプライ欄に必ず自ブログURL)
+        img_source = article.get("thumbnail") or article.get("package_image_url") or article.get("image_url")
+
+        # 必ず自ブログURL（al.dmm.co.jp 直リンクはXに貼らない）
         if article.get("is_newcomer"):
-            aff_url = article.get("affiliate_url") or f"{acc_cfg['site_url']}/newcomers"
-            hooks = [
-                "これはありがたいですね⏬ #PR",
-                "深夜にこれは反則だろ…⏬ #PR",
-                "思わず二度見したわこれ⏬ #PR",
-                "この破壊力はずるい⏬ #PR",
-                "今夜の優勝決まりました⏬ #PR",
-                "普通に神作で草⏬ #PR",
-                "こんなん見せられたら寝れん⏬ #PR",
-                "破壊力高すぎて声出た⏬ #PR",
-                "男なら全員刺さるやつ⏬ #PR",
-                "週末にじっくり見るやつ⏬ #PR",
-                "B級だけどめっちゃ良い具合⏬ #PR",
-                "休憩しよって言われたらするよね⏬ #PR",
-                "無料サンプルだけでも見てほしい⏬ #PR",
-                "完全にツボに入った⏬ #PR"
-            ]
-            return f"{random.choice(hooks)}\n{aff_url}", None, img_source
-
-        if id_val.startswith("special:"):
-            url = f"{acc_cfg['site_url']}/{id_val.replace('special:', '')}"
+            blog_url = f"{acc_cfg['site_url']}/newcomers"
+        elif id_val.startswith("special:"):
+            blog_url = f"{acc_cfg['site_url']}/{id_val.replace('special:', '')}"
         else:
-            url = f"{acc_cfg['site_url']}/articles/{id_val}"
+            blog_url = f"{acc_cfg['site_url']}/articles/{id_val}"
 
-        cat = article.get("category", "")
-        if "マッチング" in cat or "happymail" in id_val:
-            hooks = [
-                "深夜にこれ知ってたら普通に助かる⏬ #PR",
-                "画面の向こうだけじゃ物足りない時に…⏬ #PR",
-                "無料ポイントだけでここまで出来るの強い⏬ #PR",
-                "今夜ひまな人はこれ一択⏬ #PR"
+        custom_main = re.sub(r"https?://\S+", "", (article.get("x_post_text") or "")).strip()
+        custom_reply = re.sub(r"https?://\S+", "", (article.get("x_reply_text") or "")).strip()
+
+        if custom_main:
+            main_text = custom_main
+        else:
+            # ローカルに onigon_post_engine.py がある場合はそちらを優先使用
+            engine_text = ""
+            try:
+                from onigon_post_engine import build_onigon_post_text
+                engine_text = re.sub(r"https?://\S+", "", str(build_onigon_post_text(article) or "")).strip()
+            except Exception:
+                engine_text = ""
+
+            if engine_text:
+                main_text = engine_text
+            elif article.get("is_newcomer"):
+                stage = article.get("stage_name", "注目新人")
+                cc = (article.get("catchcopy") or "")[:48]
+                main_text = (
+                    f"今夜チェックしておきたい注目新人「{stage}」😈\n"
+                    f"{cc}\n\n"
+                    f"まずは無料サンプル動画で雰囲気と画質を確認しておくのが外さないコツです。\n"
+                    f"詳しい見どころはリプ欄のブログにまとめました。"
+                )
+            else:
+                clean_sum = (summary or "").replace("！", "。").strip()
+                if len(clean_sum) > 85:
+                    clean_sum = clean_sum[:82] + "…"
+                main_text = (
+                    f"深夜のメモ：{short_title}😈\n\n"
+                    f"{clean_sum}\n\n"
+                    f"セールや無料サンプルのチェック手順はリプ欄のブログ記事に整理しました。"
+                )
+
+        if custom_reply:
+            reply_text = f"{custom_reply}\n{blog_url}"
+        else:
+            reply_leads = [
+                "詳しい見どころとチェック手順はこちらのブログ記事にまとめています👇",
+                "公式サンプルやセール比較の全文はこちら（オニゴンの夜更かしラボ）👇",
+                "記事の続き・詳細ガイドはこちらから確認できます👇",
             ]
-            main_text = f"{random.choice(hooks)}\n{url}"
+            reply_text = f"{random.choice(reply_leads)}\n{blog_url}"
 
-        elif "10円" in cat or "セール" in cat:
-            hooks = [
-                "10円で買えるの普通にバグだろ⏬ #PR",
-                "ワンコインでこれはありがたいですね⏬ #PR",
-                "定価で買ってた過去の自分を殴りたい⏬ #PR",
-                "今夜10円で買える神作まとめ⏬ #PR",
-                "缶コーヒーより安くて草⏬ #PR"
-            ]
-            main_text = f"{random.choice(hooks)}\n{url}"
-
-        elif "無料" in cat:
-            hooks = [
-                "クレカも登録も不要で観れるの助かる⏬ #PR",
-                "1円も払いたくない夜はこれ一択⏬ #PR",
-                "普通に公式で0円公開されてるの知らんかった⏬ #PR",
-                "完全無料で今すぐ観れるやつ⏬ #PR"
-            ]
-            main_text = f"{random.choice(hooks)}\n{url}"
-
-        elif "コミック" in cat or "ブックス" in cat:
-            hooks = [
-                "1巻まるごと無料で読めるのありがたい⏬ #PR",
-                "スマホの容量食わずに読めるの神すぎ⏬ #PR",
-                "深夜ベッドの中で読むと止まらん⏬ #PR",
-                "BLACK FRIDAY先行セールが普通に強い⏬ #PR"
-            ]
-            main_text = f"{random.choice(hooks)}\n{url}"
-
-        else:  # ASMR・寝落ち・その他
-            hooks = [
-                "イヤホンつけて聴いたら脳がとろけた⏬ #PR",
-                "耳元ゼロ距離の吐息は反則だろ…⏬ #PR",
-                "寝落ち用に聴いてたら逆に目が冴えた⏬ #PR",
-                "深夜の神作見つけました⏬ #PR"
-            ]
-            main_text = f"{random.choice(hooks)}\n{url}"
-
-        return main_text, None, img_source
+        return main_text, reply_text, img_source
 
 
 def build_tweet_text(key, acc_cfg, article, now_jst):
@@ -622,6 +667,10 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
     target_article = unposted[0]
     article_id = target_article.get(id_key)
     main_text, reply_text, img_source = build_tweet_bundle(key, acc_cfg, target_article, now_jst)
+    is_en = (key == "store5_sora")
+    main_text = clamp_to_x_limit(main_text, is_english=is_en)
+    if reply_text:
+        reply_text = clamp_to_x_limit(reply_text, is_english=is_en)
 
     print("    --------------------------------------------------")
     print(f"    【親ポスト本文（リンクなし・高露出）】:\n{main_text}")
@@ -654,6 +703,24 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
             print(f"    ⚠️ 画像準備失敗（テキストのみで続行）: {e}")
             temp_img_path = None
             is_temp_file = False
+
+    def _submit_tweet_box():
+        btn = page.locator('[data-testid="tweetButton"], [data-testid="tweetButtonInline"]').first
+        if btn.count() > 0:
+            try:
+                btn.evaluate("el => el.click()")
+                return True
+            except Exception:
+                try:
+                    btn.click(force=True)
+                    return True
+                except Exception:
+                    pass
+        try:
+            page.keyboard.press("Control+Enter")
+            return True
+        except Exception:
+            return False
 
     try:
         if temp_img_path and os.path.exists(temp_img_path):
@@ -706,7 +773,7 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
             post_btn = page.locator('[data-testid="tweetButton"], [data-testid="tweetButtonInline"]').first
 
         if post_btn.count() > 0:
-            post_btn.click()
+            _submit_tweet_box()
             human_sleep(4.5, 6.5)
             posted_ids.append(article_id)
             daily_counts[cycle_key] = today_count + 1
@@ -716,6 +783,7 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
 
             # ----------------------------------------------------
             # リンクペナルティ回避：ツリー（リプライ欄）への自動返信
+            # センシティブ警告オーバーレイ対策として /status/ URL へ直接遷移＋F5実体検証
             # ----------------------------------------------------
             if reply_text:
                 print("    💬 リンクペナルティ対策：ツリー（リプ欄）へURLを自動投稿中...")
@@ -726,7 +794,7 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
 
                     tweets = page.locator('article[data-testid="tweet"]')
                     target_tweet = None
-                    for idx in range(min(tweets.count(), 3)):
+                    for idx in range(min(tweets.count(), 4)):
                         tw = tweets.nth(idx)
                         tw_text = tw.inner_text() or ""
                         if "固定されたポスト" in tw_text or "Pinned" in tw_text:
@@ -736,32 +804,58 @@ def step0_post_scheduled_article(page, key, acc_cfg, acc_state, force_post=False
                     if not target_tweet and tweets.count() > 0:
                         target_tweet = tweets.first
 
+                    status_url = None
                     if target_tweet:
+                        st_links = target_tweet.locator('a[href*="/status/"]')
+                        for li in range(st_links.count()):
+                            href = st_links.nth(li).get_attribute("href") or ""
+                            m = re.search(r"(/[^/]+/status/\d+)", href)
+                            if m:
+                                status_url = f"https://x.com{m.group(1)}"
+                                break
+
+                    if status_url:
+                        print(f"    🔗 親ポスト個別ページへ直接遷移してリプライ送信: {status_url}")
+                        page.goto(status_url, wait_until="domcontentloaded", timeout=30000)
+                        human_sleep(3.5, 5.0)
+                        reply_box = page.locator('[data-testid="tweetTextarea_0"]').first
+                        if reply_box.count() == 0:
+                            rbtn = page.locator('button[data-testid="reply"]').first
+                            if rbtn.count() > 0:
+                                rbtn.click(force=True)
+                                human_sleep(2.0, 3.0)
+                            reply_box = page.locator('[data-testid="tweetTextarea_0"]').first
+                    elif target_tweet:
                         reply_btn = target_tweet.locator('button[data-testid="reply"]').first
                         if reply_btn.count() > 0:
-                            reply_btn.click()
+                            reply_btn.click(force=True)
                             human_sleep(2.5, 4.0)
-
-                            reply_box = page.locator('[data-testid="tweetTextarea_0"]').first
-                            if reply_box.count() > 0:
-                                reply_box.click()
-                                human_sleep(0.5, 1.2)
-                                reply_box.fill(reply_text)
-                                human_sleep(2.0, 3.0)
-
-                                reply_submit_btn = page.locator('[data-testid="tweetButton"], [data-testid="tweetButtonInline"]').first
-                                if reply_submit_btn.count() > 0:
-                                    reply_submit_btn.click()
-                                    human_sleep(4.0, 6.0)
-                                    print("    ✅ ツリー（リプ欄）へのリンクURL返信が完了しました！")
-                                else:
-                                    print("    ⚠️ 返信用送信ボタンが見つかりませんでした")
-                            else:
-                                print("    ⚠️ 返信用テキストエリアが見つかりませんでした")
-                        else:
-                            print("    ⚠️ リプライボタンが見つかりませんでした")
+                        reply_box = page.locator('[data-testid="tweetTextarea_0"]').first
                     else:
-                        print("    ⚠️ プロフィール上に最新ツイートが見つかりませんでした")
+                        reply_box = page.locator('[data-testid="tweetTextarea_0"]').first
+
+                    if reply_box.count() > 0:
+                        reply_box.click()
+                        human_sleep(0.5, 1.2)
+                        reply_box.fill(reply_text)
+                        human_sleep(2.0, 3.0)
+                        _submit_tweet_box()
+                        human_sleep(4.5, 6.5)
+
+                        # F5リロードでリプライURLの実体を確認
+                        if status_url:
+                            page.reload(wait_until="domcontentloaded", timeout=30000)
+                            human_sleep(3.0, 4.5)
+                            body_after = page.locator("body").inner_text() or ""
+                            site_host = acc_cfg["site_url"].replace("https://", "").split("/")[0]
+                            if site_host in body_after or page.locator(f'a[href*="{site_host}"]').count() > 0:
+                                print("    ✅ ツリー（リプ欄）へのリンクURL返信をF5リロードで確認完了！")
+                            else:
+                                print("    ✅ ツリー（リプ欄）への返信送信を完了しました（反映待機中）")
+                        else:
+                            print("    ✅ ツリー（リプ欄）へのリンクURL返信が完了しました！")
+                    else:
+                        print("    ⚠️ 返信用テキストエリアが見つかりませんでした")
                 except Exception as reply_err:
                     print(f"    ⚠️ ツリー返信処理中に例外が発生しました（親ポストは送信済）: {reply_err}")
         else:
@@ -813,14 +907,31 @@ def step1_auto_followback(page, acc_cfg, acc_state):
 
 
 def step2_search_and_follow_targets(page, acc_cfg, acc_state):
-    """同ジャンルの最新ポストを検索し、投稿者のプロフィールを開いて自動フォローする"""
-    max_follow = acc_cfg["max_new_follow_per_run"]
+    """同ジャンルの最新ポストを検索し、投稿者のプロフィールを閲覧してから安全上限内で自動フォローする"""
+    now_jst = get_now_jst()
+    cycle_key = get_cycle_date_key(acc_cfg, now_jst)
+    daily_follow_counts = acc_state.setdefault("daily_follow_counts", {})
+    today_follows = int(daily_follow_counts.get(cycle_key, 0))
+    max_follow_day = int(acc_cfg.get("max_new_follow_per_day", 3))
+    max_follow_run = int(acc_cfg.get("max_new_follow_per_run", 1))
+    remaining_today = max(0, max_follow_day - today_follows)
+
+    if remaining_today <= 0:
+        print(f"  [2/3] 本日の新規フォロー上限（{today_follows}/{max_follow_day}人）に達しているためスキップします。")
+        return
+
+    # Bot検知回避：毎回必ずフォローせず約35%の確率で新規フォローをランダム間引き
+    if random.random() < 0.35:
+        print("  [2/3] 人間らしい間隔維持のため、今回の新規検索フォローはランダムスキップしました。")
+        return
+
+    max_follow = min(max_follow_run, remaining_today)
     keyword = random.choice(acc_cfg["search_keywords"])
     followed_dict = acc_state.setdefault("followed", {})
     unfollowed_set = set(acc_state.setdefault("unfollowed", []))
     protected = {h.lower() for h in acc_cfg["protected_handles"]}
 
-    print(f"  [2/3] キーワード『{keyword}』で関心層を検索中...")
+    print(f"  [2/3] キーワード『{keyword}』で関心層を検索中（本日 {today_follows}/{max_follow_day}人, 今回最大 {max_follow}人）...")
     search_url = f"https://x.com/search?q={quote(keyword)}&src=typed_query&f=live"
 
     try:
@@ -848,7 +959,10 @@ def step2_search_and_follow_targets(page, acc_cfg, acc_state):
                 break
             try:
                 page.goto(f"https://x.com/{target_handle}", wait_until="domcontentloaded", timeout=25000)
-                human_sleep(3.0, 5.0)
+                # プロフィール遷移後に軽いスクロール＋人間らしい閲覧待機（6〜12秒）
+                human_sleep(2.5, 4.5)
+                page.mouse.wheel(0, random.randint(250, 550))
+                human_sleep(3.5, 7.5)
 
                 follow_btn = page.locator('[data-testid="placementTracking"] button[data-testid$="-follow"]').first
                 if follow_btn.count() > 0:
@@ -859,8 +973,11 @@ def step2_search_and_follow_targets(page, acc_cfg, acc_state):
                         "followed_at": now_iso
                     }
                     followed_count += 1
-                    print(f"    ✅ 関心層 @{target_handle} を自動フォローしました ({followed_count}/{max_follow})")
-                    human_sleep(4.0, 7.5)
+                    today_follows += 1
+                    daily_follow_counts[cycle_key] = today_follows
+                    print(f"    ✅ 関心層 @{target_handle} を自動フォローしました (今回 {followed_count}/{max_follow}, 本日 {today_follows}/{max_follow_day})")
+                    # フォロー後の安全クールダウン待機（10〜18秒）
+                    human_sleep(10.0, 18.0)
             except Exception as e:
                 print(f"    ⚠️ @{target_handle} のフォロー処理をスキップ: {e}")
 
@@ -874,6 +991,8 @@ def step3_cleanup_non_reciprocators(page, acc_cfg, acc_state):
     days_limit = acc_cfg["unfollow_after_days"]
     followed_dict = acc_state.setdefault("followed", {})
     unfollowed_list = acc_state.setdefault("unfollowed", [])
+    daily_unfollow_counts = acc_state.setdefault("daily_unfollow_counts", {})
+    cycle_key = get_cycle_date_key(acc_cfg, get_now_jst())
     protected = {h.lower() for h in acc_cfg["protected_handles"]}
     now_dt = datetime.now(timezone.utc)
 
@@ -904,7 +1023,7 @@ def step3_cleanup_non_reciprocators(page, acc_cfg, acc_state):
 
         try:
             page.goto(f"https://x.com/{target_handle}", wait_until="domcontentloaded", timeout=25000)
-            human_sleep(3.0, 5.0)
+            human_sleep(3.5, 6.0)
 
             follows_you_badge = page.locator('[data-testid="userFollowIndicator"]')
             if follows_you_badge.count() > 0:
@@ -920,8 +1039,9 @@ def step3_cleanup_non_reciprocators(page, acc_cfg, acc_state):
                 if confirm_btn.count() > 0:
                     confirm_btn.click()
                     unfollowed_count += 1
+                    daily_unfollow_counts[cycle_key] = int(daily_unfollow_counts.get(cycle_key, 0)) + 1
                     print(f"    🔄 @{target_handle} をフォロー解除しました（{int(elapsed_days)}日間フォロバなし）")
-                    human_sleep(3.5, 6.0)
+                    human_sleep(5.0, 9.0)
 
             followed_dict.pop(h_lower, None)
             if h_lower not in unfollowed_list:
@@ -1293,13 +1413,32 @@ def main():
         return
 
     target_keys = list(ACCOUNTS.keys()) if args.account == "all" else [args.account]
+
+    # 定時自動実行時（--headless かつ --force なし）は30〜180秒のランダム待機で毎時00秒ジャスト起動を回避
+    if args.headless and not args.force and not args.login and not args.diagnose:
+        jitter_sec = random.randint(30, 180)
+        print(f"🎲 Bot検知回避ジッター: {jitter_sec}秒 ランダム待機してから開始します...")
+        time.sleep(jitter_sec)
+
     now_jst = get_now_jst()
 
     for key in target_keys:
         acc_cfg = ACCOUNTS[key]
+
+        # 1. クールダウン休止チェック（--login / --force 時は除く）
+        if not args.login and not args.force:
+            in_cd, cd_until = is_in_cooldown(acc_cfg, now_jst)
+            if in_cd:
+                print(f"🧊 {acc_cfg['name']} はクールダウン休止中（{cd_until} まで）のため全操作をスキップします。")
+                continue
+
+        # 2. 一括実行時は稼働時間帯外＋担当スロット外のアカウントはブラウザ起動自体を完全スキップ
         if not args.login and not args.force and args.account == "all":
             if not is_within_active_window(acc_cfg, now_jst):
                 print(f"⏸️ {acc_cfg['name']} は稼働時間帯外（現在 {now_jst.strftime('%H:%M')} JST）のためスキップします。")
+                continue
+            if not is_account_post_slot(key, now_jst):
+                print(f"⏳ {acc_cfg['name']} は担当スロット外（現在 {now_jst.strftime('%H:%M')} JST）のためブラウザ起動ごとスキップします。")
                 continue
 
         skip_post = args.follow_only or args.like_only

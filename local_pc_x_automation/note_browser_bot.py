@@ -684,27 +684,29 @@ def run_account(p, key, acc_cfg, state, force=False, publish=False, limit=1):
 def main():
     parser = argparse.ArgumentParser(description="note自動転記＆集客エンジン")
     parser.add_argument("--account", choices=["store1_hoporin", "store2_ikero", "all"], default="all")
-    parser.add_argument("--publish", action="store_true", help="下書き保存ではなく直接一般公開する")
+    parser.add_argument("--publish", action="store_true", help="一般公開モード（デフォルト有効・後方互換用）")
+    parser.add_argument("--draft", action="store_true", help="一般公開せず下書き保存モードで実行する")
     parser.add_argument("--limit", type=int, default=1, help="1回に投稿する記事数（デフォルト: 1）")
     parser.add_argument("--login-only", action="store_true", help="ログイン画面を開いて確認・手動認証を行う")
     args = parser.parse_args()
 
+    should_publish = not args.draft
     state = load_state()
 
     print("========================================================")
     print("【note（高ドメイン）自動転記＆送客エンジン 稼働開始】")
-    mode_str = "本番一般公開モード 🚀" if args.publish else "安全下書き保存モード 💾"
+    mode_str = "本番一般公開モード 🚀" if should_publish else "安全下書き保存モード 💾"
     print(f"モード: {mode_str} / アカウント上限: {args.limit} 件")
     print("========================================================")
 
     with sync_playwright() as p:
         if args.account == "all":
             for k, cfg in NOTE_ACCOUNTS.items():
-                run_account(p, k, cfg, state, publish=args.publish, limit=args.limit)
+                run_account(p, k, cfg, state, publish=should_publish, limit=args.limit)
                 human_sleep(4.0, 7.0)
         else:
             cfg = NOTE_ACCOUNTS[args.account]
-            run_account(p, args.account, cfg, state, publish=args.publish, limit=args.limit)
+            run_account(p, args.account, cfg, state, publish=should_publish, limit=args.limit)
 
     print("\n🎉 本日のnote自動処理がすべて完了しました！")
 
