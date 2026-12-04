@@ -23,6 +23,7 @@ call :download test_post_store5.bat
 call :download login_threads_sora.bat
 call :download test_post_threads_sora.bat
 call :download run_threads_sora.bat
+call :download sync_threads_report.bat
 call :download run_analytics_report.bat
 call :download post_viral_analysis.bat
 call :download setup_weekly_report.bat

@@ -305,7 +305,7 @@ function renderShell(title, activeTab, hasPendingWeekly, bodyHtml) {
     <div class="topbar">
       <a class="brand" href="/dashboard">
         🔒 オーナー専用 統合レポート
-        <small>1〜5号店 日次運用 ＋ 週次Xバズ分析＆Yes/No承認</small>
+        <small>1〜5号店 日次運用 ＋ ソラThreads ＋ 週次X/Threadsバズ分析＆Yes/No承認</small>
       </a>
     </div>
     <nav class="tabs">
@@ -320,7 +320,86 @@ function renderShell(title, activeTab, hasPendingWeekly, bodyHtml) {
 </html>`;
 }
 
-function renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly) {
+function renderThreadsCard(threadsStatus) {
+  if (!threadsStatus) {
+    return `
+      <section class="card">
+        <div class="acc-header">
+          <div>
+            <h2>🧵 5号店ソラ：Threads 運用結果</h2>
+            <div class="handle"><a href="https://www.threads.com/@sorajapannote" target="_blank" rel="noopener">@sorajapannote ↗</a></div>
+          </div>
+          <div class="acc-kpis">
+            <div><span>状態</span><strong>同期待ち</strong></div>
+          </div>
+        </div>
+        <p class="muted" style="margin:0;">まだローカルPCからThreads実績が同期されていません。ローカルPCで <code>sync_threads_report.bat</code> を実行するか、次回の09:15 / 22:15自動投稿完了後にここへ自動反映されます。</p>
+      </section>`;
+  }
+
+  const recent = (threadsStatus.recent_posts || []).slice(0, 5);
+  const followersTxt =
+    threadsStatus.followers !== null && threadsStatus.followers !== undefined
+      ? Number(threadsStatus.followers).toLocaleString()
+      : "-";
+  const totalViews = Number(threadsStatus.total_views || 0);
+  const totalLikes = Number(threadsStatus.total_likes || 0);
+  const totalReplies = Number(threadsStatus.total_replies || 0);
+  const totalReposts = Number(threadsStatus.total_reposts || 0);
+  const todayPosted = Number(threadsStatus.today_posted || 0);
+  const totalPosted = Number(threadsStatus.total_posted || 0);
+
+  const badgeHtml =
+    todayPosted > 0
+      ? `<span class="badge new">🧵 本日 +${todayPosted}投稿</span>`
+      : `<span class="badge idle">本日投稿 0件</span>`;
+
+  const postRows = recent.length
+    ? recent
+        .map((p) => {
+          const stats = [];
+          if (Number(p.views || 0) > 0) stats.push(`👀 ${Number(p.views).toLocaleString()}`);
+          stats.push(`❤️ ${Number(p.likes || 0)}`);
+          stats.push(`💬 ${Number(p.replies || 0)}`);
+          if (Number(p.reposts || 0) > 0) stats.push(`🔁 ${Number(p.reposts)}`);
+          const labelText = (p.text || p.title || p.slug || "(投稿)").replace(/\s+/g, " ").trim();
+          return `
+            <div class="post-item">
+              <div class="post-meta">
+                <span>${stats.join(" / ")}</span>
+                ${p.posted_at ? `<span class="art-date">${escapeHtml(String(p.posted_at).slice(0, 16).replace("T", " "))}</span>` : ""}
+                ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Threads投稿 ↗</a>` : ""}
+              </div>
+              <div class="post-text">${escapeHtml(labelText.slice(0, 130))}${labelText.length > 130 ? "…" : ""}</div>
+            </div>`;
+        })
+        .join("")
+    : `<p class="muted">直近のThreads投稿データはまだありません。</p>`;
+
+  return `
+    <section class="card" style="border-color:#0ea5e9;">
+      <div class="acc-header">
+        <div>
+          <h2>🧵 5号店ソラ：Threads 運用結果</h2>
+          <div class="handle"><a href="${escapeHtml(threadsStatus.profile_url || "https://www.threads.com/@sorajapannote")}" target="_blank" rel="noopener">@${escapeHtml(threadsStatus.handle || "sorajapannote")} ↗</a> ／ 最終同期: ${escapeHtml(formatJst(threadsStatus.updated_at))}</div>
+        </div>
+        <div class="acc-kpis">
+          <div><span>フォロワー</span><strong>${followersTxt}</strong></div>
+          <div><span>累計投稿</span><strong>${totalPosted}件</strong></div>
+          <div><span>直近反応</span><strong>❤️${totalLikes} / 💬${totalReplies}</strong></div>
+        </div>
+      </div>
+      <div class="badges">
+        ${badgeHtml}
+        ${totalViews > 0 ? `<span class="badge">👀 直近合計 ${totalViews.toLocaleString()} 表示</span>` : ""}
+        ${totalReposts > 0 ? `<span class="badge">🔁 再投稿 ${totalReposts}</span>` : ""}
+      </div>
+      <div class="muted" style="margin-bottom:6px;font-weight:700;">直近のThreads投稿（自動リプライURL付き）</div>
+      ${postRows}
+    </section>`;
+}
+
+function renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly, threadsStatus = null) {
   const pendingBanner =
     latestWeekly && latestWeekly.status === "pending"
       ? `<div class="banner pending">🟡 <strong>今週の週次バズレポート（${escapeHtml(latestWeekly.week_label || "")}）が Yes / No 判定待ちです</strong> → <a href="/dashboard?tab=weekly">判定ページへ移動 ↗</a></div>`
@@ -338,7 +417,7 @@ function renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly)
       : "";
 
   if (!dailyReport) {
-    return `${pendingBanner}${archiveBar}<div class="card"><h2>📰 日次レポート待機中</h2><p class="muted">まだ日次レポートが同期されていません。次回の自動記事生成（GitHub Actions）完了後、ここに1〜5号店の公開記事数・本日の新着記事一覧が自動で届きます。</p></div>`;
+    return `${pendingBanner}${archiveBar}${renderThreadsCard(threadsStatus)}<div class="card"><h2>📰 日次レポート待機中</h2><p class="muted">まだ日次レポートが同期されていません。次回の自動記事生成（GitHub Actions）完了後、ここに1〜5号店の公開記事数・本日の新着記事一覧が自動で届きます。</p></div>`;
   }
 
   const stores = dailyReport.stores || [];
@@ -388,6 +467,7 @@ function renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly)
       <div class="kpi"><span>全5店舗 累計記事</span><strong>${Number(dailyReport.total_articles || 0)}件</strong></div>
     </div>
     <p class="muted" style="margin:-8px 0 14px;">最終同期: ${escapeHtml(formatJst(dailyReport.updated_at))}${dailyReport.run_note ? ` ／ ${escapeHtml(dailyReport.run_note)}` : ""}</p>
+    ${renderThreadsCard(threadsStatus)}
     ${storeCards}
   `;
 }
@@ -570,7 +650,29 @@ export default {
     }
 
     if (path === "/health") {
-      return jsonResponse({ ok: true, service: "viral-report-hub", features: ["daily", "weekly", "yes_no"] });
+      return jsonResponse({ ok: true, service: "viral-report-hub", features: ["daily", "weekly", "yes_no", "threads"] });
+    }
+
+    // --- API: Upload Threads status & metrics (Local PC threads_browser_bot.py -> Worker) ---
+    if (path === "/api/threads-status" && request.method === "POST") {
+      if (!checkBearerAuth(request, env)) {
+        return jsonResponse({ error: "Unauthorized" }, 401);
+      }
+      const body = await request.json();
+      const accountKey = String(body.account_key || "store5_sora").replace(/[^a-zA-Z0-9_-]/g, "");
+      const record = {
+        ...body,
+        account_key: accountKey,
+        updated_at: body.updated_at || new Date().toISOString(),
+      };
+      await env.REPORT_KV.put(`threads:${accountKey}`, JSON.stringify(record), {
+        expirationTtl: REPORT_TTL_SECONDS,
+      });
+      return jsonResponse({
+        ok: true,
+        account_key: accountKey,
+        dashboard_url: `${url.origin}/dashboard?tab=daily`,
+      });
     }
 
     // --- API: Upload DAILY report (GitHub Actions daily.yml -> Worker) ---
@@ -705,20 +807,24 @@ export default {
       const latestWeeklyId = await env.REPORT_KV.get("latest_report_id");
       const latestWeekly = latestWeeklyId ? await getJsonKv(env, `report:${latestWeeklyId}`) : null;
       const hasPendingWeekly = Boolean(latestWeekly && latestWeekly.status === "pending");
+      const threadsStatus = await getJsonKv(env, "threads:store5_sora", null);
 
       if (tab === "weekly") {
         const weeklyIds = (await getJsonKv(env, "weekly_ids", [])) || [];
         const targetId = url.searchParams.get("report_id") || latestWeeklyId;
         const report = targetId ? await getJsonKv(env, `report:${targetId}`) : null;
-        const bodyHtml = renderWeeklyContent(report, report?.token || "", weeklyIds);
-        return htmlResponse(renderShell("週次Xバズ分析＆Yes/No", "weekly", hasPendingWeekly, bodyHtml), 200);
+        let bodyHtml = renderWeeklyContent(report, report?.token || "", weeklyIds);
+        if (!report || !report.accounts || !report.accounts.store5_sora_threads) {
+          bodyHtml += renderThreadsCard(threadsStatus);
+        }
+        return htmlResponse(renderShell("週次X/Threadsバズ分析＆Yes/No", "weekly", hasPendingWeekly, bodyHtml), 200);
       }
 
       const dailyDates = (await getJsonKv(env, "daily_dates", [])) || [];
       const selectedDate = url.searchParams.get("date") || dailyDates[0] || "";
       const dailyReport = selectedDate ? await getJsonKv(env, `daily:${selectedDate}`) : null;
-      const bodyHtml = renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly);
-      return htmlResponse(renderShell("日次レポート（1〜5号店）", "daily", hasPendingWeekly, bodyHtml), 200);
+      const bodyHtml = renderDailyContent(dailyReport, dailyDates, selectedDate, latestWeekly, threadsStatus);
+      return htmlResponse(renderShell("日次レポート（1〜5号店＋ソラThreads）", "daily", hasPendingWeekly, bodyHtml), 200);
     }
 
     // --- Private Direct Weekly Report Link from Email: GET /r/:id?t=:token ---

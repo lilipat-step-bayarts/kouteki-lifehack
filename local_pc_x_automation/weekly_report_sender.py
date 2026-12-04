@@ -196,6 +196,69 @@ def build_weekly_payload(all_data: dict) -> dict:
                     "source_views": top_post.get("views", 0),
                 }
 
+    # 5号店ソラ Threads (@sorajapannote) の結果があれば週次レポートにも自動同梱
+    threads_json = os.path.join(ANALYTICS_DIR, "threads_analytics.json")
+    t_data = load_json(threads_json, {})
+    if t_data and (t_data.get("recent_posts") or t_data.get("total_posted")):
+        t_posts = t_data.get("recent_posts") or []
+        scored = []
+        for p in t_posts:
+            views_v = int(p.get("views") or 0)
+            likes_v = int(p.get("likes") or 0)
+            replies_v = int(p.get("replies") or 0)
+            reposts_v = int(p.get("reposts") or 0)
+            score = views_v if views_v > 0 else (likes_v * 10 + replies_v * 20 + reposts_v * 15)
+            scored.append(
+                {
+                    "id": p.get("post_id") or "",
+                    "url": p.get("url") or t_data.get("profile_url", ""),
+                    "text": p.get("text") or "",
+                    "views": views_v,
+                    "likes": likes_v,
+                    "retweets": reposts_v,
+                    "replies": replies_v,
+                    "_score": score,
+                }
+            )
+        scored.sort(key=lambda x: x["_score"], reverse=True)
+        t_views_list = [p["views"] for p in scored]
+        avg_v = round(sum(t_views_list) / len(t_views_list), 1) if t_views_list else 0.0
+        max_v = max(t_views_list) if t_views_list else 0
+        for p in scored:
+            p["pv_ratio"] = round(p["views"] / avg_v, 1) if avg_v > 0 else 1.0
+            p.pop("_score", None)
+
+        total_views += sum(t_views_list)
+        total_posts += len(scored)
+
+        accounts_payload["store5_sora_threads"] = {
+            "name": "🧵 5号店ソラ Threads（@sorajapannote）",
+            "handle": t_data.get("handle") or "sorajapannote",
+            "platform": "threads",
+            "collected_at": t_data.get("updated_at"),
+            "analysis": {
+                "total_posts": len(scored),
+                "avg_views": avg_v,
+                "max_views": max_v,
+                "best_hour_jst": "09時 / 22時",
+                "top_posts": scored[:3],
+                "feature_insights": {},
+            },
+        }
+        proposed_accounts["store5_sora_threads"] = {
+            "name": "5号店ソラ Threads (@sorajapannote)",
+            "handle": t_data.get("handle") or "sorajapannote",
+            "directive": (
+                "Keep Sora's Threads posts conversational with a unique Japan image and an open-ended question, "
+                "placing the blog link naturally in the auto-reply."
+            ),
+            "winning_hooks": ["会話調の英語質問フック", "固有イラスト＋自動リプライURL"],
+            "top_topics": [(p.get("text") or "")[:60] for p in scored[:3] if p.get("text")],
+            "best_hour_jst": "09時 / 22時",
+            "avg_views": avg_v,
+            "max_views": max_v,
+        }
+
     return {
         "report_id": report_id,
         "week_label": week_label,
@@ -419,6 +482,13 @@ def cmd_send_weekly(skip_collect: bool = False):
             [sys.executable, script, "--account", "all", "--collect", "--analyze", "--headless"],
             check=False,
         )
+        threads_script = os.path.join(BASE_DIR, "threads_browser_bot.py")
+        if os.path.exists(threads_script):
+            print("🧵 5号店ソラ Threads (@sorajapannote) の最新実績も収集中...")
+            subprocess.run(
+                [sys.executable, threads_script, "--sync-report", "--headless"],
+                check=False,
+            )
 
     all_data = load_json(ANALYTICS_JSON, {"accounts": {}})
     payload = build_weekly_payload(all_data)

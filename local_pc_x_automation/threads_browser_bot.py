@@ -23,6 +23,7 @@ import os
 import random
 import re
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
@@ -33,6 +34,9 @@ PROFILE_PATH = os.path.join(PROFILES_DIR, "threads_store5_sora")
 STATE_FILE = os.path.join(BASE_DIR, "local_threads_state.json")
 IMAGE_CACHE_DIR = os.path.join(BASE_DIR, "cache", "threads_images")
 LOGS_DIR = os.path.join(BASE_DIR, "logs")
+ANALYTICS_DIR = os.path.join(BASE_DIR, "analytics")
+THREADS_ANALYTICS_JSON = os.path.join(ANALYTICS_DIR, "threads_analytics.json")
+WEEKLY_CONFIG_PATH = os.path.join(BASE_DIR, "weekly_report_config.json")
 
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com/lilipat-step-bayarts/kouteki-lifehack/main"
 REMOTE_ARTICLES_URL = f"{GITHUB_RAW_BASE}/store5/articles/articles.json"
@@ -938,6 +942,298 @@ def run_post(headless=False, force=False, dry_run=False, slug=""):
             state["history"] = state["history"][:100]
             save_state(state)
             print(f"💾 投稿履歴を保存しました: {STATE_FILE}")
+
+            # 投稿完了後、最新のThreads実績を収集してオーナー専用ダッシュボードへ自動反映
+            try:
+                collect_and_sync_threads_metrics(page, state)
+            except Exception as se:
+                print(f"  ℹ️ ダッシュボード同期はスキップされました（投稿自体は成功済み）: {se}")
+        finally:
+            context.close()
+
+
+def _parse_compact_number(raw_str) -> int:
+    """'1.2K', '3.4万', '1,234', '56' などの数値文字列をintへ安全変換"""
+    if raw_str is None:
+        return 0
+    s = str(raw_str).strip().replace(",", "").replace(" ", "")
+    if not s:
+        return 0
+    m = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*([KkMm万億]?)", s)
+    if not m:
+        return 0
+    val = float(m.group(1))
+    unit = m.group(2).lower()
+    if unit == "k":
+        val *= 1000
+    elif unit == "m":
+        val *= 1_000_000
+    elif unit == "万":
+        val *= 10_000
+    elif unit == "億":
+        val *= 100_000_000
+    return int(round(val))
+
+
+def collect_threads_metrics(page, state) -> dict:
+    """Threadsプロフィール (@sorajapannote) からフォロワー数と直近投稿の反応（表示/いいね/返信/再投稿）を収集"""
+    now_jst = get_now_jst()
+    today_key = now_jst.strftime("%Y-%m-%d")
+    profile_url = f"{THREADS_BASE_URL}/@{THREADS_HANDLE}"
+
+    print(f"📊 Threads実績を収集中: {profile_url}")
+    page.goto(profile_url, wait_until="domcontentloaded", timeout=35000)
+    human_sleep(3.5, 5.0)
+    for _ in range(2):
+        page.mouse.wheel(0, 700)
+        human_sleep(1.0, 1.8)
+
+    scraped = page.evaluate(
+        """(handle) => {
+            const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+            let followersRaw = null;
+            const mJa = bodyText.match(/フォロワー\\s*([0-9.,]+\\s*[万億KkMm]?)/);
+            const mEn = bodyText.match(/([0-9.,]+\\s*[KkMm]?)\\s+followers?/i);
+            if (mJa) followersRaw = mJa[1];
+            else if (mEn) followersRaw = mEn[1];
+
+            // プロフィール上の各投稿リンクからカード単位の本文・リアクション数を抽出
+            const seen = new Set();
+            const posts = [];
+            const links = Array.from(document.querySelectorAll('a[href*="/@' + handle + '/post/"]'));
+            for (const a of links) {
+                const href = a.getAttribute('href') || '';
+                const m = href.match(new RegExp('/@' + handle + '/post/([A-Za-z0-9_-]+)', 'i'));
+                if (!m) continue;
+                const postId = m[1];
+                if (seen.has(postId)) continue;
+                seen.add(postId);
+
+                // 投稿カードを親方向へ探索
+                let card = a;
+                for (let depth = 0; depth < 8 && card.parentElement; depth++) {
+                    const p = card.parentElement;
+                    const txt = (p.innerText || '').trim();
+                    if (txt.length > 40 && p.querySelectorAll('svg').length >= 3) {
+                        card = p;
+                        if (txt.length > 100) break;
+                    } else {
+                        card = p;
+                    }
+                }
+
+                const lines = (card.innerText || '')
+                    .split('\\n')
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                const textLines = lines.filter(l =>
+                    l.toLowerCase() !== handle.toLowerCase() &&
+                    !/^\\d+(秒|分|時間|日|週間|s|m|h|d|w)$/.test(l) &&
+                    !/^[0-9.,]+([KkMm万])?$/.test(l) &&
+                    l !== '翻訳' && l !== 'Translate' && l !== '認証済み'
+                );
+                const textSnippet = textLines.join(' ').slice(0, 220);
+
+                let likes = 0, replies = 0, reposts = 0;
+                const svgs = Array.from(card.querySelectorAll('svg'));
+                for (const svg of svgs) {
+                    const aria = (svg.getAttribute('aria-label') || '').toLowerCase();
+                    const titleTxt = (svg.querySelector('title')?.textContent || '').toLowerCase();
+                    const lbl = aria || titleTxt;
+                    const btn = svg.closest('[role="button"], button') || svg.parentElement;
+                    const numTxt = btn ? (btn.innerText || '').trim() : '';
+                    if (/いいね|like/.test(lbl) && numTxt) likes = numTxt;
+                    else if (/返信|reply|コメント|comment/.test(lbl) && numTxt) replies = numTxt;
+                    else if (/再投稿|repost/.test(lbl) && numTxt) reposts = numTxt;
+                }
+
+                posts.push({
+                    post_id: postId,
+                    url: 'https://www.threads.com/@' + handle + '/post/' + postId,
+                    text: textSnippet,
+                    likes_raw: likes,
+                    replies_raw: replies,
+                    reposts_raw: reposts,
+                });
+                if (posts.length >= 10) break;
+            }
+            return { followers_raw: followersRaw, posts };
+        }""",
+        THREADS_HANDLE,
+    )
+
+    followers = _parse_compact_number(scraped.get("followers_raw")) if scraped.get("followers_raw") is not None else None
+    raw_posts = scraped.get("posts") or []
+
+    # 上位5件は個別投稿ページで「表示件数 / views」も取得を試みる
+    enriched_posts = []
+    for idx, rp in enumerate(raw_posts):
+        views = 0
+        likes = _parse_compact_number(rp.get("likes_raw"))
+        replies = _parse_compact_number(rp.get("replies_raw"))
+        reposts = _parse_compact_number(rp.get("reposts_raw"))
+        if idx < 5:
+            try:
+                page.goto(rp["url"], wait_until="domcontentloaded", timeout=25000)
+                human_sleep(2.2, 3.2)
+                detail = page.evaluate(
+                    """() => {
+                        const t = (document.body && document.body.innerText) ? document.body.innerText : '';
+                        const mv1 = t.match(/([0-9.,]+\\s*[万億KkMm]?)\\s*(?:回の表示|表示|views?)/i);
+                        const mv2 = t.match(/(?:表示件数|閲覧数|views?)\\s*[:：]?\\s*([0-9.,]+\\s*[万億KkMm]?)/i);
+                        return { views_raw: (mv1 && mv1[1]) || (mv2 && mv2[1]) || null };
+                    }"""
+                )
+                if detail.get("views_raw"):
+                    views = _parse_compact_number(detail["views_raw"])
+            except Exception:
+                pass
+
+        enriched_posts.append(
+            {
+                "post_id": rp["post_id"],
+                "url": rp["url"],
+                "text": rp.get("text") or "",
+                "views": views,
+                "likes": likes,
+                "replies": replies,
+                "reposts": reposts,
+            }
+        )
+
+    # ローカルの投稿履歴と照合してタイトル/投稿日時を補完（プロフィールにまだ無い場合もフォールバック）
+    history = state.get("history") or []
+    if not enriched_posts and history:
+        for h in history[:10]:
+            enriched_posts.append(
+                {
+                    "post_id": h.get("slug", ""),
+                    "url": profile_url,
+                    "text": h.get("title") or h.get("slug") or "",
+                    "slug": h.get("slug", ""),
+                    "posted_at": h.get("posted_at_jst", ""),
+                    "views": 0,
+                    "likes": 0,
+                    "replies": 0,
+                    "reposts": 0,
+                }
+            )
+    else:
+        for idx, ep in enumerate(enriched_posts):
+            if idx < len(history):
+                ep.setdefault("posted_at", history[idx].get("posted_at_jst", ""))
+                ep.setdefault("slug", history[idx].get("slug", ""))
+
+    total_posted = max(len(state.get("posted_slugs") or []), len(enriched_posts))
+    today_posted = int((state.get("daily_post_counts") or {}).get(today_key, 0))
+    total_views = sum(p.get("views", 0) for p in enriched_posts)
+    total_likes = sum(p.get("likes", 0) for p in enriched_posts)
+    total_replies = sum(p.get("replies", 0) for p in enriched_posts)
+    total_reposts = sum(p.get("reposts", 0) for p in enriched_posts)
+
+    metrics = {
+        "account_key": "store5_sora",
+        "platform": "threads",
+        "name": f"5号店：ソラ Threads (@{THREADS_HANDLE})",
+        "handle": THREADS_HANDLE,
+        "profile_url": profile_url,
+        "updated_at": now_jst.isoformat(),
+        "followers": followers,
+        "total_posted": total_posted,
+        "today_posted": today_posted,
+        "total_views": total_views,
+        "total_likes": total_likes,
+        "total_replies": total_replies,
+        "total_reposts": total_reposts,
+        "recent_posts": enriched_posts,
+    }
+
+    os.makedirs(ANALYTICS_DIR, exist_ok=True)
+    with open(THREADS_ANALYTICS_JSON, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, ensure_ascii=False, indent=2)
+    print(
+        f"  ✅ Threads実績を保存しました: フォロワー={followers if followers is not None else '-'} / "
+        f"累計={total_posted}投稿 / 直近いいね={total_likes} / 返信={total_replies} / 表示={total_views}"
+    )
+    return metrics
+
+
+def push_threads_status_to_worker(metrics: dict) -> bool:
+    """weekly_report_config.json を使ってオーナー専用ダッシュボードへThreads実績を送信"""
+    if not os.path.exists(WEEKLY_CONFIG_PATH):
+        print(f"  ℹ️ {WEEKLY_CONFIG_PATH} が未設定のためダッシュボード送信をスキップしました。")
+        return False
+    try:
+        with open(WEEKLY_CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+    except Exception as e:
+        print(f"  ⚠️ weekly_report_config.json 読み込み失敗: {e}")
+        return False
+
+    worker_url = (cfg.get("worker_url") or "").rstrip("/")
+    api_secret = (cfg.get("api_secret") or "").strip()
+    if not worker_url or not api_secret:
+        print("  ℹ️ weekly_report_config.json に worker_url または api_secret がないためスキップしました。")
+        return False
+
+    url = f"{worker_url}/api/threads-status"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(metrics, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_secret}",
+            "Content-Type": "application/json",
+            "User-Agent": "SoraThreadsReportSync/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            print(f"☁️ オーナー専用ダッシュボードへThreads実績を反映しました: {res.get('dashboard_url')}")
+            return True
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="ignore")
+        print(f"⚠️ ダッシュボード同期 HTTP {e.code}: {body[:200]}")
+        return False
+    except Exception as e:
+        print(f"⚠️ ダッシュボード同期エラー: {e}")
+        return False
+
+
+def collect_and_sync_threads_metrics(page, state) -> dict:
+    metrics = collect_threads_metrics(page, state)
+    push_threads_status_to_worker(metrics)
+    return metrics
+
+
+def run_sync_report(headless=False):
+    """投稿せずに現在のThreads実績を収集してダッシュボードへ即時反映する"""
+    state = load_state()
+    print("============================================================")
+    print(f"📊 [Store 5 ソラ @{THREADS_HANDLE}] Threads実績収集 → ダッシュボード同期")
+    print("============================================================")
+
+    if not os.path.isdir(PROFILE_PATH):
+        print(f"❌ プロファイルが見つかりません: {PROFILE_PATH}")
+        return
+
+    with sync_playwright() as p:
+        context = p.chromium.launch_persistent_context(
+            user_data_dir=PROFILE_PATH,
+            headless=headless,
+            viewport={"width": 1280, "height": 860},
+            locale="ja-JP",
+            timezone_id="Asia/Tokyo",
+            args=["--disable-blink-features=AutomationControlled"],
+        )
+        page = context.pages[0] if context.pages else context.new_page()
+        try:
+            ok, reason = check_threads_login_status(page)
+            if not ok:
+                print(f"⚠️ Threadsにログインされていません: {reason}")
+                return
+            collect_and_sync_threads_metrics(page, state)
         finally:
             context.close()
 
@@ -1003,6 +1299,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="投稿内容のプレビューのみ表示（投稿しない）")
     parser.add_argument("--diagnose", action="store_true", help="ログイン状態・未投稿記事数を診断")
     parser.add_argument("--reply-latest", action="store_true", help="最新投稿にブログURL返信が付いていなければ追加する")
+    parser.add_argument("--sync-report", action="store_true", help="Threads実績を収集してオーナー専用ダッシュボードへ即時反映")
     parser.add_argument("--slug", default="", help="特定スラッグの記事を指定して投稿")
     args = parser.parse_args()
 
@@ -1012,6 +1309,8 @@ def main():
         run_diagnose(headless=args.headless)
     elif args.reply_latest:
         run_reply_latest(headless=args.headless, slug=args.slug)
+    elif args.sync_report:
+        run_sync_report(headless=args.headless)
     else:
         run_post(headless=args.headless, force=args.force, dry_run=args.dry_run, slug=args.slug)
 
