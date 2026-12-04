@@ -1,13 +1,43 @@
-# ローカルPC連携 変更仕様書・実装指示書（X自動投稿・note自動転記・週次レポート）
+# ローカルPC連携 変更仕様書・実装指示書（X自動投稿・Threads自動投稿・note自動転記・統合レポート）
 
-- **対象リポジトリ**: `lilipat-step-bayarts/kouteki-lifehack`（最新基準コミット: `8ce3252`）
+- **対象リポジトリ**: `lilipat-step-bayarts/kouteki-lifehack`（最新更新: **2026-12-05**）
 - **対象ローカルフォルダ**: `C:\affi-cite\local_pc_x_automation\`
-- **目的**: クラウド側（GitHub Actions）で刷新された **「全5店舗バランス型スケジュール（3/3/2/2/2）＋残タスク自動消化（catchup）」** に合わせて、ローカルPC側の **X自動投稿・note自動転記・Windowsタスクスケジューラ** を漏れなく・衝突なく連携させるための仕様書兼作業指示書。
 
-> **ローカルPC作業時の絶対厳守ルール**
-> 1. **`browser_profiles/`**（ログイン済みChromeプロファイル）と **`local_x_state.json` / `local_note_state.json` / `weekly_report_config.json`** は **絶対に削除・上書きしないこと**。
-> 2. Windows向けの **`.bat` および `.ps1` ファイルはすべて「100%純ASCII（日本語・絵文字ゼロ）＋ Windows CRLF（`\r\n`）」** で作成すること（Shift-JIS誤読による文字化け・PowerShell構文エラーを物理的に防ぐため）。
-> 3. `.bat` ファイルの `echo` 行に未エスケープの `&` を書かないこと（`and` を使う）。
+> **【最優先・絶対厳守】ローカルPC作業時の保護ルール**
+> 1. **2026-12-05 実施のBot検知回避策（イケロ72時間クールダウン・スロット外起動スキップ・起動時30〜180秒ランダムジッター・1日新規フォロー上限＆35%ランダム間引き・プロフィール閲覧待機・イケロ検索語変更）およびオニゴン改修は絶対に削除・劣化させないこと。** これらはすべて GitHub `main` 本流の `x_browser_bot.py` にも完全マージ済みです。
+> 2. **`browser_profiles/`**、`local_x_state.json`、`local_threads_state.json`、`local_note_state.json`、`weekly_report_config.json`、`apply_local_patches.py`、`onigon_post_engine.py` は **絶対に削除・上書きしないこと**。
+> 3. Windows向けの **`.bat` および `.ps1` ファイルはすべて「100%純ASCII（日本語・絵文字ゼロ）＋ Windows CRLF（`\r\n`）」** で作成し、`echo` 行に未エスケープの `&` を書かないこと。
+
+---
+
+## 0. 2026-12-05 最新アップデート（クラウド↔ローカル完全同期済み）
+
+### A. ローカルPC側へ新しく共有・同期する機能（ソラThreads実績の統合ダッシュボード自動反映）
+オーナー専用ダッシュボード（`https://viral-report-hub.store2-cosme.workers.dev/dashboard`）に **5号店ソラのThreads (`@sorajapannote`) の結果** を自動反映できるようになりました（本番Cloudflare Workerはデプロイ済み、`POST /api/threads-status` 稼働中）。
+
+| ファイル | 変更内容（ローカル同期対象） |
+|---|---|
+| `threads_browser_bot.py` | ① 投稿完了直後にプロフィールからフォロワー数・直近投稿のいいね／返信／再投稿／表示数を自動収集して `analytics/threads_analytics.json` に保存＋`POST /api/threads-status` へ自動送信（既存の `weekly_report_config.json` を自動利用・追加設定不要）<br>② `--sync-report` モード追加（投稿せず今すぐ実績収集→ダッシュボード反映）<br>③ ブログURLリプライの自己修復検証強化 |
+| `weekly_report_sender.py` | 毎週土曜の週次レポート収集時に `threads_browser_bot.py --sync-report --headless` を自動実行し、`store5_sora_threads` を週次タブ＆土曜メールへ自動同梱（X振り返り自動投稿の対象外として安全分離） |
+| `sync_threads_report.bat` | **新規追加（純ASCII+CRLF）**：ダブルクリック1回でソラのThreads実績収集→ダッシュボード即時反映 |
+| `update_from_github.bat` | `sync_threads_report.bat` / `LOCAL_PC_SYNC_SPEC.md` を取得対象に追加＋末尾で **`apply_local_patches.py` がローカルに存在すれば自動実行** してローカル保護を維持 |
+
+### B. GitHub `main` 本流へ完全取り込み済みのローカル改良（削除厳禁・完全一致）
+- **`x_browser_bot.py`**:
+  - イケロ（`store2_ikero`）72時間クールダウン：`cooldown_until: "2026-12-08T09:00:00+09:00"`
+  - 全店舗の安全上限：ほぽりん `4投稿 / 120分 / 新規フォロー1(日4) / いいね2(日8)`、イケロ `3投稿 / 150分 / 新規フォロー1(日3) / いいね1(日5)`、オニゴン `3投稿 / 45分 / 新規フォロー1(日3) / いいね2(日6)`、ソラ `2投稿 / 300分 / 新規フォロー1(日2) / いいね1(日4)`
+  - 担当スロット外でのブラウザ起動・フォロー巡回を完全廃止（`main()` で `is_account_post_slot` チェック）
+  - 定時実行（`--headless` かつ `--force` なし）冒頭に **30〜180秒のランダムジッター**
+  - 新規検索フォローの **35%ランダムスキップ**＋プロフィール閲覧スクロール＆6〜12秒待機＋フォロー後10〜18秒待機＋日次フォロー／解除カウント記録
+  - イケロ検索キーワード変更：`美容垢さんと繋がりたい lang:ja` 削除 → `乾燥肌 化粧水 成分 lang:ja`
+  - オニゴン改修：ブログ記事最優先（`articles + special_hubs + newcomer_items`）、親ポスト外部URLゼロ、リプライ欄に必ず自ブログURL（`al.dmm.co.jp` 直リンク禁止）、`/status/` URL直遷移リプライ＋F5リロード実体検証
+  - 文字数クランプ（`clamp_to_x_limit`：日本語260 / 英語275・URL保護）、Windows UTF-8保護、DOMクリック＋`Control+Enter` 送信
+- **`note_browser_bot.py`**:
+  - デフォルトを **即時一般公開モード**（`--draft` 指定時のみ下書き、`--publish` 後方互換維持）へ統一
+
+### C. クラウド側（3号店オニゴン）最新修正（デプロイ済み）
+- `store3/scripts/generate_articles.py` をオニゴン本来の目的（FANZA大型新人セクシー女優特集・開催中キャンペーン・セール攻略・同人ASMR・電子コミック・VR）100%へ再固定（間接照明・オーディオブック等の無関係ジャンルは削除＆自動ブロック済み）。
+- `store3/scripts/build_site.py` の忍者AdMax固定空枠（`min-h-[250px]`）を撤去し、広告未描画時の真っ黒な空白枠をゼロ化済み。
 
 ---
 

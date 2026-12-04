@@ -30,8 +30,24 @@ call :download setup_weekly_report.bat
 call :download run_weekly_report_now.bat
 call :download check_weekly_approval.bat
 call :download STORE5_SORA_HANDOVER.md
+call :download LOCAL_PC_SYNC_SPEC.md
 
 echo.
+if exist "apply_local_patches.py" (
+    echo [INFO] Local apply_local_patches.py detected. Re-applying local safeguards...
+    set "PY_PATCH="
+    where python >nul 2>&1
+    if not errorlevel 1 set "PY_PATCH=python"
+    if not defined PY_PATCH where py >nul 2>&1
+    if not defined PY_PATCH if not errorlevel 1 set "PY_PATCH=py -3"
+    if defined PY_PATCH (
+        %PY_PATCH% apply_local_patches.py
+    ) else (
+        echo [WARN] Python not found in PATH. Please run apply_local_patches.py manually if needed.
+    )
+    echo.
+)
+
 if "%FAIL_COUNT%"=="0" (
     echo [DONE] All files updated successfully!
 ) else (
