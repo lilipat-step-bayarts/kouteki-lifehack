@@ -1,5 +1,47 @@
 [
   {
+    "id": "kanazawa-kintsuba-matsuya-suehiro",
+    "slug": "kanazawa-kintsuba-matsuya-suehiro",
+    "title": "Kanazawa's Kintsuba: The Transparent Azuki Bean Sweet Perfected by Samurai",
+    "subtitle": "How a humble wheat-wrapped sweet of boiled bean paste became a cherished taste of old Kaga.",
+    "summary": "Discover Kanazawa's iconic Kintsuba sweet. Learn its history, where to buy authentic azuki bean squares, and tips for bringing them home.",
+    "date": "2026-12-05",
+    "verified_date": "2026-12-05",
+    "slot": "slot_us_evening",
+    "category": "souvenir",
+    "category_label": "1 Spot, 1 Souvenir",
+    "region": "Kanazawa (Ishikawa)",
+    "souvenir_name": "Kintsuba (Traditional Azuki Bean Sweet)",
+    "japanese_label": "きんつば",
+    "reading_time": 5,
+    "is_limited": false,
+    "end_date": null,
+    "official_x_url": "https://x.com/search?q=%E3%81%8D%E3%82%93%E3%81%A4%E3%81%B0%20%E9%87%91%E6%B2%A2&src=typed_query",
+    "official_x_label": "See real Kintsuba posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.Kanazawa-kankou.net/index_e.html",
+    "carry_home_check": {
+      "shelf_life": "Generally 7 to 14 days for freshly made daily batches; vacuum-packed varieties can last up to 30 days.",
+      "carry_on_customs": "Completely fine for carry-on luggage or checked bags. Contains no restricted meat or fresh dairy.",
+      "allergens_diet": "Contains wheat (in the thin batter shell). Naturally dairy-free, egg-free, and vegan-friendly.",
+      "where_to_buy": "Historic confectioneries in the Nagamachi samurai district, Omicho Market, or Kanazawa Station's Rinto shopping area.",
+      "price_range": "¥200 – ¥300 per individual piece ($1.30 – $2.00 USD)"
+    },
+    "recommended_tour": {
+      "title": "Kanazawa Traditional Sweets Making & Higashi Chaya Walking Tour",
+      "description": "Stroll through historic geisha districts with a local guide and try your hand at crafting traditional confectioneries.",
+      "provider": "GetYourGuide",
+      "cta_label": "Explore Kanazawa Tours",
+      "search_query": "Kanazawa cultural walking tour traditional sweets"
+    },
+    "x_post_text": "Nibbling on a warm, pan-crisped kintsuba in a quiet Kanazawa alleyway is one of those simple travel moments that sticks with you long after you fly home.",
+    "x_reply_text": "I wrote down the history behind these square azuki bean sweets and how to pack them safely in your suitcase.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## Finding Quiet Sweetness in the Samurai City\n\nRain often drifts softly across Kanazawa, turning the cobblestones of the Nagamachi samurai district into glossy ribbons of dark slate. On one such misty afternoon, I ducked out of the drizzle and into a tiny, narrow confectionery shop whose wooden eaves had weathered centuries of Sea of Japan gales. Inside, the air smelled gently of toasted wheat flour and simmered red beans.\n\nAn elderly shopkeeper was standing at a small copper griddle, turning tiny squares of bean paste with a pair of brass chopsticks. Each square was dipped briefly into a paper-thin batter of wheat flour and water before hitting the hot iron on all six sides. This was my introduction to *kintsuba* (きんつば), Kanazawa's quintessential traditional sweet, and it completely changed my appreciation for bean-based desserts.\n\n## The Unexpected Origins of a Samurai Sweet\n\nMany travelers assume *kintsuba* got its name because the golden-brown crust resembles a shiny gold coin (*kin*). Interestingly, the sweet actually originated in Kyoto during the Edo period, where it was originally called *gintsuba* because the batter was made from rice flour, giving the crust a silvery white finish when grilled.\n\nWhen the recipe migrated to the prosperous Kaga Domain (centered around modern-day Ishikawa Prefecture), local confectioners swapped out rice flour for wheat flour. The wheat batter baked into a richer, golden hue, leading locals to playfully rename it *kintsuba*—the gold guard of a Japanese sword. Samurai lords of the Maeda clan were known to appreciate refined confections to accompany their thick ceremonial green tea, cementing the treat's status as a refined local specialty.\n\nUnlike heavy, overly sweet confections, proper kintsuba relies on the natural, earthy quality of Hokkaido-grown *azuki* red beans. The beans are boiled until tender, sweetened lightly with sugar, and bound with agar-agar so they hold their square shape without losing their distinct, tender individual textures. When you bite into one, the crisp, paper-thin exterior gives way to a dense, glistening core of sweet red bean paste that practically melts on your tongue.\n\n> **Sora's Field Note:** If you buy kintsuba fresh from a artisanal counter, try to eat at least one on the same day while the crust still has a delicate crispness. The ones packaged in vacuum-sealed boxes for souvenirs are wonderfully moist, but the freshly baked morning batches have an unbeatable rustic warmth.\n\n## Bringing Kintsuba Back Home\n\nPacking kintsuba in your luggage is surprisingly straightforward, but there are a few practical details to keep in mind:\n\n* **Shelf Life Check:** Fresh, unpackaged kintsuba from historic shops usually lasts about 5 to 7 days. If you are flying long-haul back to North America or Europe, look for the vacuum-packed boxes sold in department stores or train stations, which generally keep for 20 to 30 days.\n* **Customs & Ingredients:** Because kintsuba contains only azuki beans, sugar, agar, and a tiny wheat flour shell, it clears international customs without any agricultural hassles. However, travelers with severe celiac disease or severe wheat sensitivities should note that the thin outer crust does contain gluten.\n* **Pairing Suggestion:** Don't eat kintsuba with coffee or sugary drinks. Instead, brew a cup of deep, astringent Japanese green tea (*sencha* or roasted *hojicha*). The gentle bitterness of the tea cuts through the natural sweetness of the beans, creating a perfect balance.",
+    "image": "/assets/art_kanazawa-kintsuba-matsuya-suehiro.jpg"
+  },
+  {
     "id": "japanese-konbini-strawberry-shortcake-sandwich-winter-treat",
     "slug": "japanese-konbini-strawberry-shortcake-sandwich-winter-treat",
     "title": "The Winter Konbini Strawberry Sandwich: Japan's Ultimate December Bakery Ritual",
