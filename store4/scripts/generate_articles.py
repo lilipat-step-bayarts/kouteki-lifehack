@@ -345,7 +345,7 @@ def _try_fetch_zeus_wikimedia_photo(query: str, out_path: str, used_sources: set
 
 
 def _create_zeus_bespoke_card(item: dict, out_path: str) -> bool:
-    """最終フォールバック：Pillowでゼウス風の記事専用サムネカードを生成（画像なし・画像ループを絶対防止）"""
+    """最終フォールバック：Pillowでゼウス風の記事専用サムネカードを生成（日本語フォント不在時は英語のみ描画し豆腐□□を絶対防止）"""
     try:
         from PIL import Image, ImageDraw, ImageFont
 
@@ -366,41 +366,112 @@ def _create_zeus_bespoke_card(item: dict, out_path: str) -> bool:
         draw.rectangle([0, H - 18, W, H], fill=accent)
         draw.rectangle([48, 48, W - 48, H - 48], outline=accent, width=3)
 
-        font_candidates = [
+        cjk_fonts = [
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
             "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
             "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
+        ]
+        latin_fonts = [
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         ]
+        has_cjk = False
         f_lg = f_md = f_sm = ImageFont.load_default()
-        for fp in font_candidates:
+        for fp in cjk_fonts:
             if os.path.exists(fp):
                 f_lg = ImageFont.truetype(fp, 54)
                 f_md = ImageFont.truetype(fp, 32)
                 f_sm = ImageFont.truetype(fp, 24)
+                has_cjk = True
                 break
+        if not has_cjk:
+            for fp in latin_fonts:
+                if os.path.exists(fp):
+                    f_lg = ImageFont.truetype(fp, 54)
+                    f_md = ImageFont.truetype(fp, 32)
+                    f_sm = ImageFont.truetype(fp, 24)
+                    break
 
-        cat = str(item.get("category") or "BUZZHACK ZEUS")[:24]
-        draw.text((88, 92), f"BUZZHACK ZEUS  |  {cat}", fill=accent, font=f_sm)
+        if has_cjk:
+            cat = str(item.get("category") or "BUZZHACK ZEUS")[:24]
+            draw.text((88, 92), f"BUZZHACK ZEUS  |  {cat}", fill=accent, font=f_sm)
+            title_text = str(item.get("product_name") or item.get("title") or item["slug"])
+            lines = [title_text[i : i + 18] for i in range(0, min(len(title_text), 54), 18)]
+            price_str = str(item.get("price") or "")[:32]
+            god_str = str(item.get("god_level") or "★★★★★")[:28]
+            footer_mid = f"{price_str}   {god_str}"
+        else:
+            # 日本語フォントがないランナー環境ではASCII英語のみで描画（豆腐□□ゼロ保証）
+            draw.text((88, 92), "BUZZHACK ZEUS  |  SMART LIFE PICK", fill=accent, font=f_sm)
+            words = [w.upper() for w in item["slug"].replace("-", " ").split() if w]
+            lines, cur = [], ""
+            for w in words:
+                if len(cur + " " + w) <= 22:
+                    cur = (cur + " " + w).strip()
+                else:
+                    if cur:
+                        lines.append(cur)
+                    cur = w
+            if cur:
+                lines.append(cur)
+            num_m = re.search(r"([0-9,]+)", str(item.get("price") or ""))
+            price_en = f"JPY {num_m.group(1)}~" if num_m else "HIGH VALUE PICK"
+            footer_mid = f"{price_en}   |   RATING 5.0 / 5.0"
 
-        title_text = str(item.get("product_name") or item.get("title") or item["slug"])
-        lines = [title_text[i : i + 18] for i in range(0, min(len(title_text), 54), 18)]
         y = 210
         for ln in lines[:3]:
             draw.text((88, y), ln, fill=(255, 255, 255), font=f_lg)
             y += 78
 
-        price_str = str(item.get("price") or "")[:32]
-        god_str = str(item.get("god_level") or "★★★★★")[:28]
-        draw.text((88, H - 155), f"{price_str}   {god_str}", fill=soft, font=f_md)
+        draw.text((88, H - 155), footer_mid, fill=soft, font=f_md)
         draw.text((88, H - 100), f"BUZZHACK-ZEUS.PAGES.DEV  ({TODAY_STR})", fill=accent, font=f_sm)
 
         img.save(out_path, "JPEG", quality=88, optimize=True)
-        print(f"🖼️ [Store 4] 記事固有ゼウスカード生成完了: {os.path.basename(out_path)}")
+        print(f"🖼️ [Store 4] 記事固有ゼウスカード生成完了 (has_cjk={has_cjk}): {os.path.basename(out_path)}")
         return True
     except Exception as e:
         print(f"⚠️ [Store 4] Bespoke card生成失敗: {e}")
         return False
+
+
+def _fallback_english_photo_queries(item: dict) -> list[str]:
+    """記事のカテゴリや商品名からWikimedia Commonsで確実に高画質実写がヒットする英語クエリ候補を生成"""
+    blob = f"{item.get('category', '')} {item.get('product_name', '')} {item.get('title', '')} {item.get('slug', '')}".lower()
+    queries = []
+    wq = str(item.get("wikimedia_query") or "").strip()
+    if wq and all(ord(c) < 128 for c in wq):
+        queries.append(wq)
+
+    # スラッグから意味のある英語単語を抽出
+    stop = {"review", "qol", "hack", "god", "best", "guide", "buzz", "zeus", "2025", "2026", "super", "item"}
+    slug_words = [w for w in re.findall(r"[a-z]{3,}", item.get("slug", "").lower()) if w not in stop]
+    if len(slug_words) >= 2:
+        queries.append(" ".join(slug_words[:3]))
+
+    # カテゴリ・内容別の確実ヒット英語クエリ
+    if any(k in blob for k in ("ラーメン", "noodle", "麺", "うどん", "パスタ", "ビストロ")):
+        queries += ["ramen noodle bowl", "japanese noodle soup"]
+    elif any(k in blob for k in ("スイーツ", "大福", "菓子", "おやつ", "グルメ", "カルディ", "業務スーパー", "食品", "調味料", "snack", "food")):
+        queries += ["japanese food table", "japanese snack tea", "kitchen seasoning jar"]
+    elif any(k in blob for k in ("キッチン", "料理", "調理", "オイル", "ボトル", "フライパン", "kitchen", "oil", "cook")):
+        queries += ["modern kitchen cookware", "olive oil bottle kitchen"]
+    elif any(k in blob for k in ("収納", "掃除", "ゴミ", "洗濯", "100均", "ダイソー", "セリア", "3coins", "trash", "clean")):
+        queries += ["minimalist kitchen interior", "modern home organization"]
+    elif any(k in blob for k in ("服", "tシャツ", "靴", "ブーツ", "ワークマン", "ユニクロ", "shirt", "shoes", "fashion")):
+        queries += ["folded cotton t-shirt", "winter leather boots"]
+    elif any(k in blob for k in ("寝具", "毛布", "ニトリ", "布団", "ヒーター", "暖房", "warm", "bed", "heater")):
+        queries += ["cozy bedroom blanket", "minimalist japanese bedroom"]
+    elif any(k in blob for k in ("家電", "ガジェット", "充電", "anker", "amazon", "イヤホン", "desk", "gadget")):
+        queries += ["modern desk gadget workspace", "minimalist electronics"]
+    elif any(k in blob for k in ("美容", "コスメ", "無印", "スキンケア", "化粧", "serum")):
+        queries += ["minimalist skincare bottle", "wooden shelf cosmetics"]
+    else:
+        queries += ["minimalist japanese home interior", "cozy lifestyle desk"]
+
+    dedup = []
+    for q in queries:
+        if q and q not in dedup:
+            dedup.append(q)
+    return dedup
 
 
 def ensure_unique_zeus_image(item: dict, existing_articles: list, api_key: str) -> tuple[str, str]:
@@ -422,10 +493,10 @@ def ensure_unique_zeus_image(item: dict, existing_articles: list, api_key: str) 
     if _try_generate_zeus_ai_image(img_prompt, out_path, api_key):
         return web_path, ""
 
-    wiki_q = str(item.get("wikimedia_query") or "").strip() or str(item.get("search_keyword") or "")
-    ok, src_url = _try_fetch_zeus_wikimedia_photo(wiki_q, out_path, used_sources)
-    if ok:
-        return web_path, src_url
+    for wiki_q in _fallback_english_photo_queries(item):
+        ok, src_url = _try_fetch_zeus_wikimedia_photo(wiki_q, out_path, used_sources)
+        if ok:
+            return web_path, src_url
 
     _create_zeus_bespoke_card(item, out_path)
     return web_path, ""
