@@ -7,18 +7,22 @@
 ・--catchup / --force 対応（1日上限2記事を厳守）
 """
 
+import base64
+import hashlib
 import json
 import os
 import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 STORE4_DIR = os.path.dirname(SCRIPT_DIR)
 ARTICLES_JSON = os.path.join(STORE4_DIR, "articles", "articles.json")
+ASSETS_DIR = os.path.join(STORE4_DIR, "assets")
 
 JST = timezone(timedelta(hours=9))
 NOW_JST = datetime.now(JST)
@@ -205,10 +209,226 @@ def generate_article_with_gemini(existing_articles: list, api_key: str):
   "search_keyword": "Amazonや楽天で検索しやすいキーワード（3〜5語）",
   "god_level": "神コスパ度: ★★★★★ (短い一言評価)",
   "merit": "なぜコスパ最強・QOL爆上げなのかの核心（90〜140文字）",
+  "image_caption": "記事アイキャッチ画像に添える短い日本語説明（20〜40文字）",
+  "image_prompt": "Editorial Japanese lifestyle product photography prompt in English describing the item in a bright cozy home setting, high resolution, no text, no brand logos, no watermarks",
+  "wikimedia_query": "2-4 simple English words describing the general product/food category for fallback photo search (e.g. 'Japanese green tea mochi', 'modern kitchen oil bottle')",
   "content": "Markdown形式の本文（## 見出し、比較テーブル、箇条書き、ゼウスの神託まとめを含めて1,000〜1,600文字程度）"
 }}
 """
     return call_gemini_api(prompt, api_key)
+
+
+def _try_generate_zeus_ai_image(image_prompt: str, out_path: str, api_key: str) -> bool:
+    """Gemini / Imagen API で記事専用のライフスタイル商品サムネイルを生成"""
+    if not api_key or not image_prompt:
+        return False
+
+    # 1. Gemini multimodal image generation
+    for img_model in ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{img_model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": image_prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            for cand in data.get("candidates") or []:
+                for part in (cand.get("content") or {}).get("parts") or []:
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        raw_bytes = base64.b64decode(inline["data"])
+                        with open(out_path, "wb") as f:
+                            f.write(raw_bytes)
+                        print(f"🎨 [Store 4] AIサムネ生成成功 ({img_model}): {os.path.basename(out_path)}")
+                        return True
+        except Exception as e:
+            print(f"ℹ️ [Store 4] {img_model} unavailable: {str(e)[:100]}")
+
+    # 2. Imagen predict endpoint
+    for im_model in ["imagen-3.0-generate-002", "imagen-4.0-fast-generate-001", "imagen-4.0-generate-001"]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{im_model}:predict?key={api_key}"
+        payload = {
+            "instances": [{"prompt": image_prompt}],
+            "parameters": {"sampleCount": 1, "aspectRatio": "16:9"},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            preds = data.get("predictions") or []
+            if preds and preds[0].get("bytesBase64Encoded"):
+                raw_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
+                with open(out_path, "wb") as f:
+                    f.write(raw_bytes)
+                print(f"🎨 [Store 4] AIサムネ生成成功 ({im_model}): {os.path.basename(out_path)}")
+                return True
+        except Exception as e:
+            print(f"ℹ️ [Store 4] {im_model} unavailable: {str(e)[:100]}")
+
+    return False
+
+
+def _try_fetch_zeus_wikimedia_photo(query: str, out_path: str, used_sources: set) -> tuple[bool, str]:
+    """Wikimedia Commons から権利クリーンな実写写真を1記事1枚ユニーク取得（再利用ゼロ）"""
+    if not query:
+        return False, ""
+    try:
+        params = urllib.parse.urlencode(
+            {
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f"{query} filetype:bitmap",
+                "gsrnamespace": 6,
+                "gsrlimit": 12,
+                "prop": "imageinfo",
+                "iiprop": "url|size|mime|extmetadata",
+                "iiurlwidth": 1280,
+                "format": "json",
+            }
+        )
+        req = urllib.request.Request(
+            f"https://commons.wikimedia.org/w/api.php?{params}",
+            headers={"User-Agent": "BuzzHackZeus/1.0 (https://buzzhack-zeus.pages.dev)"},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        pages = (data.get("query") or {}).get("pages") or {}
+        bad_words = ("logo", "map", "flag", "icon", "diagram", "svg", "chart", "signature")
+        for _, page in pages.items():
+            title_l = (page.get("title") or "").lower()
+            if any(b in title_l for b in bad_words):
+                continue
+            infos = page.get("imageinfo") or []
+            if not infos:
+                continue
+            info = infos[0]
+            mime = info.get("mime", "")
+            w = info.get("width", 0)
+            h = info.get("height", 0)
+            thumb_url = info.get("thumburl") or info.get("url") or ""
+            orig_url = info.get("url") or thumb_url
+            if mime not in ("image/jpeg", "image/png") or w < 700 or h < 400 or w < h:
+                continue
+            if orig_url in used_sources or thumb_url in used_sources:
+                continue
+            meta = info.get("extmetadata") or {}
+            lic = (meta.get("LicenseShortName") or {}).get("value", "")
+            if not any(ok in lic.lower() for ok in ("cc", "public domain", "pd")):
+                continue
+            dl_req = urllib.request.Request(
+                thumb_url,
+                headers={"User-Agent": "BuzzHackZeus/1.0 (https://buzzhack-zeus.pages.dev)"},
+            )
+            with urllib.request.urlopen(dl_req, timeout=25) as img_resp:
+                img_bytes = img_resp.read()
+            if len(img_bytes) < 15000:
+                continue
+            with open(out_path, "wb") as f:
+                f.write(img_bytes)
+            print(f"📷 [Store 4] ユニークWikimedia写真保存: {os.path.basename(out_path)} ({lic})")
+            return True, orig_url
+    except Exception as e:
+        print(f"ℹ️ [Store 4] Wikimedia取得スキップ: {str(e)[:100]}")
+    return False, ""
+
+
+def _create_zeus_bespoke_card(item: dict, out_path: str) -> bool:
+    """最終フォールバック：Pillowでゼウス風の記事専用サムネカードを生成（画像なし・画像ループを絶対防止）"""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+
+        h_int = int(hashlib.sha256(item["slug"].encode("utf-8")).hexdigest()[:8], 16)
+        palettes = [
+            ((15, 23, 42), (245, 158, 11), (254, 243, 199)),   # Deep Navy + Amber Gold
+            ((24, 24, 27), (234, 88, 12), (255, 237, 213)),    # Charcoal + Warm Orange
+            ((17, 24, 39), (16, 185, 129), (209, 250, 229)),   # Midnight + Emerald
+            ((30, 27, 75), (251, 191, 36), (254, 249, 195)),   # Indigo + Zeus Gold
+            ((28, 25, 23), (239, 68, 68), (254, 226, 226)),    # Stone + Crimson
+        ]
+        bg, accent, soft = palettes[h_int % len(palettes)]
+        W, H = 1280, 720
+        img = Image.new("RGB", (W, H), bg)
+        draw = ImageDraw.Draw(img)
+
+        draw.rectangle([0, 0, W, 18], fill=accent)
+        draw.rectangle([0, H - 18, W, H], fill=accent)
+        draw.rectangle([48, 48, W - 48, H - 48], outline=accent, width=3)
+
+        font_candidates = [
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        f_lg = f_md = f_sm = ImageFont.load_default()
+        for fp in font_candidates:
+            if os.path.exists(fp):
+                f_lg = ImageFont.truetype(fp, 54)
+                f_md = ImageFont.truetype(fp, 32)
+                f_sm = ImageFont.truetype(fp, 24)
+                break
+
+        cat = str(item.get("category") or "BUZZHACK ZEUS")[:24]
+        draw.text((88, 92), f"BUZZHACK ZEUS  |  {cat}", fill=accent, font=f_sm)
+
+        title_text = str(item.get("product_name") or item.get("title") or item["slug"])
+        lines = [title_text[i : i + 18] for i in range(0, min(len(title_text), 54), 18)]
+        y = 210
+        for ln in lines[:3]:
+            draw.text((88, y), ln, fill=(255, 255, 255), font=f_lg)
+            y += 78
+
+        price_str = str(item.get("price") or "")[:32]
+        god_str = str(item.get("god_level") or "★★★★★")[:28]
+        draw.text((88, H - 155), f"{price_str}   {god_str}", fill=soft, font=f_md)
+        draw.text((88, H - 100), f"BUZZHACK-ZEUS.PAGES.DEV  ({TODAY_STR})", fill=accent, font=f_sm)
+
+        img.save(out_path, "JPEG", quality=88, optimize=True)
+        print(f"🖼️ [Store 4] 記事固有ゼウスカード生成完了: {os.path.basename(out_path)}")
+        return True
+    except Exception as e:
+        print(f"⚠️ [Store 4] Bespoke card生成失敗: {e}")
+        return False
+
+
+def ensure_unique_zeus_image(item: dict, existing_articles: list, api_key: str) -> tuple[str, str]:
+    """必ず記事固有のサムネイル画像を生成・保存して /assets/art_<slug>.jpg を返す"""
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    slug = item["slug"]
+    out_filename = f"art_{slug}.jpg"
+    out_path = os.path.join(ASSETS_DIR, out_filename)
+    web_path = f"/assets/{out_filename}"
+    if os.path.exists(out_path) and os.path.getsize(out_path) > 8000:
+        return web_path, item.get("image_source_url", "")
+
+    used_sources = {a.get("image_source_url") for a in existing_articles if a.get("image_source_url")}
+    img_prompt = str(item.get("image_prompt") or "").strip() or (
+        f"Editorial Japanese lifestyle product photography of {item.get('product_name') or item.get('title')}, "
+        f"bright cozy home setting, natural window lighting, high resolution, no text, no brand logos, no watermarks"
+    )
+
+    if _try_generate_zeus_ai_image(img_prompt, out_path, api_key):
+        return web_path, ""
+
+    wiki_q = str(item.get("wikimedia_query") or "").strip() or str(item.get("search_keyword") or "")
+    ok, src_url = _try_fetch_zeus_wikimedia_photo(wiki_q, out_path, used_sources)
+    if ok:
+        return web_path, src_url
+
+    _create_zeus_bespoke_card(item, out_path)
+    return web_path, ""
 
 
 def main():
@@ -219,6 +439,21 @@ def main():
     if os.path.exists(ARTICLES_JSON):
         with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
             articles = json.load(f)
+
+    # 自己修復ガード：もし既存記事に画像欠落があれば自動補完
+    repaired = 0
+    for art in articles:
+        if not art.get("image"):
+            web_img, src_url = ensure_unique_zeus_image(art, articles, GEMINI_API_KEY)
+            art["image"] = web_img
+            if src_url:
+                art["image_source_url"] = src_url
+            art.setdefault("image_caption", f"{art.get('product_name') or art.get('title')} のイメージ")
+            repaired += 1
+    if repaired:
+        with open(ARTICLES_JSON, "w", encoding="utf-8") as f:
+            json.dump(articles, f, ensure_ascii=False, indent=2)
+        print(f"🔧 [Store 4] 既存記事の欠落サムネを {repaired}件 自動補完しました。")
 
     today_articles = [a for a in articles if str(a.get("date", ""))[:10] == TODAY_STR]
     if not force and len(today_articles) >= DAILY_MAX_ARTICLES:
@@ -260,6 +495,9 @@ def main():
                     "search_keyword": str(raw.get("search_keyword", product or title)).strip(),
                     "god_level": str(raw.get("god_level", "神コスパ度: ★★★★★")).strip(),
                     "merit": str(raw.get("merit", "")).strip(),
+                    "image_caption": str(raw.get("image_caption", "")).strip() or f"{product or title} のイメージ",
+                    "image_prompt": str(raw.get("image_prompt", "")).strip(),
+                    "wikimedia_query": str(raw.get("wikimedia_query", "")).strip(),
                     "content": content,
                 }
             else:
@@ -276,10 +514,16 @@ def main():
                 break
 
     if new_item:
+        web_img, src_url = ensure_unique_zeus_image(new_item, articles, GEMINI_API_KEY)
+        new_item["image"] = web_img
+        if src_url:
+            new_item["image_source_url"] = src_url
+        new_item.pop("image_prompt", None)
+        new_item.pop("wikimedia_query", None)
         articles.insert(0, new_item)
         with open(ARTICLES_JSON, "w", encoding="utf-8") as f:
             json.dump(articles, f, ensure_ascii=False, indent=2)
-        print(f"🎉 Store 4 (ゼウス) 記事追加完了: {new_item['title'][:45]} (累計 {len(articles)}件)")
+        print(f"🎉 Store 4 (ゼウス) 記事追加完了: {new_item['title'][:45]} (image={web_img}, 累計 {len(articles)}件)")
     else:
         print("ℹ️ Store 4 新規追加なし。")
 
