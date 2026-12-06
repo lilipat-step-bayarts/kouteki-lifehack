@@ -1,5 +1,47 @@
 [
   {
+    "id": "matsue-fuyubotaru-sweets",
+    "slug": "matsue-fuyubotaru-sweets",
+    "title": "Matsue's Fuyubotaru: The Winter Firefly Sweet That Recreates Snow and Light",
+    "subtitle": "How one historic wagashi shop in Shimane captures winter fireflies over freezing river snow in delicate sugar and yuzu.",
+    "summary": "Discover Matsue's traditional Fuyubotaru sweet, a poetic winter wagashi from Shimane capturing snow and light, with full carry-home travel tips.",
+    "date": "2026-12-06",
+    "verified_date": "2026-12-06",
+    "slot": "slot_manual",
+    "category": "souvenir",
+    "category_label": "1 Spot, 1 Souvenir",
+    "region": "Matsue (Shimane)",
+    "souvenir_name": "Fuyubotaru (Winter Firefly Wagashi)",
+    "japanese_label": "冬ほたる (ふゆぼたる)",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-02-28",
+    "official_x_url": "https://x.com/search?q=%E6%9D%BE%E6%B1%9F%20%E5%92%8C%E8%8F%93%E5%AD%90&src=typed_query",
+    "official_x_label": "See real Matsue wagashi posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.kankou-matsue.jp/en",
+    "carry_home_check": {
+      "shelf_life": "3 to 5 days, as these are delicate, fresh-style wagashi made without heavy artificial preservatives.",
+      "carry_on_customs": "Completely fine in carry-on or checked luggage. Pack gently in your daypack to avoid crushing the delicate sugar crust.",
+      "allergens_diet": "May contain azuki beans, agar-agar, sugar, and trace citrus flavoring. Naturally dairy-free and egg-free.",
+      "where_to_buy": "Historic confectionary shops near Lake Shinji and around Matsue Castle in Shimane Prefecture.",
+      "price_range": "¥300 – ¥500 per piece ($2.00 – $3.50 USD)"
+    },
+    "recommended_tour": {
+      "title": "Matsue Castle & Historic Samurai District Walking Tour",
+      "description": "Explore the black wood keep of Matsue Castle and quiet samurai alleys with a local guide who knows the hidden tea houses.",
+      "provider": "GetYourGuide",
+      "cta_label": "Explore Matsue Tours",
+      "search_query": "Matsue castle cultural walking tour"
+    },
+    "x_post_text": "Standing by the freezing canals of Matsue as light snow falls, I found a traditional wagashi called Fuyubotaru—winter fireflies captured in crystal sugar. Japan's seasonal sweets always amaze me.",
+    "x_reply_text": "If you are ever wandering through Shimane's historic tea districts during winter, here is the story behind this glowing sweet:",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## Finding Warmth Along Matsue's Freezing Canals\n\nThere is a very particular kind of quiet that settles over Matsue in December. The slate-gray waters of Lake Shinji lap against the stone walls, and a damp, misty chill rolls in from the Sea of Japan, carrying the scent of woodsmoke and old cedar. Wandering through the historic castle town—often called the City of Water—I ducked down a narrow side street to escape a sudden flurry of winter rain. \n\nThat was how I stumbled into a small, unassuming confectionary shop with dark wooden sliding doors and handwritten kanji curling across noren curtains. Inside, shielded from the cold, rows of exquisite confections sat behind glass like tiny, edible jewels. Among them, one particular sweet caught my eye: a translucent, sugar-coated sphere flecked with bright gold leaf and deep green moss-like paste inside. The shopkeeper smiled gently as I pointed to it, whispering a single poetic word: *Fuyubotaru*—the winter firefly.\n\n## The Legend of the Winter Firefly\n\nIn Japanese folklore and poetry, fireflies are creatures of warm summer evenings, dancing over quiet rural rivers. But Matsue has long prided itself on doing things a little differently. As one of Japan's historic tea culture capitals—heavily influenced by the feudal lord and tea master Matsudaira Fumai in the late Edo period—the city views wagashi not merely as snacks, but as miniature seasonal landscapes meant to be contemplated before being eaten.\n\n*Fuyubotaru* is a masterpiece of seasonal juxtaposition. It tells the story of an ancient legend: fireflies that somehow defy the frost, glowing stubbornly against falling snow over dark mountain streams. To capture this ephemeral image, master confectioners craft the outer layer from *kohakutō*—a traditional crystal sugar candy that forms a crisp, crunchy shell on the outside while remaining tender and gelatinous within. Inside that icy crystal, a small swirl of green bean paste and glints of edible gold leaf represent the insect's faint, resilient light surviving the winter freeze.\n\n### Carrying a Piece of Shimane Home\n\nTraditional wagashi like Fuyubotaru are made for the moment, designed to be paired with a thick, bitter bowl of ceremonial matcha to balance the deep sweetness of the sugar. Because they are handcrafted daily without heavy chemical preservatives, their shelf life is relatively short—typically just three to five days.\n\n> **Sora's Field Note:**\n> When packing delicate wagashi in your luggage, treat them like fragile porcelain. Ask the shopkeeper for a sturdy cardboard gift box (*koshiro*), and place it in the center of your carry-on backpack rather than checking it in the cargo hold. The cabin pressure is fine, but rough baggage handling will shatter the delicate sugar crust!\n\nIf you find yourself in the San'in region this winter, take the time to step away from the major metropolises. Matsue moves at a slower, more thoughtful rhythm, and sharing a cup of green tea alongside a winter firefly sweet is a quiet memory that will warm you long after you've flown home.",
+    "image": "/assets/art_matsue-fuyubotaru-sweets.jpg"
+  },
+  {
     "id": "nagasaki-castella-cake-history-souvenir",
     "slug": "nagasaki-castella-cake-history-souvenir",
     "title": "Nagasaki’s Golden Castella: The 400-Year Sponge Cake with a Secret Sugar Crunch",
