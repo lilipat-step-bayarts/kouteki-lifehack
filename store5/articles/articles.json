@@ -1,5 +1,47 @@
 [
   {
+    "id": "toyama-masu-no-sushi-trout-sushi",
+    "slug": "toyama-masu-no-sushi-trout-sushi",
+    "title": "Toyama's Masu no Sushi: The Pressed Trout Sushi Wrapped in Bamboo",
+    "subtitle": "How a 300-year-old portable feast wrapped in fragrant bamboo leaves became Toyama's crowning edible art.",
+    "summary": "Discover Toyama's Masu no Sushi, a gorgeous pressed trout sushi wrapped in bamboo leaves with a 300-year history. Learn how to pack it home safely.",
+    "date": "2026-12-07",
+    "verified_date": "2026-12-07",
+    "slot": "slot_us_evening",
+    "category": "souvenir",
+    "category_label": "1 Spot, 1 Souvenir",
+    "region": "Toyama",
+    "souvenir_name": "Masu no Sushi (Pressed Trout Sushi)",
+    "japanese_label": "ますの寿司 (ますのすし)",
+    "reading_time": 5,
+    "is_limited": false,
+    "end_date": null,
+    "official_x_url": "https://x.com/search?q=%E3%81%BE%E3%81%99%E3%81%AE%E5%AF%BF%E5%8F%B8&src=typed_query",
+    "official_x_label": "See real Masu no Sushi photos & posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.toyamakan.jp/",
+    "carry_home_check": {
+      "shelf_life": "1 to 2 days at room temperature (eat as soon as possible for the best rice texture)",
+      "carry_on_customs": "Safe for carry-on luggage as a food item, but consume quickly. Check destination agriculture regulations for raw or cured fish.",
+      "allergens_diet": "Contains fish (trout), rice vinegar, and sugar. Gluten-free by nature, but check specific brand labels for soy sauce derivatives or additives. Not vegetarian.",
+      "where_to_buy": "Toyama Station ekiben kiosks, dedicated historic sweet and sushi shops across Toyama city, and select department store depachika in major Japanese hubs.",
+      "price_range": "¥1,800 – ¥2,500 ($12.00 – $17.00 USD)"
+    },
+    "recommended_tour": {
+      "title": "Toyama Bay & Historic Town Walking Tour",
+      "description": "Explore Toyama's coastal food culture and historic canal districts with a knowledgeable local guide.",
+      "provider": "GetYourGuide",
+      "cta_label": "Explore Toyama Tours",
+      "search_query": "Toyama cultural walking tour food"
+    },
+    "x_post_text": "Unwrapping a round wooden box of Toyama's Masu no Sushi is half the magic. The fragrant bamboo leaves peel back to reveal bright pink trout pressed over seasoned vinegared rice.",
+    "x_reply_text": "I jotted down the history of this gorgeous 300-year-old railway bento tradition over on the notebook.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Wooden Round Box Waiting at Toyama Station\n\nIf you happen to step off the Hokuriku Shinkansen at Toyama Station around lunchtime, you will likely notice locals and seasoned travelers making a beeline for the station kiosks carrying neat, flat circular packages tied securely with bamboo string.\n\nOpening one of these packages feels less like unwrapping a meal and more like unboxing a cherished gift. Inside a shallow, round wooden container (called a *wappa*) lie fresh bamboo leaves, tied tightly to keep everything secure. When you gently untie the string and peel back the leaves, a stunning mosaic appears: deep coral-pink slices of cured trout pressed impeccably over glistening, vinegared short-grain rice.\n\nThis is **Masu no Sushi** (ますの寿司), Toyama’s most iconic culinary treasure. It is a regional *ekiben* (station bento) with roots stretching back to the early 18th century, and it remains one of the most distinctive portable delicacies in all of Japan.\n\n## A Gift Fit for a Shogunate Lord\n\nThe history of Masu no Sushi dates back to 1717, during the Edo period. A local samurai and retainer of the Maeda clan, Nakagawaataemon, decided to present a local delicacy to the reigning Shogun, Tokugawa Yoshimune. He combined fresh trout caught from the torrential Jinzu River with sweet vinegared rice, pressing it firmly inside bamboo leaves and wooden molds.\n\nThe Shogun was reportedly so captivated by the rich flavor, preservative qualities, and aesthetic beauty of the sushi that it instantly cemented Toyama’s reputation for exceptional river fish preparation. Long before refrigeration existed, the combination of vinegar, salt, and the natural antibacterial properties of bamboo leaves allowed the fish to keep safely during the multi-day journey across mountain passes to Edo (modern-day Tokyo).\n\n## The Craft Behind the Press\n\nUnlike standard nigiri sushi that is shaped by hand to be eaten immediately, Masu no Sushi relies on architectural patience. Artisans layer cured, salted trout—often seasoned with a touch of vinegar and kelp essence—at the bottom of a cedar wood mold. They then pack seasoned rice tightly on top, folding the bamboo leaves over the stack before placing a heavy wooden lid and a heavy stone weight on top.\n\nThis pressing process takes hours, fusing the fish and rice into a cohesive, sliceable round cake. When you cut it with a sharp knife into neat wedges (much like a pie), the rice remains dense yet tender, and the trout imparts a rich, savory depth that pairs wonderfully with green tea or a crisp glass of local Toyama sake.\n\n> **Sora's Field Note:** \n> Don't throw away the wooden box or the bamboo leaves immediately after eating! Many travelers rinse the fragrant cedar container and use it back home as a small trinket tray or jewelry dish. The faint, sweet aroma of cedar lingers for weeks, bringing a quiet corner of Toyama right to your desk.\n\n## Packing It Home: Practical Tips for Travelers\n\nBecause Masu no Sushi is made with fresh ingredients and no heavy chemical preservatives, its shelf life is short—typically just one to two days at room temperature. \n\n* **Where to buy:** Pick yours up directly at Toyama Station or historic shops like *Minamotoya* (源) before boarding your departing train.\n* **Customs note:** Since the trout is cured and cooked through the pressing and acid-curing process, it is generally permitted for carry-on consumption, but always check your home country's specific customs regulations regarding fresh or cured seafood products.\n* **Eating tip:** Most boxes come with a small plastic knife tucked inside the lid. Cut the pie-like rounds right in your hotel room or on the train while watching the misty Toyama countryside roll past your window.",
+    "image": "/assets/art_toyama-masu-no-sushi-trout-sushi.jpg"
+  },
+  {
     "id": "matsue-fuyubotaru-sweets",
     "slug": "matsue-fuyubotaru-sweets",
     "title": "Matsue's Fuyubotaru: The Winter Firefly Sweet That Recreates Snow and Light",
