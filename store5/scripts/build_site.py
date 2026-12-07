@@ -37,18 +37,18 @@ SITE_DESCRIPTION = (
 # Can be overridden via env var STORE5_SITE_URL when attaching any lilipatstep custom domain
 SITE_URL = os.environ.get("STORE5_SITE_URL", "https://sora.lilipat-cosme-bayarts.com").rstrip("/")
 
-# Affiliate Partner IDs (Leave empty until approved; automatically falls back to clean search links)
-VIATOR_PID = os.environ.get("STORE5_VIATOR_PID", "")
-GYG_PARTNER_ID = os.environ.get("STORE5_GYG_PARTNER_ID", "")
+# Approved Travelpayouts Partner Brands (auto-monetized via Travelpayouts Drive Switch Links)
 KLOOK_AID = os.environ.get("STORE5_KLOOK_AID", "")
 AIRALO_URL = os.environ.get("STORE5_AIRALO_URL", "https://www.airalo.com/japan-esim")
-UBIGI_URL = os.environ.get("STORE5_UBIGI_URL", "https://cellulardata.ubigi.com/rates-and-coverage/japan-data-plans/")
+YESIM_URL = os.environ.get("STORE5_YESIM_URL", "https://yesim.app/country/japan/")
+WELCOME_PICKUPS_URL = os.environ.get("STORE5_WELCOME_PICKUPS_URL", "https://www.welcomepickups.com/tokyo/")
 
 # View Ads (Google AdSense / Mediavine ready)
 ADSENSE_CLIENT_ID = os.environ.get("STORE5_ADSENSE_CLIENT_ID", "ca-pub-3133098627249534")
 X_HANDLE = os.environ.get("STORE5_X_HANDLE", "@SoraJapanNote")
+THREADS_URL = os.environ.get("STORE5_THREADS_URL", "https://www.threads.com/@sorajapannote")
 
-# Travelpayouts Drive (Auto-monetizes Viator, GetYourGuide, Klook, Airalo, etc. across every page)
+# Travelpayouts Drive (Auto-monetizes approved Klook, Airalo, Yesim, Tiqets, Welcome Pickups, etc. across every page)
 TRAVELPAYOUTS_DRIVE_SCRIPT = """<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
@@ -61,21 +61,14 @@ TRAVELPAYOUTS_DRIVE_SCRIPT = """<script nowprocket data-noptimize="1" data-cfasy
 
 
 def build_tour_links(search_query: str) -> dict:
-    """Build Viator / GetYourGuide / Klook links (with affiliate IDs once configured)."""
+    """Build approved Travelpayouts tour/ticket links (Klook primary + Tiqets secondary)."""
     q = urllib.parse.quote_plus(search_query)
-    viator = f"https://www.viator.com/searchResults/all?text={q}"
-    if VIATOR_PID:
-        viator += f"&pid={urllib.parse.quote_plus(VIATOR_PID)}&mcid=42383&medium=link"
-
-    gyg = f"https://www.getyourguide.com/s/?q={q}"
-    if GYG_PARTNER_ID:
-        gyg += f"&partner_id={urllib.parse.quote_plus(GYG_PARTNER_ID)}"
-
     klook = f"https://www.klook.com/en-US/search/result/?query={q}"
     if KLOOK_AID:
         klook += f"&aid={urllib.parse.quote_plus(KLOOK_AID)}"
 
-    return {"viator": viator, "gyg": gyg, "klook": klook}
+    tiqets = f"https://www.tiqets.com/en/search/?q={q}"
+    return {"klook": klook, "tiqets": tiqets}
 
 
 ADSENSE_SLOT_ID = os.environ.get("STORE5_ADSENSE_SLOT_ID", "")
@@ -1563,10 +1556,10 @@ def build_index(articles: list, today_str: str):
           <div class="essential-card">
             <span class="essential-label">Experiences &amp; Guided Tours</span>
             <h3>Book Local Food &amp; Craft Alley Tours</h3>
-            <p>Skip tourist traps in Kyoto, Asakusa, and Shinjuku with English-speaking local guides who explain the real stories behind every dish and shop.</p>
+            <p>Skip tourist traps in Kyoto, Asakusa, and Shinjuku with English-speaking local guides, attraction tickets, and regional passes.</p>
             <div class="aff-links">
-              <a href="{html.escape(tour_links['viator'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Viator Japan ↗</a>
-              <a href="{html.escape(tour_links['gyg'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">GetYourGuide ↗</a>
+              <a href="{html.escape(tour_links['klook'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Explore Klook Japan ↗</a>
+              <a href="{html.escape(tour_links['tiqets'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Tiqets Museums &amp; Tickets ↗</a>
             </div>
           </div>
           <div class="essential-card">
@@ -1574,16 +1567,17 @@ def build_index(articles: list, today_str: str):
             <h3>Japan Travel eSIM (No Pocket Wi-Fi)</h3>
             <p>You'll need reliable data to translate konbini ingredient labels, navigate backstreet flagship shops, and check train platforms the moment you land.</p>
             <div class="aff-links">
-              <a href="{html.escape(AIRALO_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Airalo Japan eSIM ↗</a>
-              <a href="{html.escape(UBIGI_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">Ubigi eSIM ↗</a>
+              <a href="{html.escape(AIRALO_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Airalo Japan eSIM ↗</a>
+              <a href="{html.escape(YESIM_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Yesim Japan eSIM ↗</a>
             </div>
           </div>
           <div class="essential-card">
-            <span class="essential-label">Tickets &amp; Shinkansen</span>
-            <h3>Pre-Book High-Demand Passes</h3>
-            <p>Major Tokyo and Kyoto attractions now sell out weeks ahead. Compare bundled tickets, airport transfers, and regional passes in one place.</p>
+            <span class="essential-label">Airport Transfers &amp; Rail</span>
+            <h3>Smooth Arrivals &amp; Shinkansen Passes</h3>
+            <p>Landing at Haneda, Narita, or Kansai with luggage? Pre-book private English-speaking airport pickups or regional rail passes ahead of time.</p>
             <div class="aff-links">
-              <a href="{html.escape(tour_links['klook'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Explore Klook Japan ↗</a>
+              <a href="{html.escape(WELCOME_PICKUPS_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Welcome Pickups Transfer ↗</a>
+              <a href="{html.escape(tour_links['klook'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">Klook Rail &amp; Passes ↗</a>
             </div>
           </div>
         </div>
@@ -1603,6 +1597,7 @@ def build_index(articles: list, today_str: str):
             </p>
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
               <a href="https://x.com/SoraJapanNote" target="_blank" rel="noopener noreferrer" class="btn-x">𝕏 Follow @SoraJapanNote ↗</a>
+              <a href="{html.escape(THREADS_URL)}" target="_blank" rel="noopener noreferrer" class="btn-outline">🧵 Follow on Threads ↗</a>
               <a href="/about/" class="card-read-more">Read our Editorial &amp; Sketch Policy &rarr;</a>
             </div>
           </div>
@@ -1776,9 +1771,8 @@ def build_article_page(art: dict, all_articles: list, today_str: str):
             <h3>{html.escape(tour.get('title', 'Explore Guided Local Tours'))}</h3>
             <p>{html.escape(tour.get('description', 'Discover hidden local shops and cultural insights with an English-speaking guide.'))}</p>
             <div class="aff-links">
-              <a href="{html.escape(tour_links['viator'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">{html.escape(tour.get('cta_label', 'Check Tours on Viator'))} (Viator) ↗</a>
-              <a href="{html.escape(tour_links['gyg'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">GetYourGuide ↗</a>
-              <a href="{html.escape(tour_links['klook'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">Klook ↗</a>
+              <a href="{html.escape(tour_links['klook'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">{html.escape(tour.get('cta_label', 'Check Experiences & Tickets'))} (Klook) ↗</a>
+              <a href="{html.escape(tour_links['tiqets'])}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Tiqets Tickets ↗</a>
             </div>
           </div>
 
@@ -1787,8 +1781,8 @@ def build_article_page(art: dict, all_articles: list, today_str: str):
             <h3>Find Flagship Shops &amp; Translate Labels</h3>
             <p>Install a Japan eSIM before you board so Google Maps and camera translation work the second you step off the plane.</p>
             <div class="aff-links">
-              <a href="{html.escape(AIRALO_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Airalo Japan eSIM ↗</a>
-              <a href="{html.escape(UBIGI_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-outline">Ubigi eSIM ↗</a>
+              <a href="{html.escape(AIRALO_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff">Airalo Japan eSIM ↗</a>
+              <a href="{html.escape(YESIM_URL)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-aff-alt">Yesim Japan eSIM ↗</a>
             </div>
           </div>
         </section>
@@ -1802,6 +1796,7 @@ def build_article_page(art: dict, all_articles: list, today_str: str):
             </p>
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
               <a href="https://x.com/SoraJapanNote" target="_blank" rel="noopener noreferrer" class="btn-x">𝕏 Follow @SoraJapanNote ↗</a>
+              <a href="{html.escape(THREADS_URL)}" target="_blank" rel="noopener noreferrer" class="btn-outline">🧵 Threads ↗</a>
               <a href="/about/" class="card-read-more">About Sora's Editorial Rules &rarr;</a>
             </div>
           </div>
