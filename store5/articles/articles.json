@@ -1,5 +1,47 @@
 [
   {
+    "id": "konbini-winter-bake-sweet-potato-pastry",
+    "slug": "konbini-winter-bake-sweet-potato-pastry",
+    "title": "Japan’s Winter Konbini Roasted Sweet Potato Pastries",
+    "subtitle": "Why Japan's convenience store pastry shelves transform every December with buttery, baked sweet potato treats.",
+    "summary": "Discover Japan's limited winter konbini roasted sweet potato pastries (yaki-imo) hitting convenience store shelves every December. Shelf life, allergens & tasting notes.",
+    "date": "2026-12-07",
+    "verified_date": "2026-12-07",
+    "slot": "slot_manual",
+    "category": "konbini",
+    "category_label": "Konbini & Seasonal",
+    "region": "Nationwide (Japan)",
+    "souvenir_name": "Konbini Roasted Sweet Potato Pastry",
+    "japanese_label": "焼き芋パイ (やきいもぱい)",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-02-20",
+    "official_x_url": "https://x.com/search?q=%E3%83%%E3%83%91%E3%82%A4%20%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B&src=typed_query",
+    "official_x_label": "See real konbini sweet potato pastry posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.japan.travel/en/",
+    "carry_home_check": {
+      "shelf_life": "2 to 4 days if purchased fresh from the chilled or bakery shelf; sealed packaged versions last up to 30 days.",
+      "carry_on_customs": "Safe for carry-on luggage. Fresh dairy or custard fillings require refrigeration, while commercially sealed baked goods easily clear international agricultural customs.",
+      "allergens_diet": "Contains wheat, dairy (butter/milk), eggs, and soybeans. Not vegetarian-friendly if lard is used in the pastry crust (check labels for 豚脂 - tonshi).",
+      "where_to_buy": "Any major nationwide Japanese convenience store chain including Lawson, FamilyMart, and 7-Eleven, located near the bakery or dessert aisle.",
+      "price_range": "¥160 – ¥240 ($1.10 – $1.60 USD)"
+    },
+    "recommended_tour": {
+      "title": "Tokyo Evening Convenience Store & Food Culture Walking Tour",
+      "description": "Join a local food enthusiast to explore hidden neighborhood konbini treasures, limited seasonal bento drops, and late-night sweet treats.",
+      "provider": "GetYourGuide",
+      "cta_label": "Explore Konbini Culture",
+      "search_query": "Tokyo convenience store food walking tour"
+    },
+    "x_post_text": "Stepped into a local Lawson on a freezing Tokyo evening and found the winter sweet potato pastries back on the shelf. That buttery crust and smooth paste combination is pure comfort.",
+    "x_reply_text": "I jotted down what makes these December-only konbini bakery drops so special in my notebook.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Midnight Konbini Ritual\n\nThere is a very specific kind of quiet that descends upon Tokyo side streets on a biting December night. The air turns crisp enough to see your breath, and the amber glow of a convenience store sign feels less like a corporate beacon and more like a small hearth. Walking past the glass automatic doors, the very first thing that hits you isn't the hum of the refrigeration units, but the warm, toasted aroma rising from the bakery display.\n\nEvery December, without fail, the standard lineup of melon bread and custard pastries shifts to make room for one of Japan’s favorite winter obsessions: the *yaki-imo* (roasted sweet potato) inspired pastry. These aren't just novelty items whipped up for tourists; they represent a deep cultural fondness for street-corner roasted sweet potatoes translated into the quick, accessible format of the modern konbini.\n\n## Reading the Labels: What to Look For\n\nWhen you scan the bakery rack next to the register, you will usually see terms like *Anno-imo* (安納芋) or *Beni-haruka* (紅はるか) stamped across the packaging. These are distinct cultivars of Japanese sweet potatoes renowned for their high sugar content, deep orange flesh, and silky texture when baked.\n\nLook for the characters **焼き芋パイ** (*yaki-imo pai*) or **スイートポテトデニッシュ** (*suīto poteto denisshu*). The best versions feature multiple layers of buttery, flaky pastry wrapped around a dense, naturally sweet potato paste that has been roasted just enough to caramelize the edges.\n\n> **Sora's Field Note:**\n> If you want the ultimate konbini experience, buy your sweet potato pastry and ask the clerk to warm it up in the microwave for fifteen seconds. The butter inside the pastry layers melts slightly, and the sweet potato filling turns into something resembling molten autumn sunlight.\n\n## A Quick Guide for Travelers\n\nNavigating konbini shelves can sometimes feel intimidating if you cannot read kanji, but a few quick tips make all the difference:\n\n- **Where they live:** You will find these pastries either on the center-aisle bakery shelves (常温 - room temperature) or right beside the chilled dessert cases. \n- **Dietary checks:** Most pastry doughs contain wheat flour, butter, and eggs. If you are avoiding dairy or eggs, check the ingredient list for 乳成分 (*nyū-seibun* - dairy) and 卵 (*tamago* - egg). Vegetarians should note that some commercial pastry shortenings occasionally use animal fats.\n- **Shelf life:** Unlike traditional wagashi meant to be eaten the same day, individually wrapped konbini pastries usually keep for a couple of weeks, making them surprisingly resilient souvenirs to pack into your suitcase before heading home from Narita or Haneda.\n\nNext time you find yourself wandering a Japanese neighborhood past nine o'clock at night, skip the chain coffee shop. Duck into a bright konbini, look for the golden-brown pastry with the sweet potato illustration, and taste how Japan turns the coldest month of the year into a quiet, edible comfort.",
+    "image": "/assets/art_konbini-winter-bake-sweet-potato-pastry.jpg"
+  },
+  {
     "id": "toyama-masu-no-sushi-trout-sushi",
     "slug": "toyama-masu-no-sushi-trout-sushi",
     "title": "Toyama's Masu no Sushi: The Pressed Trout Sushi Wrapped in Bamboo",
