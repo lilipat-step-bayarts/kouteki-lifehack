@@ -161,6 +161,44 @@ CURATED_BACKUP_POOL = [
         },
         "x_post_text": "Quick Japan travel check: Should you clap your hands when praying? ⛩️🙏\n\n✅ Shinto Shrine (Torii gate): Bow twice, clap twice, bow once\n❌ Buddhist Temple (Incense burner): Bow silently—NO clapping!\n\nOne tiny detail locals deeply respect.\n\n#JapanTravel",
         "content": "## The 3-Second Visual Test: Shrine vs. Temple\n\nEven seasoned travelers mix up Japan's **Shinto Shrines (*Jinja*)** and **Buddhist Temples (*Otera*)**. Look at the entrance for three seconds and you will always know:\n\n- **Shinto Shrine (*Jinja*):** Marked by a **Torii gate** (often vermilion red or stone) and thick twisted ropes (*shimenawa*) with zigzag white paper.\n- **Buddhist Temple (*Otera*):** Marked by a grand wooden roofed gate (*Sanmon*), a large **incense burner** in the courtyard, and Buddha statues.\n\n---\n\n## The Prayer Rule: Clap Only at Shrines!\n\n- **At a Shinto Shrine:** Gently toss a coin (a ¥5 coin is lucky because *go-en* means \"good connection\"), **bow deeply twice, clap twice, make your quiet wish, and bow once more**.\n- **At a Buddhist Temple:** Toss a coin, place your palms together quietly in front of your chest, bow respectfully, and **do NOT clap**.\n\n---\n\n## 2 Bonus Etiquette Wins Locals Love\n\n1. **Walk along the edges of the shrine path:** The very center of the path (*seichu*) is considered the pathway of the gods (*kami*). Walking slightly left or right shows quiet awareness.\n2. **Water purification (*Temizuya*):** Pour water from the ladle into your cupped left hand to rinse your mouth—**never touch the wooden ladle directly to your lips!**"
+    },
+    {
+        "id": "japan-commuter-train-escalator-unwritten-rules",
+        "slug": "japan-commuter-train-and-escalator-unwritten-rules",
+        "title": "Japan's Unwritten Train & Escalator Rules: The Quiet Choreography Nobody Tells Tourists",
+        "subtitle": "None of it is written in law—yet lining up on floor marks, stepping aside for exiting riders, and knowing which side of the escalator to stand on makes Japan effortless.",
+        "summary": "From queuing in two neat lines on train platforms and stepping off at the doors to Tokyo vs. Osaka escalator lanes, learn Japan's unwritten everyday transit rules locals follow automatically.",
+        "category": "etiquette",
+        "category_label": "Etiquette & Insider",
+        "sub_theme": "unwritten_rules",
+        "region": "Nationwide (Tokyo & Osaka)",
+        "souvenir_name": "Commuter Train & Escalator Unwritten Rules",
+        "japanese_label": "整列乗車・降車優先・エスカレーターの暗黙ルール",
+        "reading_time": 5,
+        "image": "/assets/sora_hero.jpg",
+        "is_limited": False,
+        "end_date": None,
+        "official_x_url": "https://x.com/search?q=japan%20train%20escalator%20etiquette&src=typed_query",
+        "official_x_label": "See real Japan train etiquette discussions on X",
+        "official_x_embed_url": None,
+        "official_site_url": "https://www.japan.travel/en/plan/getting-around/trains/",
+        "carry_home_check": {
+            "shelf_life": "Timeless everyday cultural habit across all Japanese cities.",
+            "carry_on_customs": "Wear backpacks on your front or place them on overhead racks during busy commuter hours.",
+            "allergens_diet": "Avoid eating strong-smelling food or taking voice calls on regular city commuter trains (Shinkansen eating is fine).",
+            "where_to_buy": "Applies at JR, Tokyo Metro, Osaka Metro, and regional stations nationwide.",
+            "price_range": "Free — earns instant warmth and quiet respect from locals"
+        },
+        "recommended_tour": {
+            "title": "Tokyo Local Neighborhoods & Subway Orientation Walking Tour",
+            "description": "Get comfortable navigating Tokyo's rail network, IC cards, and neighborhood backstreets with a friendly English-speaking local guide.",
+            "provider": "Klook / Tiqets",
+            "cta_label": "Explore Tokyo Local Walking Tours",
+            "search_query": "Tokyo local neighborhood walking tour"
+        },
+        "x_post_text": "One thing nobody puts in Japan guidebooks: when a train stops and you're standing by the door, locals briefly step OFF onto the platform to clear a path for people exiting, then hop right back on.\n\nNot a law—just quiet teamwork that keeps Tokyo moving.\n\n#JapanTravel",
+        "x_reply_text": "I jotted down the unspoken train boarding and Tokyo-vs-Osaka escalator rules I wish someone had told me on day one:",
+        "content": "## Nobody Will Yell at You—But Everyone Notices the Rhythm\n\nOn my first Monday morning at Shinjuku Station, I stood slightly off to the side of the platform doors, proud of myself for waiting patiently. When the silver commuter train slid to a halt, I expected a scramble. Instead, the crowd parted like water. People waited in two crisp lines, nobody moved forward until the very last passenger stepped off, and two commuters standing right inside the doorway actually stepped *out* onto the platform to clear the lane, then hopped straight back in.\n\nNone of this is written in Japanese law. There are no fines, and locals will almost never scold a confused visitor. Yet these quiet, unwritten habits are the secret reason millions of people flow through Tokyo and Osaka every hour without chaos.\n\n---\n\n## 1. The Platform Line: Follow the Painted Floor Triangles\n\nLook down before you stop on a Japanese train platform. Almost every door position has painted lines, triangles, or colored strips showing **where to queue in two or three neat rows**—leaving the center directly in front of the sliding doors completely open.\n\n- **Wait to the left or right of the doors**, never dead center.\n- **Let everyone exit first (*kousha yusen* / 降車優先):** Wait until the last person has stepped onto the platform before you move inside.\n\n## 2. The Doorway Step-Off Shuffle\n\nIf the train fills up and you end up standing right beside the doors, don't press your back against the glass and force exiting riders to squeeze past your suitcase. At a busy stop, simply **step onto the platform for three seconds**, stand flush beside the doorframe so the path is wide open, and step right back on once everyone is off. Locals do this automatically—and when a visitor does it, you can almost feel the collective relief.\n\n> **Sora's Field Note:** Wearing a large backpack on a crowded train? Swing it onto your **front** (*mae-dakko*) or pop it on the overhead luggage rack. It instantly saves two people behind you from getting bumped every time the train brakes.\n\n## 3. Escalators: Tokyo Left vs. Osaka Right (and the New Rule)\n\nJapan's most famous unwritten regional divide happens on escalators:\n\n- **Tokyo & Eastern Japan (Kanto):** Stand on the **left**, leaving the right lane open for hurried walkers.\n- **Osaka & parts of Kansai:** Stand on the **right**, leaving the left lane open.\n- **Kyoto & mixed hubs:** Watch the three people ahead of you and mirror whichever side they stand on!\n\nOne modern nuance worth knowing: Japanese rail companies and municipalities have increasingly been campaigning for **\"Stand still on both sides\" (*arukazu niretsu*)** for safety—so if you see signs asking everyone not to walk on the escalator, standing safely in place is completely right.\n\nOnce you spot this quiet choreography, riding Japan's trains stops feeling intimidating and starts feeling like being part of a remarkably kind, synchronized city."
     }
 ]
 
@@ -183,7 +221,9 @@ def choose_next_category(articles: list, now_jst: datetime) -> str:
     """
     Strategic editorial mix:
       - Tuesday JST: prioritize Konbini & Seasonal Snacks (Japan's weekly konbini launch day!)
-      - Otherwise balance ~60% souvenir, ~20% konbini, ~20% etiquette
+      - ~1 in every 10 articles (~10%): dedicated 'etiquette_unwritten' (unwritten everyday Japanese rules
+        like train queuing/exiting-first, escalator lanes, cashier trays, elevator button etiquette, etc.)
+      - Otherwise balance ~60% souvenir, ~20% konbini, ~20% etiquette (including unwritten rules)
     """
     if now_jst.weekday() == 1:  # Tuesday
         recent_konbini = any(
@@ -192,6 +232,12 @@ def choose_next_category(articles: list, now_jst: datetime) -> str:
         )
         if not recent_konbini:
             return "konbini"
+
+    # Guarantee ~1 in every 10 articles is a dedicated "Japan's Unwritten Everyday Rules" piece
+    recent_window = articles[:9]
+    has_recent_unwritten = any(a.get("sub_theme") == "unwritten_rules" for a in recent_window)
+    if not has_recent_unwritten:
+        return "etiquette_unwritten"
 
     counts = {"souvenir": 0, "konbini": 0, "etiquette": 0}
     for a in articles:
@@ -299,8 +345,22 @@ def generate_article_with_gemini(existing_articles: list, target_category: str, 
             "Write a super engaging, empathetic 'Real Japanese Etiquette & Insider Culture' article answering a real pain point foreign travelers face in Japan "
             "(not already covered below—e.g. onsen tattoo & bathing rules, cashless vs cash-only ramen ticket machines, bowing & tipping myths, taxi automatic doors & luggage, quiet restaurant reservations, tax-free shopping sealed-bag rules, coin lockers & luggage forwarding)."
         ),
+        "etiquette_unwritten": (
+            "Write a warm, eye-opening 'Japan's Unwritten Everyday Rules' article about subtle unspoken habits that are NOT written in law, "
+            "yet Japanese locals follow automatically and foreign visitors rarely realize until someone kindly explains them. "
+            "Pick ONE focused, concrete everyday theme NOT already covered below—prioritizing high-impact daily situations such as: "
+            "(1) Commuter train & platform unspoken choreography (lining up along floor triangles, ALWAYS letting exiting passengers step off first / 降車優先, temporarily stepping off onto the platform if standing near the doorway so others can exit smoothly, swinging backpacks to your front, quiet cars & no phone calls), "
+            "(2) Escalator standing/passing lane culture (Tokyo/Kanto stand left vs. Osaka/Kansai stand right, plus the modern railway safety push for standing still on both sides / 歩かず2列), "
+            "(3) Cashier & convenience store unspoken flow (fork-line queuing, placing cash/cards on the small tray カルトン instead of hand-to-hand, holding bags ready), "
+            "(4) Elevator 'button captain' etiquette (standing by the panel to hold Open for everyone to exit first), "
+            "(5) Rainy-day umbrella etiquette (tilting umbrellas outward when passing on narrow sidewalks / 傘かしげ, slipping wet umbrellas into entrance plastic sleeves), "
+            "(6) Eating-while-walking (歩き食べ) unspoken norm (eating beside the stall/bench and returning wrappers to the shop rather than strolling through crowds), "
+            "(7) Cafe & food-court seat-saving culture (reserving a table with a small item before ordering, returning trays cleanly). "
+            "Tone must be warm, empathetic, and zero-preaching—make readers feel like a kind Japanese friend just unlocked a superpower for their trip."
+        ),
     }[target_category]
 
+    public_category = "etiquette" if target_category == "etiquette_unwritten" else target_category
     cat_label_map = {
         "souvenir": "1 Spot, 1 Souvenir",
         "konbini": "Konbini & Seasonal",
@@ -322,7 +382,7 @@ def generate_article_with_gemini(existing_articles: list, target_category: str, 
 You write like a real human friend who actually walks down side streets, chats with shopkeepers, and jots down small discoveries in a notebook — NEVER like an AI listicle, clickbait marketer, or corporate press release.
 
 TODAY (JST): {TODAY_STR} ({month_name})
-TARGET CATEGORY: {target_category} ({cat_label_map[target_category]})
+TARGET CATEGORY: {public_category} ({cat_label_map[public_category]}){" — Special 1-in-10 Series: Japan's Unwritten Everyday Rules" if target_category == "etiquette_unwritten" else ""}
 
 TASK:
 {cat_instruction}
@@ -344,7 +404,7 @@ STRICT EDITORIAL, ANTI-DUPLICATION & HUMAN-VOICE RULES:
    - `x_post_text`: Write like a real human traveler sharing one surprising, warm observation on X (110–210 chars, NO URLs inside, NO clickbait like "WAIT—YOU WON'T BELIEVE", MAX 1 natural hashtag like `#JapanTravel` or even 0 hashtags). Vary your style naturally (short anecdote, gentle question, honest cultural detail).
    - `x_reply_text`: Natural 1-sentence human follow-up leading into the article link (NO repetitive "Read the full guide here 👇" boilerplate; vary it naturally).
 5. UNIQUE VISUAL PROMPT:
-   - Provide `image_prompt`: a concrete English scene prompt (Japanese anime/Ghibli-style travel art, zero text, zero logos, zero trademarks) AND `wikimedia_query`: a 2–4 word English search term for real authentic Japan photography (e.g. `Nara Kakinohazushi sushi`, `Uji matcha tea shop Kyoto`).
+   - Provide `image_prompt`: a concrete English scene prompt (Japanese anime/Ghibli-style travel art, zero text, zero logos, zero trademarks) AND `wikimedia_query`: a 2–4 word English search term for real authentic Japan photography (e.g. `Nara Kakinohazushi sushi`, `Tokyo train platform commuters`).
 
 Return ONLY a single valid JSON object matching this schema:
 {{
@@ -352,16 +412,17 @@ Return ONLY a single valid JSON object matching this schema:
   "title": "Warm Editorial Headline (50–80 chars, no clickbait)",
   "subtitle": "Natural 1-sentence deck (85–140 chars)",
   "summary": "SEO meta description (120–160 chars)",
-  "category": "{target_category}",
-  "category_label": "{cat_label_map[target_category]}",
+  "category": "{public_category}",
+  "category_label": "{cat_label_map[public_category]}",
+  "sub_theme": "{("unwritten_rules" if target_category == "etiquette_unwritten" else "")}",
   "region": "Prefecture or City (e.g. Nara, Nagasaki, Uji (Kyoto), Nationwide (Japan))",
   "souvenir_name": "Short clear name of the souvenir / topic",
   "japanese_label": "Japanese characters + hiragana reading (e.g. 柿の葉寿司 (かきのはずし))",
   "reading_time": 5,
   "image_prompt": "Warm Studio Ghibli inspired Japanese anime background illustration of [exact scene], sunlit, hand-painted, no text, no logos, no watermarks",
   "wikimedia_query": "2-4 word clean English Wikimedia search term for this exact Japanese place or item",
-  "is_limited": {str(target_category == 'konbini').lower()},
-  "end_date": "{(NOW_JST + timedelta(days=75)).strftime('%Y-%m-%d') if target_category == 'konbini' else ''}",
+  "is_limited": {str(public_category == 'konbini').lower()},
+  "end_date": "{(NOW_JST + timedelta(days=75)).strftime('%Y-%m-%d') if public_category == 'konbini' else ''}",
   "official_x_url": "https://x.com/search?q=...",
   "official_x_label": "See real [Topic] photos & posts on X",
   "official_site_url": "https://www.japan.travel/en/",
@@ -375,9 +436,9 @@ Return ONLY a single valid JSON object matching this schema:
   "recommended_tour": {{
     "title": "Relevant guided local experience title for this region/topic",
     "description": "1–2 sentences explaining why a local English guide elevates this experience",
-    "provider": "Viator / GetYourGuide / Klook",
+    "provider": "Klook / Tiqets",
     "cta_label": "Short CTA button text",
-    "search_query": "Clean English search query for Viator/GYG/Klook (e.g. Nara deer park cultural walking tour)"
+    "search_query": "Clean English search query for Klook (e.g. Tokyo local neighborhood walking tour)"
   }},
   "x_post_text": "Warm, genuinely human English X post without URL (110–210 chars, 0–1 hashtag)",
   "x_reply_text": "Natural 1-sentence human note before the URL",
@@ -773,6 +834,12 @@ def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str
     threads_post = re.sub(r"https?://\S+", "", str(raw.get("threads_post_text") or "")).strip()
     threads_reply = re.sub(r"https?://\S+", "", str(raw.get("threads_reply_text") or "")).strip()
 
+    raw_cat = str(raw.get("category") or "souvenir").strip()
+    sub_theme = str(raw.get("sub_theme") or "").strip()
+    if raw_cat == "etiquette_unwritten":
+        raw_cat = "etiquette"
+        sub_theme = "unwritten_rules"
+
     base_candidate = {
         "id": raw.get("id") or slug,
         "slug": slug,
@@ -782,8 +849,8 @@ def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str
         "date": TODAY_STR,
         "verified_date": TODAY_STR,
         "slot": slot,
-        "category": raw.get("category", "souvenir"),
-        "category_label": raw.get("category_label", "1 Spot, 1 Souvenir"),
+        "category": raw_cat,
+        "category_label": raw.get("category_label") or ("Etiquette & Insider" if raw_cat == "etiquette" else "1 Spot, 1 Souvenir"),
         "region": str(raw.get("region", "Japan")).strip(),
         "souvenir_name": str(raw.get("souvenir_name", "")).strip(),
         "japanese_label": str(raw.get("japanese_label", "")).strip(),
@@ -804,6 +871,8 @@ def sanitize_article(raw: dict, slot: str, existing_articles: list, api_key: str
         "threads_reply_text": threads_reply,
         "content": str(raw.get("content", "")).strip(),
     }
+    if sub_theme:
+        base_candidate["sub_theme"] = sub_theme
 
     # Only generate unique image AFTER duplicate checks pass (handled in main); keep placeholder if pre-check
     if raw.get("_preserve_image") and raw.get("image"):
@@ -897,6 +966,9 @@ def main():
         for attempt in range(2):
             raw = generate_article_with_gemini(articles, target_category, GEMINI_API_KEY)
             if raw:
+                if target_category == "etiquette_unwritten":
+                    raw["category"] = "etiquette"
+                    raw["sub_theme"] = "unwritten_rules"
                 cand = sanitize_article(raw, slot, articles, GEMINI_API_KEY)
                 if not is_duplicate_article(cand, articles) and len(cand["content"]) >= 400:
                     img_path, src_url, credit = ensure_unique_article_image(cand, articles, GEMINI_API_KEY)
@@ -916,7 +988,10 @@ def main():
 
     # 2. Fallback path: Curated backup pool (only if truly unique AND gets a unique image!)
     if not added_article:
-        for item in CURATED_BACKUP_POOL:
+        ordered_pool = list(CURATED_BACKUP_POOL)
+        if target_category == "etiquette_unwritten":
+            ordered_pool.sort(key=lambda x: 0 if x.get("sub_theme") == "unwritten_rules" else 1)
+        for item in ordered_pool:
             cand = sanitize_article(item, slot, articles, GEMINI_API_KEY)
             if not is_duplicate_article(cand, articles):
                 img_path, src_url, credit = ensure_unique_article_image(cand, articles, GEMINI_API_KEY)
