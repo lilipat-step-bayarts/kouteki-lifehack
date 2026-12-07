@@ -387,19 +387,80 @@ Return ONLY a single valid JSON object matching this schema:
     return call_gemini_json(prompt, api_key)
 
 
+def _stamp_sora_mascot_on_image(out_path: str, candidate: dict) -> bool:
+    """写真/イラストを1280x720 (16:9) へ美しくトリミングし、右下にソラのキャラバッジを合成する"""
+    try:
+        from PIL import Image, ImageDraw, ImageOps
+
+        avatar_path = os.path.join(STORE5_DIR, "assets", "sora_avatar.jpg")
+        base = Image.open(out_path).convert("RGB")
+        W, H = 1280, 720
+        base = ImageOps.fit(base, (W, H), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+
+        if os.path.exists(avatar_path):
+            badge_d = 188
+            border = 8
+            av = Image.open(avatar_path).convert("RGBA")
+            av = ImageOps.fit(av, (badge_d, badge_d), method=Image.Resampling.LANCZOS)
+
+            mask = Image.new("L", (badge_d, badge_d), 0)
+            ImageDraw.Draw(mask).ellipse((0, 0, badge_d, badge_d), fill=255)
+
+            framed_size = badge_d + border * 2
+            framed = Image.new("RGBA", (framed_size, framed_size), (0, 0, 0, 0))
+            fd = ImageDraw.Draw(framed)
+            # Soft warm shadow + cream border
+            fd.ellipse((0, 0, framed_size - 1, framed_size - 1), fill=(252, 247, 236, 255), outline=(196, 86, 58, 255), width=4)
+            framed.paste(av, (border, border), mask)
+
+            base_rgba = base.convert("RGBA")
+            # Subtle dark shadow behind badge
+            shadow = Image.new("RGBA", (framed_size + 12, framed_size + 12), (0, 0, 0, 0))
+            ImageDraw.Draw(shadow).ellipse((6, 8, framed_size + 6, framed_size + 8), fill=(20, 28, 38, 95))
+            pos_x = W - framed_size - 28
+            pos_y = H - framed_size - 24
+            base_rgba.alpha_composite(shadow, (pos_x - 6, pos_y - 4))
+            base_rgba.alpha_composite(framed, (pos_x, pos_y))
+            base = base_rgba.convert("RGB")
+
+        base.save(out_path, "JPEG", quality=87, optimize=True)
+        return True
+    except Exception as e:
+        print(f"ℹ️ [Store 5] Sora badge composite skipped: {e}")
+        return False
+
+
 def _try_generate_gemini_image(image_prompt: str, out_path: str, api_key: str) -> bool:
-    """Gemini / Imagen API で記事専用のオリジナルアニメ調イラストを生成（成功時True）"""
+    """Gemini / Imagen API でソラのキャラ参照付きオリジナルアニメ調イラストを生成（成功時True）"""
     if not api_key or not image_prompt:
         return False
     import base64
 
-    # 1. Try Gemini native image output models
+    avatar_b64 = ""
+    avatar_path = os.path.join(STORE5_DIR, "assets", "sora_avatar.jpg")
+    if os.path.exists(avatar_path):
+        try:
+            with open(avatar_path, "rb") as af:
+                avatar_b64 = base64.b64encode(af.read()).decode("ascii")
+        except Exception:
+            avatar_b64 = ""
+
+    sora_prompt = (
+        f"Warm Studio Ghibli inspired Japanese anime watercolor illustration featuring ONLY ONE single cute small blue barn swallow "
+        f"bird character Sora from the reference image wearing the red scarf and small beige backpack, {image_prompt}. "
+        f"Strictly one bird only, soft hand-painted cozy lighting, 16:9 composition, no text, no brand logos, no watermarks."
+    )
+
+    # 1. Try Gemini native image output models (with Sora avatar reference)
     gemini_img_models = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]
     for model in gemini_img_models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        parts = [{"text": sora_prompt}]
+        if avatar_b64:
+            parts.append({"inlineData": {"mimeType": "image/jpeg", "data": avatar_b64}})
         payload = {
-            "contents": [{"parts": [{"text": image_prompt}]}],
-            "generationConfig": {"responseModalities": ["IMAGE"]},
+            "contents": [{"parts": parts}],
+            "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]},
         }
         req = urllib.request.Request(
             url,
@@ -417,16 +478,16 @@ def _try_generate_gemini_image(image_prompt: str, out_path: str, api_key: str) -
                         raw_bytes = base64.b64decode(inline["data"])
                         with open(out_path, "wb") as f:
                             f.write(raw_bytes)
-                        print(f"🎨 [Store 5] Unique anime illustration generated via {model}: {os.path.basename(out_path)}")
+                        print(f"🎨 [Store 5] Unique Sora anime illustration generated via {model}: {os.path.basename(out_path)}")
                         return True
         except Exception as e:
             print(f"ℹ️ [Store 5] Gemini image ({model}) unavailable: {str(e)[:100]}")
 
     # 2. Try Imagen predict endpoint
-    for im_model in ["imagen-3.0-generate-002", "imagen-4.0-generate-001"]:
+    for im_model in ["imagen-4.0-fast-generate-001", "imagen-3.0-generate-002", "imagen-4.0-generate-001"]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{im_model}:predict?key={api_key}"
         payload = {
-            "instances": [{"prompt": image_prompt}],
+            "instances": [{"prompt": sora_prompt}],
             "parameters": {"sampleCount": 1, "aspectRatio": "16:9"},
         }
         req = urllib.request.Request(
@@ -443,7 +504,7 @@ def _try_generate_gemini_image(image_prompt: str, out_path: str, api_key: str) -
                 raw_bytes = base64.b64decode(preds[0]["bytesBase64Encoded"])
                 with open(out_path, "wb") as f:
                     f.write(raw_bytes)
-                print(f"🎨 [Store 5] Unique illustration generated via {im_model}: {os.path.basename(out_path)}")
+                print(f"🎨 [Store 5] Unique Sora anime illustration generated via {im_model}: {os.path.basename(out_path)}")
                 return True
         except Exception as e:
             print(f"ℹ️ [Store 5] Imagen ({im_model}) unavailable: {str(e)[:100]}")
@@ -462,7 +523,7 @@ def _try_fetch_wikimedia_photo(query: str, out_path: str, used_sources: set) -> 
                 "generator": "search",
                 "gsrsearch": f"{query} filetype:bitmap",
                 "gsrnamespace": 6,
-                "gsrlimit": 12,
+                "gsrlimit": 15,
                 "prop": "imageinfo",
                 "iiprop": "url|size|mime|extmetadata",
                 "iiurlwidth": 1280,
@@ -478,7 +539,7 @@ def _try_fetch_wikimedia_photo(query: str, out_path: str, used_sources: set) -> 
             data = json.loads(resp.read().decode("utf-8"))
 
         pages = (data.get("query") or {}).get("pages") or {}
-        bad_words = ("logo", "map", "flag", "icon", "diagram", "svg", "coat of arms", "locator", "chart", "signature")
+        bad_words = ("logo", "map", "flag", "icon", "diagram", "svg", "coat of arms", "locator", "chart", "signature", "wiki")
         for _, page in pages.items():
             title_l = (page.get("title") or "").lower()
             if any(b in title_l for b in bad_words):
@@ -492,7 +553,7 @@ def _try_fetch_wikimedia_photo(query: str, out_path: str, used_sources: set) -> 
             h = info.get("height", 0)
             thumb_url = info.get("thumburl") or info.get("url") or ""
             orig_url = info.get("url") or thumb_url
-            if mime not in ("image/jpeg", "image/png") or w < 800 or h < 450 or w < h:
+            if mime not in ("image/jpeg", "image/png") or w < 700 or h < 420 or w < h:
                 continue
             if orig_url in used_sources or thumb_url in used_sources:
                 continue
@@ -522,32 +583,86 @@ def _try_fetch_wikimedia_photo(query: str, out_path: str, used_sources: set) -> 
     return False, "", ""
 
 
+def _build_wikimedia_queries(candidate: dict) -> list[str]:
+    """記事テーマ→地域名→カテゴリ汎用日本風景の多段階クエリで実写ヒット率をほぼ100%へ引き上げる"""
+    queries = []
+    wq = str(candidate.get("wikimedia_query") or "").strip()
+    if wq:
+        queries.append(wq)
+    region = re.sub(r"\([^)]*\)", "", str(candidate.get("region") or "")).strip()
+    souv = str(candidate.get("souvenir_name") or "").strip()
+    if region and souv:
+        queries.append(f"{region} {souv}")
+    if souv:
+        queries.append(f"Japan {souv}")
+    if region and region.lower() != "nationwide":
+        queries.append(f"{region} Japan traditional")
+
+    cat = str(candidate.get("category") or "souvenir").lower()
+    if cat == "konbini":
+        queries += ["Japanese pastry cake tea", "Japanese sweet snack matcha", "Japan bakery dessert"]
+    elif cat == "etiquette":
+        queries += ["Japanese restaurant wooden counter", "Japanese shrine torii lantern", "Kyoto traditional street"]
+    else:
+        queries += ["Japanese wagashi sweet matcha", "Japanese traditional craft pottery", "Japanese tea house garden"]
+
+    dedup = []
+    for q in queries:
+        if q and q not in dedup:
+            dedup.append(q)
+    return dedup
+
+
 def _create_bespoke_notebook_card(candidate: dict, out_path: str) -> bool:
-    """最終フォールバック：Pillowで記事固有の和紙・旅行ノート風カバーを生成（画像ループ絶対防止）"""
+    """最終フォールバック：ただのテキストカードは廃止し、水彩日本背景＋ソラキャラが大きく登場する絵本風カバーを生成"""
     try:
-        from PIL import Image, ImageDraw, ImageFont
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
         import hashlib
 
         h_int = int(hashlib.sha256(candidate["slug"].encode("utf-8")).hexdigest()[:8], 16)
         palettes = [
-            ((249, 244, 234), (42, 71, 94), (201, 93, 68)),    # indigo & vermilion
-            ((246, 247, 238), (58, 90, 64), (212, 138, 66)),   # matcha & persimmon
-            ((250, 243, 241), (109, 61, 78), (199, 125, 138)), # sakura & plum
-            ((242, 246, 249), (38, 70, 83), (42, 157, 143)),   # coastal blue & teal
-            ((251, 246, 236), (112, 66, 20), (196, 109, 59)),  # autumn cedar & gold
+            ((249, 244, 234), (32, 58, 78), (201, 93, 68)),    # indigo & vermilion
+            ((246, 247, 238), (44, 74, 52), (204, 125, 56)),   # matcha & persimmon
+            ((250, 243, 241), (95, 52, 68), (192, 108, 122)),  # sakura & plum
+            ((242, 246, 249), (32, 62, 76), (38, 138, 126)),   # coastal blue & teal
         ]
-        bg, primary, accent = palettes[h_int % len(palettes)]
+        bg_tint, primary, accent = palettes[h_int % len(palettes)]
         W, H = 1280, 720
-        img = Image.new("RGB", (W, H), bg)
+
+        # 1. 背景: sora_hero.jpg の水彩風景をソフトフォーカス＋温かい和紙オーバーレイで活用
+        hero_path = os.path.join(STORE5_DIR, "assets", "sora_hero.jpg")
+        if os.path.exists(hero_path):
+            bg_img = ImageOps.fit(Image.open(hero_path).convert("RGB"), (W, H), method=Image.Resampling.LANCZOS)
+            bg_img = bg_img.filter(ImageFilter.GaussianBlur(radius=6))
+            overlay = Image.new("RGBA", (W, H), (*bg_tint, 212))
+            img = Image.alpha_composite(bg_img.convert("RGBA"), overlay).convert("RGB")
+        else:
+            img = Image.new("RGB", (W, H), bg_tint)
+
         draw = ImageDraw.Draw(img)
+        draw.rectangle([0, 0, W, 20], fill=primary)
+        draw.rectangle([0, H - 20, W, H], fill=primary)
+        draw.rectangle([42, 42, W - 42, H - 42], outline=primary, width=3)
 
-        # Subtle Japanese decorative geometric bands & circular stamp
-        draw.rectangle([0, 0, W, 24], fill=primary)
-        draw.rectangle([0, H - 24, W, H], fill=primary)
-        draw.rectangle([48, 48, W - 48, H - 48], outline=primary, width=3)
-        draw.ellipse([W - 290, 90, W - 90, 290], outline=accent, width=5)
-        draw.ellipse([W - 275, 105, W - 105, 275], outline=accent, width=2)
+        # 2. 右側に大きくソラキャラ（sora_avatar.jpg）を丸型イラストフレームで配置
+        avatar_path = os.path.join(STORE5_DIR, "assets", "sora_avatar.jpg")
+        if os.path.exists(avatar_path):
+            av_d = 390
+            border = 12
+            av = ImageOps.fit(Image.open(avatar_path).convert("RGBA"), (av_d, av_d), method=Image.Resampling.LANCZOS)
+            mask = Image.new("L", (av_d, av_d), 0)
+            ImageDraw.Draw(mask).ellipse((0, 0, av_d, av_d), fill=255)
+            f_sz = av_d + border * 2
+            framed = Image.new("RGBA", (f_sz, f_sz), (0, 0, 0, 0))
+            ImageDraw.Draw(framed).ellipse((0, 0, f_sz - 1, f_sz - 1), fill=(255, 252, 245, 255), outline=(*accent, 255), width=6)
+            framed.paste(av, (border, border), mask)
 
+            img_rgba = img.convert("RGBA")
+            img_rgba.alpha_composite(framed, (W - f_sz - 76, (H - f_sz) // 2))
+            img = img_rgba.convert("RGB")
+            draw = ImageDraw.Draw(img)
+
+        # 3. 左側ゾーン（最大幅680px）に文字がソラと絶対に被らないよう配置
         font_paths = [
             "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -555,19 +670,18 @@ def _create_bespoke_notebook_card(candidate: dict, out_path: str) -> bool:
         f_lg = f_md = f_sm = ImageFont.load_default()
         for fp in font_paths:
             if os.path.exists(fp):
-                f_lg = ImageFont.truetype(fp, 52)
-                f_md = ImageFont.truetype(fp, 30)
-                f_sm = ImageFont.truetype(fp, 24)
+                f_lg = ImageFont.truetype(fp, 48)
+                f_md = ImageFont.truetype(fp, 28)
+                f_sm = ImageFont.truetype(fp, 23)
                 break
 
-        region = (candidate.get("region") or "Japan").upper()[:28]
-        draw.text((90, 95), f"SORA'S JAPAN NOTEBOOK  |  {region}", fill=accent, font=f_sm)
+        region = (candidate.get("region") or "Japan").upper()[:26]
+        draw.text((84, 92), f"SORA'S JAPAN NOTEBOOK  |  {region}", fill=accent, font=f_sm)
 
-        # Wrap title nicely
         words = (candidate.get("title") or candidate["slug"]).split()
         lines, cur = [], ""
         for w in words:
-            if len(cur + " " + w) <= 32:
+            if len(cur + " " + w) <= 22:
                 cur = (cur + " " + w).strip()
             else:
                 if cur:
@@ -575,25 +689,25 @@ def _create_bespoke_notebook_card(candidate: dict, out_path: str) -> bool:
                 cur = w
         if cur:
             lines.append(cur)
-        y = 220
+
+        y = 195
         for ln in lines[:4]:
-            draw.text((90, y), ln, fill=primary, font=f_lg)
-            y += 72
+            draw.text((84, y), ln, fill=primary, font=f_lg)
+            y += 68
 
-        sub = (candidate.get("souvenir_name") or candidate.get("category_label") or "")[:48]
-        draw.text((90, H - 135), f"Field Note: {sub}  ({TODAY_STR})", fill=accent, font=f_md)
-        draw.text((W - 235, 175), "JAPAN", fill=accent, font=f_md)
+        sub = (candidate.get("souvenir_name") or candidate.get("category_label") or "Field Note")[:34]
+        draw.text((84, H - 125), f"Field Note: {sub}  ({TODAY_STR})", fill=accent, font=f_md)
 
-        img.save(out_path, "JPEG", quality=90)
-        print(f"🖼️ [Store 5] Unique bespoke travel card created: {os.path.basename(out_path)}")
+        img.save(out_path, "JPEG", quality=90, optimize=True)
+        print(f"🖼️ [Store 5] Sora-illustrated notebook cover created: {os.path.basename(out_path)}")
         return True
     except Exception as e:
-        print(f"⚠️ [Store 5] Bespoke card creation failed: {e}")
+        print(f"⚠️ [Store 5] Sora notebook cover creation failed: {e}")
         return False
 
 
 def ensure_unique_article_image(candidate: dict, existing_articles: list, api_key: str) -> tuple[str, str, str]:
-    """絶対に既存記事と画像が被らないよう、記事専用のユニーク画像を生成・取得する"""
+    """絶対に既存記事と画像が被らず、かつ全記事にソラキャラ入りビジュアルを付ける"""
     assets_dir = os.path.join(STORE5_DIR, "assets")
     os.makedirs(assets_dir, exist_ok=True)
     used_images = {a.get("image") for a in existing_articles if a.get("image")}
@@ -604,26 +718,25 @@ def ensure_unique_article_image(candidate: dict, existing_articles: list, api_ke
     out_path = os.path.join(assets_dir, out_filename)
     web_path = f"/assets/{out_filename}"
 
-    # 1. Primary: Gemini / Imagen anime illustration
+    # 1. Primary: Gemini / Imagen Sora character anime illustration
     img_prompt = candidate.get("image_prompt") or (
-        f"Japanese anime travel background art style, Studio Ghibli inspired warm sunlit scene of "
-        f"{candidate.get('souvenir_name') or candidate.get('title')} in {candidate.get('region', 'Japan')}, "
-        f"hand-painted cozy aesthetic, no text, no logos, no watermarks"
+        f"warm sunlit Japanese scene of {candidate.get('souvenir_name') or candidate.get('title')} "
+        f"in {candidate.get('region', 'Japan')}"
     )
     if _try_generate_gemini_image(img_prompt, out_path, api_key):
         return web_path, "", ""
 
-    # 2. Secondary: Free Wikimedia Commons unique authentic Japan photo
-    wiki_q = candidate.get("wikimedia_query") or f"{candidate.get('region', 'Japan')} {candidate.get('souvenir_name', '')}".strip()
-    ok, src_url, credit = _try_fetch_wikimedia_photo(wiki_q, out_path, used_sources)
-    if ok:
-        return web_path, src_url, credit
+    # 2. Secondary: Multi-query Wikimedia Commons authentic Japan photo + Sora character badge
+    for wiki_q in _build_wikimedia_queries(candidate):
+        ok, src_url, credit = _try_fetch_wikimedia_photo(wiki_q, out_path, used_sources)
+        if ok:
+            _stamp_sora_mascot_on_image(out_path, candidate)
+            return web_path, src_url, credit
 
-    # 3. Tertiary: Guaranteed-unique bespoke Japanese travel-notebook card (never reuses another article's file)
+    # 3. Tertiary: Guaranteed Sora-illustrated watercolor notebook cover (never plain text!)
     if _create_bespoke_notebook_card(candidate, out_path):
         return web_path, "", ""
 
-    # Final safety guard: pick an unused image from AVAILABLE_IMAGES only if one exists
     for img_path in AVAILABLE_IMAGES.values():
         if img_path not in used_images:
             return img_path, "", ""
