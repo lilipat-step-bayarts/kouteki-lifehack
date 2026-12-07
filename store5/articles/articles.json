@@ -1,5 +1,47 @@
 [
   {
+    "id": "konbini-winter-hot-milk-tea-steamed-cakes",
+    "slug": "konbini-winter-hot-milk-tea-steamed-cakes",
+    "title": "Konbini Winter Milk Tea Steamed Cakes: The Cozy December Ritual",
+    "subtitle": "Stepping into a bright neighborhood convenience store on a freezing December night to find warm milk tea steamed cakes.",
+    "summary": "Discover Japan's limited winter konbini milk tea steamed cakes, the seasonal Tuesday bakery drop culture, and how to spot them on shelves.",
+    "date": "2026-12-08",
+    "verified_date": "2026-12-08",
+    "slot": "slot_us_evening",
+    "category": "konbini",
+    "category_label": "Konbini & Seasonal",
+    "region": "Nationwide (Japan)",
+    "souvenir_name": "Konbini Winter Milk Tea Steamed Cake",
+    "japanese_label": "ミルクティー蒸しケーキ (みるくてぃーむしけーき)",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-02-21",
+    "official_x_url": "https://x.com/search?q=%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B%20%E8%92%B8%E3%81%97%E3%82%B1%E3%83%BC%E3%82%B9&src=typed_query",
+    "official_x_label": "See real konbini steamed cake posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.japan.travel/en/",
+    "carry_home_check": {
+      "shelf_life": "3 to 5 days from purchase date; best consumed fresh while soft and moist.",
+      "carry_on_customs": "Safe for carry-on luggage. Fresh bakery items are generally permitted by customs.",
+      "allergens_diet": "Contains wheat, dairy, eggs, and soy. Not vegan or halal. Check individual packaging for specific emulsifiers.",
+      "where_to_buy": "Any major nationwide convenience store chain including Lawson, FamilyMart, and 7-Eleven.",
+      "price_range": "¥130 – ¥160 ($0.85 – $1.10 USD)"
+    },
+    "recommended_tour": {
+      "title": "Tokyo Convenience Store & Neighborhood Food Walking Tour",
+      "description": "Explore local neighborhoods with a guide to decode regional convenience store snacks, seasonal bakery drops, and night market culture.",
+      "provider": "GetYourGuide",
+      "cta_label": "Explore Local Food Tours",
+      "search_query": "Tokyo neighborhood food walking tour convenience store"
+    },
+    "x_post_text": "There is nothing quite like ducking into a brightly lit konbini on a freezing December night to hunt down the weekly limited milk tea steamed cakes.",
+    "x_reply_text": "I jotted down a few notes on how these winter bakery drops work in Japan:",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Tuesday Night Konbini Ritual\n\nIt happens every Tuesday evening without fail. The sliding glass doors of the neighborhood Lawson part with a familiar cheerful chime, letting in a sharp gust of December wind. While the rest of the street is quiet and dark, the konbini glows like a neighborhood lighthouse. I pull my wool scarf tighter around my chin, step inside, and head straight for the bakery aisle.\n\nDecember in Japan brings a quiet, delicious shift to convenience store shelves. As temperatures drop below freezing, the vibrant orange and melon-flavored summer treats vanish, replaced by heavy, comforting flavors: roasted sweet potato, rich chocolate, spiced apple, and, my personal winter favorite, the seasonal milk tea steamed cake (ミルクティー蒸しケーキ).\n\nIf you have never experienced a Japanese konbini steamed cake—known locally as *mushi keki* (蒸しケーキ)—you are missing one of the great everyday textural wonders of modern baking. They are impossibly spongy, incredibly moist, and designed to melt the moment they touch your tongue. When infused with aromatic Assam or Royal Milk Tea powder, they release a comforting, sweet fragrance reminiscent of a warm café on a rainy afternoon.\n\n## Reading the Seasonal Packaging\n\nNavigating the konbini bakery shelf requires a little bit of character spotting, especially if you are hunting down limited-edition winter releases. Look out for the following key terms on the bright cellophane wrappers:\n\n* **期間限定 (Kikikan Gentei):** Limited time only. This is the magic phrase you want to see.\n* **新発売 (Shin Hatsubai):** Newly released. Major brands like Yamazaki, Pasco, and the convenience store's private labels often rotate these drops weekly.\n* **紅茶 (Kocha) or ミルクティー (Milk Tea):** Black tea or milk tea flavor variants, often paired with a subtle drawing of a steaming tea cup or autumn leaves fading into winter snow.\n\nUnlike permanent fixtures like standard melon bread (*melonpan*) or red bean pan, these milk tea cakes usually appear in early December and disappear entirely by mid-February, making room for early spring sakura flavors.\n\n> **Sora's Field Note:**\n> If you find a steamed cake that feels slightly warm or is sitting near the hot counter display rather than the center aisle, check the expiration date and enjoy it immediately. Paired with a hot canned black coffee or Royal Milk Tea from the nearby warming cabinet, it makes the ultimate impromptu train-platform breakfast while waiting for the morning commuter line.\n\n## The Konbini Ecosystem: Beyond the Bakery\n\nTravelers often overlook convenience store bakeries, assuming they are mere processed equivalents of Western gas station snacks. In reality, Japanese konbini operate on hyper-localized distribution models. Fresh bread and pastry deliveries arrive three times a day—morning, afternoon, and late evening. The midnight delivery ensures that when you walk in at 7:00 AM, the milk tea steamed cakes are often still soft from the local bakery.\n\nWhen buying these as edible souvenirs to take back to your hotel room or share with friends on the Shinkansen, remember that their high moisture content gives them a relatively short shelf life. They are meant to be eaten within three to five days. If you want to bring a piece of Japanese konbini culture back home in your suitcase, stick to commercially packaged cookies or shelf-stable chips instead of the soft bakery items.\n\nNext time you find yourself shivering outside a Japanese train station as dusk settles at 4:30 PM, do not hesitate. Step inside, look for the soft sponge cakes wrapped in crinkly winter packaging, and let a simple konbini snack warm up your evening walk.",
+    "image": "/assets/art_konbini-winter-hot-milk-tea-steamed-cakes.jpg"
+  },
+  {
     "id": "konbini-winter-bake-sweet-potato-pastry",
     "slug": "konbini-winter-bake-sweet-potato-pastry",
     "title": "Japan’s Winter Konbini Roasted Sweet Potato Pastries",
