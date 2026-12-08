@@ -212,6 +212,32 @@ def format_note_content(key, acc_cfg, article):
         amazon_tag = acc_cfg.get("amazon_tag", "ikerocosme-22")
         amazon_search_url = f"https://www.amazon.co.jp/s?k={quote(keyword)}&tag={amazon_tag}"
 
+        if article.get("article_type") == "spinoff":
+            book_kw = (article.get("book_card") or {}).get("search_keyword") or "日本化粧品検定 1級対策テキスト 第3版 コスメの教科書"
+            book_url = f"https://www.amazon.co.jp/s?k={quote(book_kw)}&tag={amazon_tag}"
+            body = f"""こんにちは！白キツネ研究員のイケロです 🦊✨
+
+今回はいつもの成分解析とは少し趣向を変えて、番外編（サイドストーリー）として『{title}』をお届けします。
+
+━━━━━━━━━━━━━━━━━━━━━
+【番外編ノート・この記事のポイント】
+{summary}
+━━━━━━━━━━━━━━━━━━━━━
+
+■ 関連する公式テキスト・参考書籍
+検定の学び直しや日々のスキンケア知識の体系化に役立つ関連書籍はこちら👇
+{book_url}
+
+━━━━━━━━━━━━━━━━━━━━━
+🦊【イケロのコスメ成分ラボ 公式サイト】
+体験レポの全文・当日のチェックリスト・関連する成分解説はこちら👇
+{article_url}
+━━━━━━━━━━━━━━━━━━━━━
+
+※番外編コラムが参考になったら、ぜひ「スキ」と「フォロー」をお願いします🦊✨
+"""
+            return title, body
+
         body = f"""こんにちは！白キツネ研究員のイケロです 🦊🧪
 
 「高いデパコスを買えば肌が綺麗になる」と思っていませんか？
@@ -320,18 +346,35 @@ def post_article_to_note(page, key, acc_cfg, article, publish=False):
 
     # 2. ヘッダーアイキャッチ画像の生成・解決とアップロード (note公式推奨 1280x670)
     eyecatch_path = None
-    try:
-        # ヒロ@ヒロデザch流：高CTR『意外な対比』見出し画像自動生成
-        from generate_eyecatch import generate_contrast_eyecatch
-        eyecatch_path = generate_contrast_eyecatch(
-            store_key=key,
-            article=article,
-            article_id=id_val,
-            base_image_path=acc_cfg.get("header_image")
-        )
-    except Exception as gen_err:
-        print(f"    ⚠️ アイキャッチ動的生成スキップ ({gen_err})、静的画像にフォールバックします。")
-        eyecatch_path = acc_cfg.get("header_image")
+    custom_img_rel = (article.get("image") or "").strip()
+    if custom_img_rel and key == "store2_ikero":
+        local_custom = os.path.join(os.path.dirname(BASE_DIR), "store2", custom_img_rel.lstrip("/"))
+        if os.path.exists(local_custom):
+            eyecatch_path = local_custom
+        else:
+            try:
+                remote_custom = custom_img_rel if custom_img_rel.startswith("http") else f"{GITHUB_RAW_BASE}/store2/{custom_img_rel.lstrip('/')}"
+                temp_custom = os.path.join(tempfile.gettempdir(), f"note_custom_{key}_{id_val}.jpg")
+                req = urllib.request.Request(remote_custom, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=15) as resp, open(temp_custom, "wb") as f_out:
+                    f_out.write(resp.read())
+                eyecatch_path = temp_custom
+            except Exception as ce:
+                print(f"    ⚠️ カスタムアイキャッチ取得失敗 ({ce})、通常生成にフォールバックします。")
+
+    if not eyecatch_path or not os.path.exists(eyecatch_path):
+        try:
+            # ヒロ@ヒロデザch流：高CTR『意外な対比』見出し画像自動生成
+            from generate_eyecatch import generate_contrast_eyecatch
+            eyecatch_path = generate_contrast_eyecatch(
+                store_key=key,
+                article=article,
+                article_id=id_val,
+                base_image_path=acc_cfg.get("header_image")
+            )
+        except Exception as gen_err:
+            print(f"    ⚠️ アイキャッチ動的生成スキップ ({gen_err})、静的画像にフォールバックします。")
+            eyecatch_path = acc_cfg.get("header_image")
 
     # ローカル画像が見つからない場合はリモートからフォールバック取得
     if not eyecatch_path or not os.path.exists(eyecatch_path):

@@ -8,6 +8,7 @@
 import os
 import json
 import re
+import shutil
 import urllib.parse
 from datetime import datetime, timezone, timedelta
 
@@ -210,6 +211,45 @@ def get_affiliate_card(product_name, category, price, key_ingredients, merit, se
     </div>
     """
 
+def get_book_card(book_title, subtitle, price, tags, description, search_keyword=None, official_url="https://cosme-ken.org/textbook/", official_name="日本化粧品検定協会 公式教材ページ", badge_text="📚 イケロのおすすめ関連書籍"):
+    """番外編・資格・コラム記事向けの書籍紹介カード（コスメ物販・トライアル枠を省いたクリーン設計）"""
+    query = urllib.parse.quote(search_keyword or book_title)
+    amazon_url = f"https://www.amazon.co.jp/s?k={query}&tag={AMAZON_TAG}"
+    rakuten_search_url = f"https://search.rakuten.co.jp/search/mall/{query}/"
+    rakuten_pc = urllib.parse.quote(rakuten_search_url, safe="")
+    rakuten_url = f"https://hb.afl.rakuten.co.jp/hgc/{RAKUTEN_AF_ID}/?pc={rakuten_pc}&link_type=text"
+
+    return f"""
+    <div class="my-6 p-5 bg-gradient-to-br from-amber-50/80 via-orange-50/40 to-stone-50 rounded-2xl border border-amber-200/90 shadow-sm">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-amber-200">{badge_text}</span>
+        <span class="text-xs font-medium text-amber-900 font-mono">{price}</span>
+      </div>
+      <h4 class="text-base font-bold text-slate-900 mb-0.5">{book_title}</h4>
+      <p class="text-[11px] font-semibold text-amber-800 mb-2.5">{subtitle}</p>
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        {' '.join([f'<span class="text-[11px] px-2 py-0.5 bg-white text-amber-900 border border-amber-200 rounded-md font-medium">#{tag}</span>' for tag in tags])}
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">{description}</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <a href="{amazon_url}" target="_blank" rel="noopener noreferrer sponsored" class="py-2.5 px-4 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white text-center rounded-xl font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
+          <span>Amazonで書籍の詳細を見る</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+        <a href="{rakuten_url}" target="_blank" rel="noopener noreferrer sponsored" class="py-2.5 px-4 bg-gradient-to-r from-rose-700 to-red-700 hover:from-rose-600 hover:to-red-600 text-white text-center rounded-xl font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
+          <span>楽天市場で公式テキストを探す</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+      <div class="mt-2.5 text-right">
+        <a href="{official_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] text-amber-900 hover:text-slate-900 hover:underline font-medium">
+          <span>📖 {official_name}を確認する</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+    """
+
 def get_header(current_page="home"):
     return f"""
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-rose-100 shadow-sm">
@@ -258,6 +298,20 @@ def get_footer():
   </footer>
 """
 
+def _format_inline_md(text):
+    text = re.sub(
+        r'\[([^\]]+)\]\(([^)]+)\)',
+        lambda m: (
+            f'<a href="{m.group(2)}" class="text-emerald-700 hover:text-emerald-900 underline font-semibold">{m.group(1)}</a>'
+            if m.group(2).startswith("/")
+            else f'<a href="{m.group(2)}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-900 underline font-semibold">{m.group(1)} ↗</a>'
+        ),
+        text,
+    )
+    text = re.sub(r'\*\*(.+?)\*\*', r'<strong class="text-slate-900 font-bold">\1</strong>', text)
+    text = re.sub(r'`(.+?)`', r'<code class="px-1.5 py-0.5 bg-slate-100 rounded text-emerald-700 font-mono text-xs">\1</code>', text)
+    return text
+
 def markdown_to_html(md_text):
     lines = md_text.strip().split("\n")
     html_parts = []
@@ -274,14 +328,10 @@ def markdown_to_html(md_text):
             heading = line[4:].strip()
             html_parts.append(f'<h3 class="text-base font-bold text-slate-800 mt-6 mb-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>{heading}</h3>')
         elif line.startswith("- "):
-            item = line[2:].strip()
-            item = re.sub(r'\*\*(.+?)\*\*', r'<strong class="text-slate-900">\1</strong>', item)
-            item = re.sub(r'`(.+?)`', r'<code class="px-1.5 py-0.5 bg-slate-100 rounded text-emerald-700 font-mono text-xs">\1</code>', item)
+            item = _format_inline_md(line[2:].strip())
             html_parts.append(f'<li class="text-xs md:text-sm text-slate-600 leading-relaxed mb-1.5 ml-4 list-disc">{item}</li>')
         elif line.startswith("1. ") or line.startswith("2. ") or line.startswith("3. ") or line.startswith("4. "):
-            item = line[3:].strip()
-            item = re.sub(r'\*\*(.+?)\*\*', r'<strong class="text-slate-900">\1</strong>', item)
-            item = re.sub(r'`(.+?)`', r'<code class="px-1.5 py-0.5 bg-slate-100 rounded text-emerald-700 font-mono text-xs">\1</code>', item)
+            item = _format_inline_md(line[3:].strip())
             html_parts.append(f'<li class="text-xs md:text-sm text-slate-600 leading-relaxed mb-1.5 ml-4 list-decimal">{item}</li>')
         elif line.startswith("|"):
             in_table = True
@@ -296,9 +346,7 @@ def markdown_to_html(md_text):
             if line.strip() == "---":
                 html_parts.append('<hr class="my-6 border-rose-100">')
             elif line.strip():
-                p = line.strip()
-                p = re.sub(r'\*\*(.+?)\*\*', r'<strong class="text-slate-900 font-bold">\1</strong>', p)
-                p = re.sub(r'`(.+?)`', r'<code class="px-1.5 py-0.5 bg-slate-100 rounded text-emerald-700 font-mono text-xs">\1</code>', p)
+                p = _format_inline_md(line.strip())
                 html_parts.append(f'<p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">{p}</p>')
 
     if in_table:
@@ -343,9 +391,29 @@ def build_article_page(article_meta):
 
     body_html = markdown_to_html(md_text)
 
-    # 記事ごとのアフィリエイト商品カードの選定（Amazon・楽天・公式サイト実稼働リンク付き）
+    # 記事ごとのアフィリエイト／関連書籍カードの選定（Amazon・楽天・公式サイト実稼働リンク付き）
+    affiliate_mode = article_meta.get("affiliate_mode")
+    is_spinoff = article_meta.get("article_type") == "spinoff"
     affiliate_card = ""
-    if "retinol" in slug:
+    if affiliate_mode == "none":
+        affiliate_card = ""
+    elif affiliate_mode == "book" or article_meta.get("book_card") or "kentei" in slug or "cosme-ken" in slug:
+        bc = article_meta.get("book_card") or {}
+        affiliate_card = get_book_card(
+            book_title=bc.get("title", "日本化粧品検定 1級・2級対策テキスト コスメの教科書（第3版）"),
+            subtitle=bc.get("subtitle", "文部科学省後援・日本化粧品検定協会 公式テキスト（2024年11月 8年ぶり全面リニューアル版）"),
+            price=bc.get("price", "各 ¥1,980〜¥2,200前後 (税込)"),
+            tags=bc.get("tags", ["日本化粧品検定", "第3版テキスト", "1級・2級対策", "コスメの教科書"]),
+            description=bc.get(
+                "description",
+                "2025年11月（第25回試験）より完全準拠となった最新の第3版公式テキスト。化粧品科学・皮膚構造・有効成分・薬機法まで図解入りで体系的に学べるため、これから検定を受ける方の学習はもちろん、日々のスキンケア選びのバイブルとしてもおすすめです。"
+            ),
+            search_keyword=bc.get("search_keyword", "日本化粧品検定 1級対策テキスト 第3版 コスメの教科書"),
+            official_url=bc.get("official_url", "https://cosme-ken.org/textbook/"),
+            official_name=bc.get("official_name", "日本化粧品検定協会 公式教材ページ"),
+            badge_text=bc.get("badge_text", "📚 公式テキスト・関連書籍ピックアップ")
+        )
+    elif "retinol" in slug:
         affiliate_card = get_affiliate_card(
             product_name="なめらか本舗 リンクルアイクリーム N (ピュアレチノール配合)",
             category="アイケア・美容液",
@@ -517,12 +585,62 @@ def build_article_page(article_meta):
     encoded_title = urllib.parse.quote(f"{article_meta['title']} #コスメ成分 #プチプラコスメ #イケロ")
     encoded_share_url = urllib.parse.quote(article_url)
 
+    custom_image_rel = (article_meta.get("image") or "").strip()
+    og_image_url = f"{SITE_URL}{custom_image_rel}" if custom_image_rel.startswith("/") else (custom_image_rel or f"{SITE_URL}/assets/ikero_banner.jpg")
+
+    hero_image_html = ""
+    if custom_image_rel:
+        hero_image_html = f"""
+      <!-- 記事アイキャッチ（スピンオフ・カスタムサムネ） -->
+      <figure class="overflow-hidden rounded-2xl border border-amber-200/80 shadow-sm bg-amber-50/40">
+        <img src="{custom_image_rel}" alt="{article_meta['title']}" class="w-full h-auto object-cover">
+      </figure>"""
+
+    cat_badge_html = (
+        f'<div class="flex items-center gap-2 flex-wrap">'
+        f'<span class="px-2.5 py-1 rounded-full bg-slate-800 text-amber-200 font-bold tracking-wide text-[11px]">✦ SIDE STORY・番外編</span>'
+        f'<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-semibold">{article_meta.get("category", "美容コラム")}</span>'
+        f'</div>'
+        if is_spinoff else
+        f'<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">{article_meta.get("category", "スキンケア")}</span>'
+    )
+
+    intro_box_html = (
+        f"""      <!-- イケロの番外編ノートBOX -->
+      <div class="p-4 bg-gradient-to-r from-amber-50/90 to-orange-50/50 rounded-2xl border border-amber-200 flex items-start gap-3">
+        <img src="/assets/ikero_avatar.jpg" alt="イケロ" class="w-12 h-12 rounded-full border-2 border-amber-400 shrink-0 shadow-sm object-cover">
+        <div class="text-xs space-y-1">
+          <div class="font-bold text-amber-950 flex items-center gap-1.5 flex-wrap">
+            <span>知恵の案内人 イケロの番外編ノート</span>
+            <span class="text-[10px] px-1.5 py-0.5 bg-amber-200/80 text-amber-900 rounded font-bold">リアル体験レポ</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">
+            {article_meta['summary']}
+          </p>
+        </div>
+      </div>"""
+        if is_spinoff else
+        f"""      <!-- イケロの忖度なしチェックBOX -->
+      <div class="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 flex items-start gap-3">
+        <img src="/assets/ikero_avatar.jpg" alt="イケロ" class="w-12 h-12 rounded-full border-2 border-emerald-400 shrink-0 shadow-sm object-cover">
+        <div class="text-xs space-y-1">
+          <div class="font-bold text-emerald-900 flex items-center gap-1 flex-wrap">
+            <span>知恵の案内人 イケロの忖度なし成分チェック</span>
+            <span class="text-[10px] px-1.5 py-0.2 bg-emerald-200 text-emerald-800 rounded">科学的視点</span>
+          </div>
+          <p class="text-slate-700 leading-relaxed">
+            {article_meta['summary']}
+          </p>
+        </div>
+      </div>"""
+    )
+
     json_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": article_meta['title'],
         "description": article_meta['summary'],
-        "image": [f"{SITE_URL}/assets/ikero_banner.jpg"],
+        "image": [og_image_url],
         "datePublished": article_meta['date'],
         "dateModified": article_meta['date'],
         "author": [{"@type": "Person", "name": "イケロ (コスメ成分ラボ)", "url": f"{SITE_URL}/about"}]
@@ -542,12 +660,12 @@ def build_article_page(article_meta):
   <meta property="og:title" content="{article_meta['title']}">
   <meta property="og:description" content="{article_meta['summary']}">
   <meta property="og:url" content="{article_url}">
-  <meta property="og:image" content="{SITE_URL}/assets/ikero_banner.jpg">
+  <meta property="og:image" content="{og_image_url}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@ikero_lab">
   <meta name="twitter:title" content="{article_meta['title']}">
   <meta name="twitter:description" content="{article_meta['summary']}">
-  <meta name="twitter:image" content="{SITE_URL}/assets/ikero_banner.jpg">
+  <meta name="twitter:image" content="{og_image_url}">
   <script type="application/ld+json">{json_ld}</script>
   <!-- Google AdSense -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
@@ -576,13 +694,11 @@ def build_article_page(article_meta):
   {get_header("article")}
 
   <main class="max-w-3xl mx-auto px-4 py-8">
-    <article class="bg-white rounded-3xl p-6 md:p-10 border border-rose-100 shadow-sm space-y-6">
+    <article class="bg-white rounded-3xl p-6 md:p-10 border {'border-amber-200/80' if is_spinoff else 'border-rose-100'} shadow-sm space-y-6">
       
       <!-- カテゴリ & 日付 -->
-      <div class="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-slate-100">
-        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-          {article_meta.get('category', 'スキンケア')}
-        </span>
+      <div class="flex items-center justify-between text-xs text-slate-400 pb-2 border-b border-slate-100 gap-2 flex-wrap">
+        {cat_badge_html}
         <time datetime="{article_meta['date']}">{article_meta['date']}</time>
       </div>
 
@@ -590,20 +706,9 @@ def build_article_page(article_meta):
       <h1 class="text-xl md:text-2xl font-black text-slate-900 leading-snug">
         {article_meta['title']}
       </h1>
+{hero_image_html}
 
-      <!-- イケロの忖度なしチェックBOX -->
-      <div class="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 flex items-start gap-3">
-        <img src="/assets/ikero_avatar.jpg" alt="イケロ" class="w-12 h-12 rounded-full border-2 border-emerald-400 shrink-0 shadow-sm object-cover">
-        <div class="text-xs space-y-1">
-          <div class="font-bold text-emerald-900 flex items-center gap-1 flex-wrap">
-            <span>知恵の案内人 イケロの忖度なし成分チェック</span>
-            <span class="text-[10px] px-1.5 py-0.2 bg-emerald-200 text-emerald-800 rounded">科学的視点</span>
-          </div>
-          <p class="text-slate-700 leading-relaxed">
-            {article_meta['summary']}
-          </p>
-        </div>
-      </div>
+{intro_box_html}
 
       <!-- 本文 -->
       <div class="prose max-w-none text-slate-700">
@@ -702,24 +807,45 @@ def build_article_page(article_meta):
 def build_home_page(articles):
     cards_html = []
     for art in articles:
+        is_spinoff = art.get("article_type") == "spinoff"
+        img_rel = (art.get("image") or "").strip()
+        thumb_html = (
+            f'<div class="mb-3 -mx-5 -mt-5 overflow-hidden rounded-t-2xl border-b border-amber-200/70">'
+            f'<img src="{img_rel}" alt="{art["title"]}" class="w-full aspect-[1280/670] object-cover group-hover:scale-[1.02] transition-transform duration-300">'
+            f'</div>'
+            if img_rel else ""
+        )
+        card_border = "border-amber-200/90 hover:border-amber-400 bg-gradient-to-b from-amber-50/35 to-white" if is_spinoff else "border-rose-100 hover:border-emerald-300 bg-white"
+        badge_html = (
+            f'<div class="flex items-center gap-1.5 flex-wrap">'
+            f'<span class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-200 text-[10px] font-bold">✦ 番外編</span>'
+            f'<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-medium">{art.get("category", "美容コラム")}</span>'
+            f'</div>'
+            if is_spinoff else
+            f'<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">{art.get("category", "成分解説")}</span>'
+        )
+        cta_label = "番外編エッセイを読む →" if is_spinoff else "成分解析を読む →"
+        cta_color = "text-amber-800" if is_spinoff else "text-emerald-700"
+        title_hover = "group-hover:text-amber-800" if is_spinoff else "group-hover:text-emerald-700"
         cards_html.append(f"""
-        <a href="/articles/{art['slug']}" class="group bg-white rounded-2xl p-5 border border-rose-100 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs text-slate-400">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
-                {art.get('category', '成分解説')}
-              </span>
-              <time datetime="{art['date']}">{art['date']}</time>
+        <a href="/articles/{art['slug']}" class="group rounded-2xl p-5 border {card_border} shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            {thumb_html}
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400 gap-2">
+                {badge_html}
+                <time datetime="{art['date']}" class="shrink-0">{art['date']}</time>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 {title_hover} transition leading-snug">
+                {art['title']}
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                {art['summary']}
+              </p>
             </div>
-            <h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition leading-snug">
-              {art['title']}
-            </h3>
-            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-              {art['summary']}
-            </p>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between text-[11px] text-emerald-700 font-semibold">
-            <span>成分解析を読む →</span>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] {cta_color} font-semibold">
+            <span>{cta_label}</span>
             <span class="text-slate-400 font-normal">{art.get('reading_time', 3)}分で読める</span>
           </div>
         </a>
@@ -1258,6 +1384,15 @@ def build_seo_files(articles):
 
 def main():
     print("Building Store 2: イケロのコスメ成分ラボ...")
+    os.makedirs(DIST_ARTICLES_DIR, exist_ok=True)
+    os.makedirs(DIST_ASSETS_DIR, exist_ok=True)
+    src_assets_dir = os.path.join(PROJECT_ROOT, "assets")
+    if os.path.isdir(src_assets_dir):
+        for fname in os.listdir(src_assets_dir):
+            src_path = os.path.join(src_assets_dir, fname)
+            if os.path.isfile(src_path):
+                shutil.copy2(src_path, os.path.join(DIST_ASSETS_DIR, fname))
+
     with open(ARTICLES_JSON, "r", encoding="utf-8") as f:
         articles = json.load(f)
 

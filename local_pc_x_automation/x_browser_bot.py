@@ -481,15 +481,26 @@ def build_tweet_bundle(key, acc_cfg, article, now_jst):
             ]
             reply_text = f"{random.choice(reply_leads)}\n{url}"
 
-        # 高CTR「意外な対比」サムネイル画像を自動生成
+        # 0. 最優先：スピンオフ企画・カスタムサムネイル画像（article["image"]）が設定されている場合はそのまま使用
         img_source = None
-        try:
-            from generate_eyecatch import generate_contrast_eyecatch
-            img_source = generate_contrast_eyecatch(key, article, article_id=id_val)
-        except Exception as e:
-            print(f"    ℹ️ 対比サムネイル生成フォールバック: {e}")
+        custom_img_rel = (article.get("image") or "").strip()
+        if custom_img_rel:
+            if custom_img_rel.startswith("http://") or custom_img_rel.startswith("https://"):
+                img_source = custom_img_rel
+            else:
+                local_custom = os.path.join(os.path.dirname(BASE_DIR), "store2", custom_img_rel.lstrip("/"))
+                remote_custom = f"{GITHUB_RAW_BASE}/store2/{custom_img_rel.lstrip('/')}"
+                img_source = local_custom if os.path.exists(local_custom) else remote_custom
 
-        if not img_source or not os.path.exists(img_source):
+        # 1. 通常記事：高CTR「意外な対比」サムネイル画像を自動生成
+        if not img_source:
+            try:
+                from generate_eyecatch import generate_contrast_eyecatch
+                img_source = generate_contrast_eyecatch(key, article, article_id=id_val)
+            except Exception as e:
+                print(f"    ℹ️ 対比サムネイル生成フォールバック: {e}")
+
+        if not img_source or (not str(img_source).startswith("http") and not os.path.exists(img_source)):
             local_card = os.path.join(BASE_DIR, "assets", "ikero_infographic_card.jpg")
             remote_card = f"{GITHUB_RAW_BASE}/store2/assets/ikero_infographic_card.jpg"
             img_source = (
