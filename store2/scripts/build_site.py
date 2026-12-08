@@ -185,26 +185,101 @@ def get_affiliate_card(product_name, category, price, key_ingredients, merit, se
         </a>
       </div>
     </div>
+    """
 
-    <!-- 💎 高成約枠：デパコス・薬用コスメの初回1,000円台トライアルセット比較枠 -->
-    <div class="my-6 p-5 bg-gradient-to-br from-rose-50 via-pink-50/70 to-amber-50/60 rounded-2xl border-2 border-rose-200 shadow-sm space-y-3">
+def get_cosmetic_info_url(ingredient_name):
+    """Cosmetic-Info.jp の市販化粧品・全成分リスト検索URLを生成"""
+    q = urllib.parse.quote((ingredient_name or "").strip())
+    return (
+        f"https://www.cosmetic-info.jp/prod/result.php?"
+        f"type%5B0%5D=cosme&cmbRowData%5B0%5D%5Bname%5D={q}&cmbLop=and&_f=saledate&_d=desc&_r=20&_p=1"
+    )
+
+def get_dosage_products_card(ingredient_name, products):
+    """着目成分が配合された実在市販化粧品を「剤型別」に2〜3品紹介するカード（整合性最優先・無理な物販なし）"""
+    ci_url = get_cosmetic_info_url(ingredient_name)
+    items_html = []
+    for prod in (products or [])[:3]:
+        dosage = (prod.get("dosage_form") or "スキンケア").strip()
+        name = (prod.get("product_name") or "").strip()
+        brand = (prod.get("brand") or "").strip()
+        note = (prod.get("note") or "").strip()
+        kw = (prod.get("search_keyword") or f"{brand} {name}".strip()).strip()
+        show_aff = prod.get("show_affiliate", True)
+        if not name:
+            continue
+
+        links_html = ""
+        if show_aff and kw:
+            q = urllib.parse.quote(kw)
+            amz = f"https://www.amazon.co.jp/s?k={q}&tag={AMAZON_TAG}"
+            rak_raw = f"https://search.rakuten.co.jp/search/mall/{q}/"
+            rak = f"https://hb.afl.rakuten.co.jp/hgc/{RAKUTEN_AF_ID}/?pc={urllib.parse.quote(rak_raw, safe='')}&link_type=text"
+            links_html = f"""
+            <div class="flex flex-wrap gap-2 mt-2.5">
+              <a href="{amz}" target="_blank" rel="noopener noreferrer sponsored" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-white rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1">
+                <span>Amazonで探す</span><span>↗</span>
+              </a>
+              <a href="{rak}" target="_blank" rel="noopener noreferrer sponsored" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-[11px] font-bold transition inline-flex items-center gap-1">
+                <span>楽天市場で探す</span><span>↗</span>
+              </a>
+            </div>"""
+
+        items_html.append(f"""
+        <div class="p-3.5 bg-white rounded-xl border border-emerald-100/90 shadow-2xs space-y-1">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">剤型：{dosage}</span>
+            {f'<span class="text-[11px] text-slate-500 font-medium">{brand}</span>' if brand else ''}
+          </div>
+          <div class="text-sm font-bold text-slate-900 leading-snug">{name}</div>
+          {f'<p class="text-xs text-slate-600 leading-relaxed">{note}</p>' if note else ''}
+          {links_html}
+        </div>""")
+
+    if not items_html:
+        return get_ingredient_lookup_card(ingredient_name)
+
+    return f"""
+    <div class="my-6 p-5 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 rounded-2xl border border-emerald-200/80 shadow-sm space-y-3.5">
       <div class="flex items-center justify-between flex-wrap gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">💎 失敗しないための初回限定・お試し比較</span>
-        <span class="text-[10px] text-rose-700 font-bold">PR・薬用/デパコス 1,000円台〜トライアル</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white">🧴 「{ingredient_name}」配合の市販化粧品ピックアップ（剤型別）</span>
+        <span class="text-[11px] text-emerald-800 font-medium">全成分表示ベースで紹介</span>
       </div>
-      <h4 class="text-sm md:text-base font-black text-slate-900 leading-snug">
-        いきなり現品を買って肌に合わないのが不安な方へ｜薬用・敏感肌トライアルセット比較
-      </h4>
       <p class="text-xs text-slate-600 leading-relaxed">
-        高濃度成分や医薬部外品は、まず<strong>1,000円〜1,500円台のミニサイズ（7日〜14日間トライアルセット）</strong>で自分の肌との相性をテストするのが美肌への最短ルートです。オルビス・ファンケル・キュレル等の公式お試しセットを一覧で比較できます。
+        同じ「<strong>{ingredient_name}</strong>」でも、化粧水・美容液・クリーム・シャンプーなど剤型によって使い心地や役割が変わります。実際に配合が確認できる市販品の例を剤型別にピックアップしました（※処方リニューアル等で全成分が変わる場合があるため、購入前にパッケージ裏面の表示をご確認ください）。
       </p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-        <a href="{trial_amazon_url}" target="_blank" rel="noopener noreferrer sponsored" class="py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-center rounded-xl font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
-          <span>🎁 Amazonで1,000円台〜の薬用トライアルセットを見る</span>
+      <div class="space-y-2.5">
+        {''.join(items_html)}
+      </div>
+      <div class="pt-2 border-t border-emerald-100 flex items-center justify-between flex-wrap gap-2 text-[11px]">
+        <span class="text-slate-500">他の剤型・最新発売の配合品も調べたい方へ</span>
+        <a href="{ci_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-bold hover:underline">
+          <span>🔍 Cosmetic-Info.jpで「{ingredient_name}」配合の市販化粧品一覧を見る</span>
           <span>↗</span>
         </a>
-        <a href="{trial_rakuten_url}" target="_blank" rel="noopener noreferrer sponsored" class="py-2.5 px-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white text-center rounded-xl font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5">
-          <span>✨ 楽天の公式ショップ限定お試しセットを比較する</span>
+      </div>
+    </div>
+    """
+
+def get_ingredient_lookup_card(ingredient_name):
+    """記事テーマと整合する確かな商品情報が未登録の場合のクリーンな成分データベース案内（無関係な物販は一切出さない）"""
+    ing = (ingredient_name or "注目成分").strip()
+    ci_url = get_cosmetic_info_url(ing)
+    return f"""
+    <div class="my-6 p-5 bg-gradient-to-r from-slate-50 via-emerald-50/40 to-teal-50/40 rounded-2xl border border-emerald-200/70 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-emerald-200">🔍 全成分表示から配合コスメを探す</span>
+        <span class="text-[11px] text-slate-500">化粧品技術者向けデータベース連携</span>
+      </div>
+      <h4 class="text-sm md:text-base font-bold text-slate-900">
+        「{ing}」が実際に配合されている市販化粧品を調べる方法
+      </h4>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        特定の商品に偏らず客観的に探したいときは、化粧品表示名称データベース（Cosmetic-Info.jp）の「市販化粧品」検索から、化粧水・クリーム・美容液・シャンプーなど剤型ごとの配合製品を一覧でチェックできます。
+      </p>
+      <div class="pt-1">
+        <a href="{ci_url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-2xs transition">
+          <span>Cosmetic-Info.jpで「{ing}」配合の市販化粧品を見る</span>
           <span>↗</span>
         </a>
       </div>
@@ -391,9 +466,15 @@ def build_article_page(article_meta):
 
     body_html = markdown_to_html(md_text)
 
-    # 記事ごとのアフィリエイト／関連書籍カードの選定（Amazon・楽天・公式サイト実稼働リンク付き）
+    # 記事ごとのアフィリエイト／関連書籍／剤型別市販品カードの選定（記事との整合性100%優先・無関係な物販を禁止）
     affiliate_mode = article_meta.get("affiliate_mode")
     is_spinoff = article_meta.get("article_type") == "spinoff"
+    ingredient_display_name = (
+        article_meta.get("ingredient_display_name")
+        or (article_meta.get("tags") or [""])[0]
+        or article_meta.get("category", "美容成分")
+    )
+    matched_products = article_meta.get("matched_products") or []
     affiliate_card = ""
     if affiliate_mode == "none":
         affiliate_card = ""
@@ -413,6 +494,8 @@ def build_article_page(article_meta):
             official_name=bc.get("official_name", "日本化粧品検定協会 公式教材ページ"),
             badge_text=bc.get("badge_text", "📚 公式テキスト・関連書籍ピックアップ")
         )
+    elif matched_products:
+        affiliate_card = get_dosage_products_card(ingredient_display_name, matched_products)
     elif "retinol" in slug:
         affiliate_card = get_affiliate_card(
             product_name="なめらか本舗 リンクルアイクリーム N (ピュアレチノール配合)",
@@ -546,7 +629,7 @@ def build_article_page(article_meta):
             official_url="https://kiso-official.jp/",
             official_name="KISO（キソ）公式オンラインショップ"
         )
-    else:
+    elif "vitamin-c" in slug or "apps-" in slug or "ascorb" in slug:
         affiliate_card = get_affiliate_card(
             product_name="メラノCC 薬用しみ集中対策プレミアム美容液 (医薬部外品)",
             category="高浸透ビタミンC美容液",
@@ -557,6 +640,8 @@ def build_article_page(article_meta):
             official_url="https://jp.rohto.com/melanocc/",
             official_name="ロート製薬「メラノCC」公式ブランドサイト"
         )
+    else:
+        affiliate_card = get_ingredient_lookup_card(ingredient_display_name)
 
     # 関連記事（自記事以外から最大4件）
     all_articles = []

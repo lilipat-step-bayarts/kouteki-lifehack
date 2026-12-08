@@ -422,12 +422,156 @@ FRESH_COSME_SEEDS = [
 ]
 
 
-def generate_article_with_gemini(existing_titles, existing_slugs, seen_ingredients, api_key):
-    """Gemini APIを活用して、知恵の白キツネ・イケロ視点の重複ゼロ＆人間味コスメ科学記事＋個別X投稿文を生成"""
-    today_str = datetime.now(JST).strftime("%Y-%m-%d")
+ARTICLE_STYLES = [
+    {
+        "id": "drugstore_patrol",
+        "name": "ドラッグストア裏面パトロール雑談型",
+        "opening": "最近ドラッグストアやバラエティショップの棚を見ていて、成分表示の裏面からふと気づいた雑談から自然に切り出す（『こんにちは！コスメ成分ラボ研究員のイケロです』の定型挨拶は禁止）。",
+        "structure": "見出しは3つ前後、自由な会話調タイトルにする（例：『棚の前で立ち止まったワケ』『実は剤型で役割がガラッと変わる』『手持ちのコスメにどう足す？』）。比較表は入れても入れなくてもよい。",
+    },
+    {
+        "id": "dosage_form_watch",
+        "name": "剤型別・市販品の配合傾向ウォッチ型",
+        "opening": "『同じ成分でも、化粧水に入っているときとシャンプーやクリームに入っているときで狙いが違うんです』という化粧品処方オタクならではの視点から導入する。",
+        "structure": "化粧水・美容液・クリーム・シャンプーなど剤型ごとの使われ方と実在市販品の例を軸に構成し、見出しも剤型ベースで自由に組み立てる。",
+    },
+    {
+        "id": "reader_qa",
+        "name": "読者の素朴な疑問Q&A対話型",
+        "opening": "読者からよく寄せられる素朴な疑問（例：『〇〇って敏感肌でも使えるの？』『他の定番成分と何が違うの？』）を冒頭に置き、それに優しく答える会話調で始める。",
+        "structure": "Q1・Q2・Q3のような疑問解消スタイル、または見出しを問いかけ形式（『〜って本当？』『どこを見ればいい？』）にして読みやすく展開する。",
+    },
+    {
+        "id": "myth_busting_essay",
+        "name": "思い込みほどき＆処方エッセイ型",
+        "opening": "SNSや広告でよく見かけるイメージと、実際の処方現場での立ち位置のギャップを、穏やかなエッセイ調でほどいていく導入にする。",
+        "structure": "体験談・コラム風の自然な段落を中心に構成し、箇条書き3選テンプレは使わずストーリーの流れで解説する。",
+    },
+    {
+        "id": "scene_routine",
+        "name": "季節・肌悩みシーン別の使い分け実践型",
+        "opening": "朝のメイク前・夜の保湿・季節の変わり目など、読者の具体的な生活シーンを描写してから、その場面で光る成分として紹介する。",
+        "structure": "『こんな日に選びたい』『避けたい組み合わせや注意点』『市販品で見かける代表アイテム』など実用的な見出し構成にする。",
+    },
+    {
+        "id": "ingredient_deep_dive",
+        "name": "成分の成り立ち＆相性マッピング型",
+        "opening": "この成分がどんな由来・歴史で化粧品に使われるようになったのか、ちょっとした豆知識（トリビア）から知的好奇心をくすぐる書き出しにする。",
+        "structure": "成分のプロフィール・相性の良い組み合わせ・市販化粧品でのリアルな採用例をわかりやすく整理する。",
+    },
+]
+
+
+def call_gemini_grounded_search(prompt, api_key):
+    """Gemini API（Google検索グラウンディング有効）で実在する市販化粧品を調査"""
+    models = get_available_gemini_models(api_key)
+    for model in models[:4]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {"temperature": 0.2},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                res_json = json.loads(resp.read().decode("utf-8"))
+                parts = res_json["candidates"][0]["content"].get("parts", [])
+                text = "\n".join(p.get("text", "") for p in parts if p.get("text")).strip()
+                if text:
+                    return text
+        except Exception as e:
+            print(f"ℹ️ [Store 2 Grounded Search] {model} スキップ: {e}")
+        time.sleep(0.5)
+    return ""
+
+
+def research_dosage_products(ingredient_topic, api_key):
+    """Google検索グラウンディングを用いて、着目成分が実際に配合された市販化粧品を剤型別に2〜3品調査"""
+    search_prompt = f"""あなたは化粧品処方・全成分表示のリサーチャーです。
+次のテーマ・成分について、Google検索（Cosmetic-Info.jp、メーカー公式の全成分表示ページ、@cosme等）を使って調査し、
+**その成分（化粧品表示名称または医薬部外品有効成分）が実際に全成分表示へ配合されている実在の市販化粧品**を、できるだけ**異なる剤型**（例：化粧水、美容液、クリーム・乳液、シャンプー、ハンドクリーム、シートマスク等）から2〜3品見つけてください。
+
+対象テーマ: {ingredient_topic}
+
+【厳守ルール】
+- 架空の商品名や、その成分が入っている確証のない商品は絶対に挙げないでください。
+- 確かな実在市販品が1〜3品見つかった場合のみリストに含め、見つからなければ空配列 `[]` にしてください。
+- 出力は必ず以下のJSONブロックのみを返してください：
+```json
+{{
+  "ingredient_display_name": "日本の化粧品全成分表示名称（例: シロキクラゲ多糖体, ビサボロール, PCA亜鉛）",
+  "matched_products": [
+    {{
+      "dosage_form": "剤型（例: 化粧水 / 美容液 / クリーム / シャンプー / ハンドクリーム）",
+      "product_name": "実在する正確な商品名",
+      "brand": "メーカー・ブランド名",
+      "note": "この剤型・商品でその成分がどう活かされているか（35〜70文字）",
+      "search_keyword": "Amazonや楽天で検索しやすいブランド名＋商品名",
+      "show_affiliate": true
+    }}
+  ]
+}}
+```
+"""
+    raw = call_gemini_grounded_search(search_prompt, api_key)
+    if not raw:
+        return "", []
+    try:
+        m = re.search(r"```json\s*(\{.*?\})\s*```", raw, re.DOTALL)
+        json_str = m.group(1) if m else raw[raw.find("{"):raw.rfind("}") + 1]
+        data = json.loads(json_str)
+        disp = (data.get("ingredient_display_name") or "").strip()
+        prods = data.get("matched_products") or []
+        clean_prods = []
+        for p in prods[:3]:
+            if isinstance(p, dict) and (p.get("product_name") or "").strip():
+                clean_prods.append({
+                    "dosage_form": (p.get("dosage_form") or "スキンケア").strip(),
+                    "product_name": (p.get("product_name") or "").strip(),
+                    "brand": (p.get("brand") or "").strip(),
+                    "note": (p.get("note") or "").strip(),
+                    "search_keyword": (p.get("search_keyword") or f"{p.get('brand', '')} {p.get('product_name', '')}").strip(),
+                    "show_affiliate": bool(p.get("show_affiliate", True)),
+                })
+        print(f"🔎 [Store 2 実在市販品リサーチ] 表示名称='{disp}' / 剤型別ヒット={len(clean_prods)}件")
+        return disp, clean_prods
+    except Exception as e:
+        print(f"ℹ️ [Store 2 実在市販品リサーチ] JSON解析スキップ: {e}")
+        return "", []
+
+
+def generate_article_with_gemini(existing_titles, existing_slugs, seen_ingredients, api_key, style_index=0):
+    """Gemini APIを活用して、脱定型＆人間味のあるコスメ科学記事＋剤型別の実在市販品紹介＋個別X投稿文を生成"""
     all_titles_str = "\n".join([f"- {t}" for t in existing_titles])
     fresh_list = [desc for k, desc in FRESH_COSME_SEEDS if k not in seen_ingredients]
-    fresh_str = "\n".join([f"- {d}" for d in fresh_list[:10]]) if fresh_list else "- 既存一覧に一度も登場していない実在の化粧品成分・処方設計"
+    target_seed = fresh_list[0] if fresh_list else "既存一覧に一度も登場していない実在の化粧品成分・処方設計"
+    fresh_str = "\n".join([f"- {d}" for d in fresh_list[:8]]) if fresh_list else f"- {target_seed}"
+
+    # 1. 執筆スタイルを毎回ローテーション（脱テンプレ・人間味アップ）
+    style = ARTICLE_STYLES[style_index % len(ARTICLE_STYLES)]
+
+    # 2. 実在する市販化粧品（剤型別2〜3品）をGoogle検索グラウンディングで事前リサーチ
+    ingredient_display_name, matched_products = research_dosage_products(target_seed, api_key)
+    if matched_products:
+        products_brief = "\n".join([
+            f"- 【{p['dosage_form']}】{p['product_name']}（{p['brand']}）: {p['note']}"
+            for p in matched_products
+        ])
+        products_instruction = f"""以下の実在する市販化粧品（全成分表示ベースで調査済み・剤型別）を記事本文の中で自然に2〜3品紹介してください。
+（「化粧水では〇〇、シャンプーでは△△、クリームでは□□のように、実はいろんな剤型で使われているんです」という自然な語り口がベストです）
+--- 実在市販品の配合例（表示名称: {ingredient_display_name}） ---
+{products_brief}
+--------------------
+※ここに載っていない架空の商品名は絶対に創作しないでください。"""
+    else:
+        products_instruction = """実在する市販品の確かな一致が未確認のため、無理に特定の商品名やアフィリエイト商品を挙げないでください。
+代わりに「化粧水・クリーム・美容液・シャンプーなど、どんな剤型に配合されやすいか」と「パッケージ裏面の全成分表示や Cosmetic-Info.jp での探し方」を誠実に解説してください。"""
 
     strategy_block = ""
     try:
@@ -440,46 +584,69 @@ def generate_article_with_gemini(existing_titles, existing_slugs, seen_ingredien
     except Exception:
         strategy_block = ""
 
-    prompt = f"""あなたはコスメ成分ラボ・プチプラ速報のメインキャラクター「知恵の白キツネ研究員・イケロ」🦊です。
-【重要注意】あなたは「白キツネ（白狐）」です。絶対にフクロウや鳥にしないでください。語尾や口調は穏やかで知性的、まるでコスメ成分オタクの友人がドラッグストアの裏面表示を見ながら楽しく語ってくれるような**人間味のあるスタイル**（語尾アイコン: 🦊✨）にしてください。
+    prompt = f"""あなたはコスメ成分ラボのメインキャラクター「知恵の白キツネ研究員・イケロ」🦊です。
+【重要注意】あなたは「白キツネ（白狐）」です。絶対にフクロウや鳥にしないでください。語尾や口調は穏やかで知性的、まるでコスメ成分オタクの友人が楽しく語ってくれるような**人間味のあるスタイル**にしてください（🦊✨は記事全体で1〜2回まで、多用しない）。
 
-厚労省承認の医薬部外品有効成分、日本化粧品技術者会（SCCJ）や皮膚科学会等のエビデンスに基づく「専門的なスキンケア成分・科学的処方解析・プチプラ選び方」について、読者にとって独自価値の高いオリジナル記事を1件作成してください。
+今回は以下の**指定スタイル**で、毎回同じテンプレにならない生きたオリジナル記事を1件書いてください。
+
+【今回の執筆スタイル（厳守・脱テンプレ）】
+- スタイル名: {style['name']}
+- 書き出しの方針: {style['opening']}
+- 記事構成の方針: {style['structure']}
+- 🚫 以下の使い古した定型文・定型見出しは**使用禁止**：
+  - 「こんにちは！コスメ成分ラボ研究員のイケロです」
+  - 「## 1. 科学的根拠（エビデンス）と成分メカニズム」
+  - 「## 2. 知恵の白キツネ・イケロが教える『失敗しない選び方』3選」
+
+【今回の主役テーマ（最優先候補）】
+- {target_seed}
+（もし既存記事と被る場合は、以下の未執筆候補または一覧にない別の実在成分から1つ選んでください）
+{fresh_str}
+
+【市販化粧品の紹介ルール（整合性100%重視）】
+{products_instruction}
 {strategy_block}
-【絶対厳守ルール（重複完全禁止・人間味最優先・薬機法＆AdSense準拠）】
+【絶対厳守ルール（重複完全禁止・薬機法＆AdSense準拠）】
 1. 【成分重複の絶対禁止】以下の「全既存記事一覧（{len(existing_titles)}件）」にすでに登場している主成分は絶対に選ばないでください！切り口を変えた再執筆も禁止です。
 --- 全既存記事一覧（すべて除外対象） ---
 {all_titles_str}
 --------------------
-2. 今回の執筆候補（まだ一度も書いていない実在成分・この中から1つ選ぶか、一覧にない別の実在成分を選ぶこと）：
-{fresh_str}
-3. 【薬機法・YMYL安全表現＆ボット臭排除】
+2. 【薬機法・YMYL安全表現＆ボット臭排除】
    - 以下のNG表現はタイトル・本文・X投稿文のすべてで使用禁止：「治る」「根絶」「特効薬」「皮膚科不要」「若返り」「細胞を修復・強制生成・強制起動」「騙されるな」「捨てろ」「闇」「絶対」「知らなきゃ一生損」「衝撃」。
    - 化粧品の作用範囲は「角質層まで」「保湿」「キメを整える」「乾燥による小じわを目立たなくする」「年齢に応じたエイジングケア」など誠実な表現にしてください。
-4. 【人間味のあるオリジナルX投稿文（脱テンプレ）】
-   - `x_post_text`: 固定テンプレ（`思い込み：〜 / 科学の真実：〜` や `👇1,000円台のおすすめ名品はリプ欄へ！` 等）は一切禁止！**コスメ好きの人間がふと成分表を見て気づいたことを語るような自然な日本語（95〜135文字、URLなし、ハッシュタグは0〜1個まで）**で1記事ごとに書き下ろしてください。
-   - `x_reply_text`: 毎回同じ定型文（「ブックマーク推奨！」等）は禁止。記事の内容に合わせた自然な1文（URLは自動で付くため書かない）。
-5. 本文（markdown_content）は **2,000文字以上** の充実したオリジナル構成にしてください。
-6. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクトのみで返してください。
+3. 【人間味のあるオリジナルX投稿文（脱テンプレ）】
+   - `x_post_text`: 固定テンプレは一切禁止。コスメ好きの人間がふと気づいたことを語る自然な日本語（95〜135文字、URLなし、ハッシュタグは0〜1個まで）。
+   - `x_reply_text`: 記事の内容に合わせた自然な1文（25〜55文字、URLなし）。
+4. 本文（markdown_content）は **1,800〜2,600文字程度** の読み応えあるオリジナル構成にしてください。
+5. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクトのみで返してください。
 
 【出力JSONフォーマット】
 {{
   "slug": "英数字ハイフンのみのユニークなスラッグ（例: tocopherol-vitamin-e-barrier-science）",
-  "title": "誠実で読みたくなる見出し（32〜50文字・誇張禁止）",
+  "ingredient_display_name": "日本の化粧品表示名称（例: {ingredient_display_name or 'トコフェロール'}）",
+  "title": "誠実で読みたくなる見出し（30〜48文字・誇張禁止）",
   "category": "カテゴリ名（例: 美白・透明感, 毛穴・くすみ対策, エイジングケア, 高保湿・バリア機能, 肌荒れ予防, 角質ケア）",
-  "tags": ["成分名", "悩みタグ", "スキンケア", "成分解析", "処方比較"],
-  "summary": "要約（100〜180文字程度。白キツネ研究員イケロのやさしい解説）",
-  "reading_time": 5,
+  "tags": ["表示名称成分名", "悩みタグ", "スキンケア", "成分解析", "剤型チェック"],
+  "summary": "要約（100〜170文字程度。記事のトーンに合わせた自然な紹介文）",
+  "reading_time": 4,
   "featured": true,
   "icon": "成分に合った絵文字（例: 🍊, 💧, 🌿, 🛡️, 🧪, 🍶, ✨）",
-  "contrast_top": "サムネ上段：よくあるスキンケアの疑問（12〜20文字）",
-  "contrast_bottom": "サムネ下段：科学的視点からの要点（10〜18文字）",
-  "contrast_sub": "サムネサブ帯：成分の核心・選び方（18〜30文字）",
+  "contrast_top": "サムネ用フック（12〜20文字）",
+  "contrast_bottom": "サムネ用要点（10〜18文字）",
+  "contrast_sub": "サムネ用サブコピー（18〜32文字）",
   "x_post_text": "ボット臭ゼロ・人間味のある自然なX投稿文（95〜135文字・URLなし・ハッシュタグ0〜1個）",
   "x_reply_text": "URLの前に添える自然なひとこと（25〜55文字・URLなし）",
-  "markdown_content": "# タイトル\\n\\nリード文...\\n\\n---\\n\\n## 1. 科学的根拠（エビデンス）と成分メカニズム\\n\\nエビデンス解説（角質層での働き・処方設計の違い）...\\n\\n| 比較項目 | 一般的な処方 | 成分重視の設計 | チェックポイント |\\n| :--- | :--- | :--- | :--- |\\n| **主成分の設計** | ... | ... | ... |\\n\\n---\\n\\n## 2. 知恵の白キツネ・イケロが教える「失敗しない選び方」3選\\n\\n1. **全成分表示の確認ポイント:** ...\\n2. **相性の良い併用成分と注意点:** ...\\n3. **日々のスキンケアへの取り入れ方:** ...🦊✨\\n"
+  "markdown_content": "# タイトル\\n\\n（指定スタイルに沿った自然な書き出し・独自の見出し構成・剤型別の実在商品紹介を含む本文）"
 }}
 """
-    return call_gemini_api(prompt, api_key)
+    res = call_gemini_api(prompt, api_key)
+    if res and isinstance(res, dict):
+        res["article_style"] = style["id"]
+        if ingredient_display_name and not res.get("ingredient_display_name"):
+            res["ingredient_display_name"] = ingredient_display_name
+        if matched_products:
+            res["matched_products"] = matched_products
+    return res
 
 
 def get_current_slot_store2(now_jst):
@@ -569,12 +736,15 @@ def main():
 
     added_count = 0
 
-    # 2. Gemini API連携によるAI新着記事生成（重複成分ブロック＋最大3回リトライ）
+    # 2. Gemini API連携によるAI新着記事生成（重複成分ブロック＋最大3回リトライ＋脱定型＋個別サムネ生成）
     if GEMINI_API_KEY:
-        print("🚀 [Store 2: イケロ] Gemini API連携による完全重複なしコスメ記事生成を開始します...")
+        print("🚀 [Store 2: イケロ] Gemini API連携による脱定型・剤型別市販品リサーチ付きコスメ記事生成を開始します...")
         for attempt in range(3):
             try:
-                ai_article = generate_article_with_gemini(list(seen_titles), list(seen_slugs), seen_ingredients, GEMINI_API_KEY)
+                style_idx = len(cleaned_articles) + attempt
+                ai_article = generate_article_with_gemini(
+                    list(seen_titles), list(seen_slugs), seen_ingredients, GEMINI_API_KEY, style_index=style_idx
+                )
                 if ai_article and isinstance(ai_article, dict):
                     slug = ai_article.get("slug") or f"cosme-science-{TODAY_STR}-{int(time.time())}"
                     slug = re.sub(r"[^a-zA-Z0-9\-]", "-", slug).strip("-").lower()
@@ -590,7 +760,7 @@ def main():
                             ai_article["date"] = TODAY_STR
                         ai_article["slot"] = cur_slot or "slot1"
                         if "reading_time" not in ai_article:
-                            ai_article["reading_time"] = 5
+                            ai_article["reading_time"] = 4
                         if "featured" not in ai_article:
                             ai_article["featured"] = True
                         if "icon" not in ai_article:
@@ -605,6 +775,17 @@ def main():
                         md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
                         with open(md_path, "w", encoding="utf-8") as mf:
                             mf.write(md_content)
+
+                        # 記事ごとにトーンが異なるマルチテーマ・サムネイルを自動生成
+                        try:
+                            if SCRIPT_DIR not in sys.path:
+                                sys.path.insert(0, SCRIPT_DIR)
+                            from generate_thumbnail import generate_article_thumbnail
+                            thumb_out = os.path.join(PROJECT_ROOT, "assets", f"thumb_{slug}.jpg")
+                            generate_article_thumbnail(ai_article, output_path=thumb_out, theme_index=len(cleaned_articles))
+                            ai_article["image"] = f"/assets/thumb_{slug}.jpg"
+                        except Exception as te:
+                            print(f"⚠️ [Store 2] 個別サムネイル自動生成スキップ: {te}")
 
                         seen_titles.add(title)
                         seen_slugs.add(slug)

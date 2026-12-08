@@ -20,7 +20,35 @@
     "x_post_text": "ドラッグストアで成分表示を見ていたら「シロキクラゲ多糖体」を発見。ヒアルロン酸並みかそれ以上の保水力を持つ植物由来成分で、乾燥しやすい季節の心強い味方なんです。べたつかずにうるおいを抱え込む仕組みが面白いですよね🦊",
     "x_reply_text": "植物由来のやさしい保水ベールで乾燥肌をしっとり整えるコツを詳しくまとめました！",
     "date": "2026-12-08",
-    "slot": "slot1"
+    "slot": "slot1",
+    "ingredient_display_name": "シロキクラゲ多糖体",
+    "matched_products": [
+      {
+        "dosage_form": "化粧水",
+        "product_name": "クリアターン ごめんね素肌 化粧水",
+        "brand": "コーセーコスメポート",
+        "note": "ゆらぎやすい肌向けのプチプラ化粧水。シロキクラゲ多糖体が角質層にみずみずしい保水ベールを添える設計です。",
+        "search_keyword": "クリアターン ごめんね素肌 化粧水",
+        "show_affiliate": true
+      },
+      {
+        "dosage_form": "ハンドクリーム・ボディケア",
+        "product_name": "OSAJI（オサジ）ニュートラル モイスチャー ベール（無香料）",
+        "brand": "OSAJI",
+        "note": "べたつきを抑えながら手肌のうるおいをキープする軽やかな保湿ベール処方にシロキクラゲ多糖体が活かされています。",
+        "search_keyword": "OSAJI ニュートラル モイスチャー ベール",
+        "show_affiliate": true
+      },
+      {
+        "dosage_form": "シャンプー・ヘアケア",
+        "product_name": "スティーブンノル モイスチュア シルク シャンプー",
+        "brand": "コーセー",
+        "note": "スキンケアだけでなくヘアケア剤型でも活躍。洗髪時のうるおい感や指通りのなめらかさを支える保湿成分として配合されています。",
+        "search_keyword": "スティーブンノル モイスチュア シルク シャンプー",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_tremella-polysaccharide-moisturizing-science.jpg"
   },
   {
     "slug": "cosme-kentei-27th-retest-report-tips",
@@ -85,7 +113,19 @@
     "x_post_text": "ドラッグストアでバームを手に取ったら、裏面を見てみて。おなじみの『グリチルリチン酸2K』じゃなくて『ステアリル』って書いてあるかも。これ、油に溶けるからこそ、乾燥でスカスカになった角質層の脂質にじわじわ馴染んで守ってくれる心強い味方なんだよね。地味だけど冬の救世主だよ。🦊✨",
     "x_reply_text": "似ているようで実は使い道が全然違う、二つの『グリチル』の使い分けを詳しくまとめたよ。バーム選びの参考にしてみてね。",
     "date": "2026-12-08",
-    "slot": "slot4"
+    "slot": "slot4",
+    "ingredient_display_name": "グリチルレチン酸ステアリル",
+    "matched_products": [
+      {
+        "dosage_form": "UV乳液（医薬部外品）",
+        "product_name": "カルテHD トーンアップ UV乳液",
+        "brand": "コーセー マルホ ファーマ",
+        "note": "油溶性の肌荒れ防止有効成分グリチルレチン酸ステアリルを配合。日中の乾燥やゆらぎをいたわりながらUVケアできる乳液剤型です。",
+        "search_keyword": "カルテHD トーンアップ UV乳液",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_stearyl-glycyrrhetinate-barrier-balm-science.jpg"
   },
   {
     "slug": "zinc-pca-pore-balance-science",
@@ -108,7 +148,19 @@
     "x_post_text": "夕方になると鼻や額がテカってメイクが崩れる…そんなお悩みありませんか？実は皮脂ケアの鍵を握る「PCA亜鉛」は、過剰なアプローチをせずに肌の水分油分バランスを整えてくれる心強い味方なんですよ。ドラッグストアの裏面表示でぜひ探してみてくださいね🦊✨",
     "x_reply_text": "テカリや毛穴悩みに寄り添うPCA亜鉛の科学的アプローチについて詳しくまとめました！",
     "date": "2026-12-07",
-    "slot": "slot1"
+    "slot": "slot1",
+    "ingredient_display_name": "PCA亜鉛",
+    "matched_products": [
+      {
+        "dosage_form": "美容液",
+        "product_name": "The Ordinary ナイアシンアミド 10% + 亜鉛 1% フェイスセラム",
+        "brand": "The Ordinary",
+        "note": "ナイアシンアミドとPCA亜鉛（整肌成分）を組み合わせた代表格。皮脂によるテカリやキメの乱れが気になる肌のケアに人気です。",
+        "search_keyword": "The Ordinary ナイアシンアミド 10 亜鉛 1",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_zinc-pca-pore-balance-science.jpg"
   },
   {
     "slug": "ellagic-acid-brightening-science",
@@ -131,7 +183,8 @@
     "x_post_text": "ドラッグストアの裏面表示を眺めていて、イチゴやザクロ由来のポリフェノール「エラグ酸」が気になったことはありませんか？メラニンを作る酵素に欠かせない銅イオンを先回りして捕まえるという、実にスマートなメカニズムを持つ有効成分なんです。その魅力を科学的に紐解いてみました！🦊✨",
     "x_reply_text": "成分の組み合わせや裏面表示のチェックポイントなど、詳しい解析はこちらの記事にまとめました！🦊✨",
     "date": "2026-12-07",
-    "slot": "slot3"
+    "slot": "slot3",
+    "image": "/assets/thumb_ellagic-acid-brightening-science.jpg"
   },
   {
     "slug": "jojoba-oil-wax-ester-skin-barrier",
@@ -154,7 +207,19 @@
     "x_post_text": "植物オイルって酸化が早くてベタつくイメージがあったんだけど、ワックスエステル主体のホホバオイルを勉強して目からウロコだったよ。人間の皮脂に構造が近くて、角質層の水分をしっかり閉じ込めてくれるんだよね🦊✨",
     "x_reply_text": "詳しい精製度の違いや賢い選び方をブログにまとめたよ！",
     "date": "2026-12-07",
-    "slot": "slot4"
+    "slot": "slot4",
+    "ingredient_display_name": "ホホバ種子油",
+    "matched_products": [
+      {
+        "dosage_form": "美容オイル",
+        "product_name": "無印良品 ホホバオイル",
+        "brand": "無印良品",
+        "note": "全成分が「ホホバ種子油」のみのシンプル処方。顔・体・髪のどこにでも使いやすく、ワックスエステルの肌なじみを体感しやすい定番品です。",
+        "search_keyword": "無印良品 ホホバオイル",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_jojoba-oil-wax-ester-skin-barrier.jpg"
   },
   {
     "slug": "bisabolol-sensitive-skin-soothing-science",
@@ -177,7 +242,35 @@
     "x_post_text": "季節の変わり目で肌がピリつきやすい方、カモミール由来の「ビサボロール」って成分に注目したことありますか？抗炎症作用が優しく働いて、ゆらぎがちな角質層をふっくら整えてくれるんです。ドラッグストアの裏面表示でぜひ探してみてくださいね🌼",
     "x_reply_text": "敏感肌でも使いやすいビサボロール配合コスメの選び方をブログにまとめました！",
     "date": "2026-12-06",
-    "slot": "slot1"
+    "slot": "slot1",
+    "ingredient_display_name": "ビサボロール",
+    "matched_products": [
+      {
+        "dosage_form": "美容液",
+        "product_name": "ラ ロッシュ ポゼ シカプラスト リペアセラム B5",
+        "brand": "ラ ロッシュ ポゼ",
+        "note": "パンテノール（プロビタミンB5）とビサボロールを組み合わせ、乾燥でゆらぎやすい肌を穏やかに整える低刺激設計の美容液です。",
+        "search_keyword": "ラ ロッシュ ポゼ シカプラスト リペアセラム B5",
+        "show_affiliate": true
+      },
+      {
+        "dosage_form": "美容オイル",
+        "product_name": "エトヴォス ヴァイタルスペリアオイル",
+        "brand": "エトヴォス",
+        "note": "油溶性であるビサボロールの特性を活かし、植物オイルベースの処方の中で乾燥しがちな肌をやさしく整える設計です。",
+        "search_keyword": "エトヴォス ヴァイタルスペリアオイル",
+        "show_affiliate": true
+      },
+      {
+        "dosage_form": "シャンプー",
+        "product_name": "オージュア クエンチ シャンプー",
+        "brand": "ミルボン",
+        "note": "顔用スキンケアだけでなくヘアケア剤型にも配合例あり。うるおいを守りながら洗い上げる処方設計の一員として使われています。",
+        "search_keyword": "オージュア クエンチ シャンプー",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_bisabolol-sensitive-skin-soothing-science.jpg"
   },
   {
     "slug": "nmf-amino-acid-pca-na-hydration-science",
@@ -200,7 +293,8 @@
     "x_post_text": "化粧水をいくら重ねても乾くときって、油分不足じゃなくて角質層の「天然保湿因子（NMF）」が抜けてるパターンが多いんですよね。成分表にセリンやグリシン、PCA-Naが並んでるプチプラ化粧水を使うと、水っぽくても肌の落ち着き方が全然違って面白いです🦊✨",
     "x_reply_text": "肌本来の保水バランスを支えるアミノ酸やPCA-Naの働きについて、成分表の見方と一緒に整理してみました🦊✨",
     "date": "2026-12-06",
-    "slot": "slot3"
+    "slot": "slot3",
+    "image": "/assets/thumb_nmf-amino-acid-pca-na-hydration-science.jpg"
   },
   {
     "slug": "urea-keratolytic-mechanism-skincare",
@@ -223,7 +317,19 @@
     "x_post_text": "ドラッグストアでよく見る尿素配合のクリーム、なんとなく顔に使っていませんか？実は角質層へのアプローチ力が高いからこそ、部位による濃度の使い分けが大切なんです。ゴワつく肌をしっとり整える科学的なコツ、まとめました🦊✨",
     "x_reply_text": "ゴワつく肌に悩む方へ、尿素の正しい濃度選びとボディケアのコツをまとめました。ぜひ読んでみてくださいね。",
     "date": "2026-12-06",
-    "slot": "slot4"
+    "slot": "slot4",
+    "ingredient_display_name": "尿素",
+    "matched_products": [
+      {
+        "dosage_form": "ハンド・ボディクリーム",
+        "product_name": "ファイントゥデイ 尿素10%クリーム（指定医薬部外品）",
+        "brand": "ファイントゥデイ",
+        "note": "ゴワつきやすい指先・ひじ・かかとの角質を柔らかく整える尿素10%配合の定番クリーム。顔用ではなくボディの部分ケア向きです。",
+        "search_keyword": "ファイントゥデイ 尿素10%クリーム",
+        "show_affiliate": true
+      }
+    ],
+    "image": "/assets/thumb_urea-keratolytic-mechanism-skincare.jpg"
   },
   {
     "slug": "chamomilla-et-brightening-endothelin-science",
@@ -246,7 +352,8 @@
     "x_post_text": "美白有効成分ってチロシナーゼ阻害が多いけれど、カモミラETは紫外線ダメージを受けた肌が出す「メラニンを作れ」という情報伝達物質エンドセリンを抑えるアプローチ。ドラッグストアで成分表示を見ていて、この初期段階で先回りする設計の面白さに改めて唸ってしまいました🦊✨",
     "x_reply_text": "美白ケアで肌に合わない経験がある方にも知ってほしい、カモミラETの穏やかなメカニズムをまとめました。",
     "date": "2026-12-05",
-    "slot": "slot1"
+    "slot": "slot1",
+    "image": "/assets/thumb_chamomilla-et-brightening-endothelin-science.jpg"
   },
   {
     "slug": "lucinol-tyrosinase-melanin-science",
@@ -269,7 +376,8 @@
     "x_post_text": "ドラッグストアの美白美容液でよく見かける「ルシノール」。チロシナーゼにどうアプローチするのか、構造の観点から成分オタク目線でまとめてみました。大人のシミ予防の選択肢を増やしたい方、ぜひ読んでみてくださいね🦊✨",
     "x_reply_text": "記事の感想や、皆さんが気になっている美白成分もぜひ教えてくださいね！",
     "date": "2026-12-05",
-    "slot": "slot3"
+    "slot": "slot3",
+    "image": "/assets/thumb_lucinol-tyrosinase-melanin-science.jpg"
   },
   {
     "slug": "mandelic-acid-gentle-exfoliation-science",
@@ -292,7 +400,8 @@
     "x_post_text": "酸のスキンケアでピリつきやすい方、実は「成分の分子の大きさ」が使い心地を大きく左右します。マンデル酸はグリコール酸の約2倍の分子量があって角層へゆっくりなじむのが特徴。皮脂になじみやすい性質もあるので、肌をいたわりながらキメを整えたい日に頼もしい味方です🦊✨",
     "x_reply_text": "分子構造の違いやプチプラでの賢い選び方を詳しくまとめました。気になる方はのぞいてみてくださいね🦊",
     "date": "2026-12-05",
-    "slot": "slot4"
+    "slot": "slot4",
+    "image": "/assets/thumb_mandelic-acid-gentle-exfoliation-science.jpg"
   },
   {
     "slug": "tocopherol-vitamin-e-barrier-science",
