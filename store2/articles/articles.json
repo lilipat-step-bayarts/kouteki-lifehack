@@ -1,5 +1,31 @@
 [
   {
+    "slug": "fullerene-radical-sponge-mark-science",
+    "ingredient_display_name": "フラーレン",
+    "title": "ドラッグストアの棚で発見！フラーレンの高配合マークを見抜くコツ",
+    "category": "エイジングケア",
+    "tags": [
+      "フラーレン",
+      "抗酸化",
+      "エイジングケア",
+      "成分解析",
+      "スキンケア"
+    ],
+    "summary": "ドラッグストアやバラエティショップで成分表示の裏面を見ていると、気になるのが「フラーレン」の存在。炭素がサッカーボール状に並んだこの成分が持つラジカルスポンジ特性と、パッケージで見逃せない高配合マークの見分け方を、白キツネのイケロが分かりやすく解説します。",
+    "reading_time": 4,
+    "featured": true,
+    "icon": "⚽",
+    "contrast_top": "成分裏面パトロール",
+    "contrast_bottom": "フラーレンの正体",
+    "contrast_sub": "ラジカルスポンジ特性と高配合の見分け方",
+    "x_post_text": "コスメ売り場の裏面を眺めていたら、ふとフラーレンの配合が気になって成分表をジッと見つめてしまいました。あのサッカーボールみたいな分子構造がもつ抗酸化の仕組み、実は剤型によってアプローチが変わるから面白いんですよね。#スキンケア",
+    "x_reply_text": "フラーレンの裏面表示と高配合マークの秘密についてまとめました！",
+    "article_style": "drugstore_patrol",
+    "date": "2026-12-09",
+    "slot": "slot1",
+    "image": "/assets/thumb_fullerene-radical-sponge-mark-science.jpg"
+  },
+  {
     "slug": "tremella-polysaccharide-moisturizing-science",
     "title": "ヒアルロン酸を超える保水力？！「シロキクラゲ多糖体」のうるおい科学とプチプラ選び方",
     "category": "高保湿・バリア機能",
