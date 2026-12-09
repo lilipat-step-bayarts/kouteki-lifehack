@@ -26,6 +26,32 @@
     "image": "/assets/thumb_fullerene-radical-sponge-mark-science.jpg"
   },
   {
+    "slug": "lactic-acid-aha-formulation-concentration-science",
+    "ingredient_display_name": "乳酸",
+    "title": "同じ成分でも剤型で違う？「乳酸」の濃度と角質ケアの科学",
+    "category": "角質ケア",
+    "tags": [
+      "乳酸",
+      "AHA",
+      "角質ケア",
+      "保湿",
+      "剤型チェック"
+    ],
+    "summary": "同じ乳酸（AHA）でも、化粧水とクリームでは役割や濃度設計が大きく異なります。マイルドな角質ケアと高い保湿力を両立する仕組みを、剤型別の配合傾向から処方オタクの視点で読み解きます。",
+    "reading_time": 4,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "剤型で変わる狙い",
+    "contrast_bottom": "乳酸の濃度目安",
+    "contrast_sub": "化粧水とクリームの処方の違いを徹底解説",
+    "x_post_text": "同じ乳酸なのに化粧水とクリームで全然アプローチが違うの、化粧品処方の奥深さを感じます。マイルドな角質ケアを狙うときの濃度設計や成分表示の見方についてラボでまとめてみました。 #スキンケア",
+    "x_reply_text": "剤型ごとの配合バランスや選び方のヒントをまとめました！",
+    "article_style": "dosage_form_watch",
+    "date": "2026-12-09",
+    "slot": "slot3",
+    "image": "/assets/thumb_lactic-acid-aha-formulation-concentration-science.jpg"
+  },
+  {
     "slug": "tremella-polysaccharide-moisturizing-science",
     "title": "ヒアルロン酸を超える保水力？！「シロキクラゲ多糖体」のうるおい科学とプチプラ選び方",
     "category": "高保湿・バリア機能",
