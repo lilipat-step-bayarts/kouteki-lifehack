@@ -52,6 +52,32 @@
     "image": "/assets/thumb_lactic-acid-aha-formulation-concentration-science.jpg"
   },
   {
+    "slug": "vaseline-sunwhite-purity-barrier-essay",
+    "ingredient_display_name": "ワセリン",
+    "title": "「ただの油」と切り捨てるのはもったいない。ワセリンの精製度と、肌を守る「蓋」の真実",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "ワセリン",
+      "サンホワイト",
+      "敏感肌ケア",
+      "成分解析",
+      "バリア機能"
+    ],
+    "summary": "「ベタつくから苦手」「毛穴が詰まりそう」というイメージで敬遠されがちなワセリン。しかし、その正体は外部刺激から肌を物理的に隔離する、処方設計において最も誠実な保護成分の一つです。精製度による違いや、サンホワイトがなぜ「究極の蓋」と呼ばれるのか、その理由をエッセイ調で紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🛡️",
+    "contrast_top": "ベタつきの誤解を解く",
+    "contrast_bottom": "精製度が決める保護力",
+    "contrast_sub": "サンホワイトと白色ワセリンの境界線",
+    "x_post_text": "「ワセリンってベタつくから苦手…」って思ってた時期、僕にもありました。でも精製度の違いを知ってから、季節の変わり目のお守り代わりになったんだよね。サンホワイトまでいくと、もはや別物。正しい「蓋」の役割、エッセイ風にまとめてみたよ。成分を知ると、肌との付き合い方が少し優しくなるね。",
+    "x_reply_text": "SNSのイメージと、実際の処方現場でのワセリンの信頼感には、実は大きなギャップがあるんだ。",
+    "article_style": "myth_busting_essay",
+    "date": "2026-12-09",
+    "slot": "slot4",
+    "image": "/assets/thumb_vaseline-sunwhite-purity-barrier-essay.jpg"
+  },
+  {
     "slug": "tremella-polysaccharide-moisturizing-science",
     "title": "ヒアルロン酸を超える保水力？！「シロキクラゲ多糖体」のうるおい科学とプチプラ選び方",
     "category": "高保湿・バリア機能",
