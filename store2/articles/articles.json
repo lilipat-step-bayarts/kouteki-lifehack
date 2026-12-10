@@ -26,6 +26,33 @@
     "image": "/assets/thumb_glycerin-free-trend-and-moisture-science.jpg"
   },
   {
+    "slug": "guaiazulene-blue-soothing-science",
+    "ingredient_display_name": "グアイアズレン（またはグアイアズレンスルホン酸Na）",
+    "title": "青い成分「グアイアズレン」の知られざる鎮静力。カモミールから生まれた“熱”をなだめる科学",
+    "category": "肌荒れ予防",
+    "tags": [
+      "グアイアズレン",
+      "肌荒れ",
+      "敏感肌",
+      "カモミール",
+      "成分解析",
+      "鎮静ケア"
+    ],
+    "summary": "カモミールから抽出される鮮やかな「青」の成分、グアイアズレン。古くは胃薬や目薬にも使われてきたこの成分が、なぜ現代のゆらぎ肌ケアで注目されているのか？グリチルリチン酸とは一味違う、肌の“熱”や赤みに寄り添うメカニズムと、相性の良い成分マッピングを紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "その青は、癒やしの印",
+    "contrast_bottom": "熱をなだめる青の科学",
+    "contrast_sub": "カモミール由来の鎮静成分グアイアズレンを深掘り",
+    "x_post_text": "「青いクリーム」を見かけたことはないかな？あの色は着色料じゃなく、カモミール由来の『グアイアズレン』という成分本来の色なんだ。古くは胃薬にも使われた歴史があって、特に赤みや火照りが気になる肌をスッと落ち着かせてくれる。グリチルリチン酸とはまた違う、頼もしい青の力を知ってほしいな。",
+    "x_reply_text": "日焼け後の火照りや、なんとなく顔が赤い時に。この「青」の力を借りるのが賢い選択かもしれないね。",
+    "article_style": "ingredient_deep_dive",
+    "date": "2026-12-10",
+    "slot": "slot4",
+    "image": "/assets/thumb_guaiazulene-blue-soothing-science.jpg"
+  },
+  {
     "slug": "fullerene-radical-sponge-mark-science",
     "ingredient_display_name": "フラーレン",
     "title": "ドラッグストアの棚で発見！フラーレンの高配合マークを見抜くコツ",
