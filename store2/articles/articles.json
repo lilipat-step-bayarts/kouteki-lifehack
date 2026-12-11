@@ -1,5 +1,31 @@
 [
   {
+    "slug": "polyquaternium-51-formulation-watch",
+    "ingredient_display_name": "ポリクオタニウム-51",
+    "title": "同じ成分でも役割激変？ポリクオタニウム-51の剤型別ウォッチ術",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "ポリクオタニウム-51",
+      "乾燥肌",
+      "スキンケア",
+      "成分解析",
+      "剤型チェック"
+    ],
+    "summary": "同じ成分でも剤型が変われば開発者の狙いはガラリと変わります。人工血管やコンタクトレンズ技術から生まれた高保水成分「ポリクオタニウム-51」が、化粧水・洗顔料・クリーム・シャンプーでどう使い分けられているのか、処方の視点から読み解きます。",
+    "reading_time": 4,
+    "featured": true,
+    "icon": "💧",
+    "contrast_top": "化粧水とシャンプーで",
+    "contrast_bottom": "狙いがまるで違う？",
+    "contrast_sub": "全成分表示から処方の意図を読み解く",
+    "x_post_text": "同じ成分でも化粧水とシャンプーじゃ狙いが違うんですよね。医療技術発のポリクオタニウム-51、化粧水ではベタつかない水膜保水、洗顔やヘアケアでは水に流されない吸着ベールとして働くのが面白いところ。全成分表示の見方が変わる処方ウォッチの話です。",
+    "x_reply_text": "アイテムごとの役割を知ると、コスメ選びがもっと論理的に楽しくなりますよ。",
+    "article_style": "dosage_form_watch",
+    "date": "2026-12-11",
+    "slot": "slot1",
+    "image": "/assets/thumb_polyquaternium-51-formulation-watch.jpg"
+  },
+  {
     "slug": "inci-order-one-percent-rule-secrets",
     "ingredient_display_name": "全成分表示ルール",
     "title": "全成分表示の「その先」を読み解く！1%以下ルールを使った並び替えと意外な仕組み",
