@@ -1364,39 +1364,43 @@ def build_contact_page():
         </div>
         <div><strong>サイト名：</strong>イケロのコスメ成分ラボ・プチプラ速報</div>
         <div><strong>運営統括：</strong>イケロコスメ成分ラボ運営事務局（監修：知恵の白キツネ研究員イケロ）</div>
+        <div><strong>連絡先メール：</strong><a href="mailto:lilipat.step.bayarts@gmail.com" class="text-emerald-700 underline font-bold">lilipat.step.bayarts@gmail.com</a></div>
         <div><strong>公式SNS：</strong><a href="https://x.com/ikero_lab" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline font-bold">@ikero_lab (X/Twitter)</a></div>
       </div>
 
-      <!-- お問い合わせフォーム -->
-      <form id="contactForm" class="space-y-4 pt-2" onsubmit="event.preventDefault(); document.getElementById('sentAlert').classList.remove('hidden'); document.getElementById('contactForm').reset();">
+      <!-- お問い合わせフォーム（lilipat.step.bayarts@gmail.com 宛に実送信） -->
+      <form id="contactForm" action="https://formsubmit.co/lilipat.step.bayarts@gmail.com" method="POST" class="space-y-4 pt-2">
+        <input type="hidden" name="_subject" value="【イケロのコスメ成分ラボ】お問い合わせ">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="{SITE_URL}/contact?sent=1">
         <div class="space-y-1">
           <label class="block text-xs font-bold text-slate-700">お名前（ハンドルネーム可） <span class="text-rose-500">*</span></label>
-          <input type="text" required placeholder="例: コスメ愛好家" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
+          <input type="text" name="name" required placeholder="例: コスメ愛好家" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-bold text-slate-700">メールアドレス <span class="text-rose-500">*</span></label>
-          <input type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
+          <input type="email" name="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50">
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-bold text-slate-700">お問い合わせ項目 <span class="text-rose-500">*</span></label>
-          <select required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50 text-slate-700">
+          <select name="category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50 text-slate-700">
             <option value="">選択してください</option>
-            <option value="ingredient">成分解析・比較記事のリクエスト</option>
-            <option value="correction">記事内容に関するご指摘・修正依頼</option>
-            <option value="business">取材・メディア掲載・広告に関するご相談</option>
-            <option value="other">その他のお問い合わせ</option>
+            <option value="成分解析・比較記事のリクエスト">成分解析・比較記事のリクエスト</option>
+            <option value="記事内容に関するご指摘・修正依頼">記事内容に関するご指摘・修正依頼</option>
+            <option value="取材・メディア掲載・広告に関するご相談">取材・メディア掲載・広告に関するご相談</option>
+            <option value="その他のお問い合わせ">その他のお問い合わせ</option>
           </select>
         </div>
 
         <div class="space-y-1">
           <label class="block text-xs font-bold text-slate-700">メッセージ内容 <span class="text-rose-500">*</span></label>
-          <textarea required rows="5" placeholder="お問い合わせ内容を具体的にご記入ください。" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50"></textarea>
+          <textarea name="message" required rows="5" placeholder="お問い合わせ内容を具体的にご記入ください。" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-slate-50/50"></textarea>
         </div>
 
         <div class="text-[11px] text-slate-500 leading-relaxed">
-          送信いただく前に、当サイトの<a href="/privacy" class="text-emerald-600 underline font-medium">プライバシーポリシー</a>をご確認ください。ご入力いただいた情報は、お問い合わせ対応のみに使用いたします。
+          送信いただく前に、当サイトの<a href="/privacy" class="text-emerald-600 underline font-medium">プライバシーポリシー</a>をご確認ください。ご入力いただいた情報は、お問い合わせ対応のみに使用いたします。直接メールでのご連絡は <a href="mailto:lilipat.step.bayarts@gmail.com" class="text-emerald-700 underline font-medium">lilipat.step.bayarts@gmail.com</a> までお送りいただけます。
         </div>
 
         <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition cursor-pointer">
@@ -1404,9 +1408,14 @@ def build_contact_page():
         </button>
 
         <div id="sentAlert" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-medium">
-          ✔ お問い合わせを受け付けました。ご入力いただいた内容を確認の上、通常3営業日以内にご連絡いたします。
+          ✔ お問い合わせを送信しました。内容を確認の上、通常3営業日以内にご返信いたします。
         </div>
       </form>
+      <script>
+        if (window.location.search.indexOf('sent=1') !== -1) {{
+          document.getElementById('sentAlert').classList.remove('hidden');
+        }}
+      </script>
 
       <!-- 注意事項 -->
       <div class="pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed space-y-1">
