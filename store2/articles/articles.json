@@ -1,5 +1,31 @@
 [
   {
+    "slug": "allantoin-formulation-watch-guide",
+    "ingredient_display_name": "アラントイン",
+    "title": "アラントインの剤型別ウォッチ術！化粧水からバームまで変わる狙いと見抜き方",
+    "category": "肌荒れ予防",
+    "tags": [
+      "アラントイン",
+      "肌荒れ予防",
+      "スキンケア",
+      "成分解析",
+      "剤型チェック"
+    ],
+    "summary": "肌荒れ予防の定番成分「アラントイン」。実は化粧水、こっくりクリーム、リップバーム、シャンプーと、入っている剤型によって処方開発者の狙いが大きく異なります。グリチルリチン酸との使い分けや成分表示の読み解き方を解説します。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🛡️",
+    "contrast_top": "同じアラントインでも",
+    "contrast_bottom": "剤型で狙いが激変する",
+    "contrast_sub": "化粧水・バーム・頭皮ケアの処方意図を比較",
+    "x_post_text": "同じ「アラントイン配合」でも、サラサラ化粧水に入っているときと濃密バームに入っているときで、開発者の狙いが違うのが面白いところ。グリチルリチン酸との役割分担や、成分表での見つけ方を整理してみました。",
+    "x_reply_text": "全成分表示のどの位置にあるかも含めて、剤型ごとの役割をじっくり掘り下げています。",
+    "article_style": "dosage_form_watch",
+    "date": "2026-12-14",
+    "slot": "slot1",
+    "image": "/assets/thumb_allantoin-formulation-watch-guide.jpg"
+  },
+  {
     "slug": "hydrolyzed-silk-formulation-watch",
     "ingredient_display_name": "加水分解シルク",
     "title": "同じ名前でも役割が激変？「加水分解シルク」の剤型別ウォッチ術と成分表示の読み解き方",
