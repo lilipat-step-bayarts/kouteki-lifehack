@@ -26,6 +26,32 @@
     "image": "/assets/thumb_hydrolyzed-silk-formulation-watch.jpg"
   },
   {
+    "slug": "proteoglycan-hydration-barrier-science",
+    "ingredient_display_name": "水溶性プロテオグリカン",
+    "title": "「1g3,000万円」の幻影を超えて。プロテオグリカンが現代の肌に届ける“厚み”のある潤い",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "水溶性プロテオグリカン",
+      "乾燥肌",
+      "エイジングケア",
+      "保湿成分",
+      "成分解析"
+    ],
+    "summary": "かつては抽出が困難で「1g3,000万円」とも称された希少成分、プロテオグリカン。現在は身近になったこの成分が、なぜヒアルロン酸とは異なる「第3の保湿」として愛されるのか。その独特の構造と肌への馴染み方を、知恵の白キツネ・イケロが処方現場の視点から紐解きます。",
+    "reading_time": 6,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "1g3,000万円の希少性",
+    "contrast_bottom": "ヒアルロン酸を超える保水",
+    "contrast_sub": "肌の土台を支える「クッション成分」の真実",
+    "x_post_text": "昔は1g3,000万円なんて言われてたプロテオグリカン。今は身近になったけど、その価値が下がったわけじゃないんだ。ヒアルロン酸とはまた違う、肌の奥から押し返すような「厚み」を感じる潤い。成分表の裏側にある、サケの鼻軟骨から始まった物語を少しだけ語らせておくれ。",
+    "x_reply_text": "ブームが落ち着いた今だからこそ、プロテオグリカンの本当の良さを知ってほしいんだよね。",
+    "article_style": "myth_busting_essay",
+    "date": "2026-12-13",
+    "slot": "slot4",
+    "image": "/assets/thumb_proteoglycan-hydration-barrier-science.jpg"
+  },
+  {
     "slug": "polyquaternium-51-formulation-watch",
     "ingredient_display_name": "ポリクオタニウム-51",
     "title": "同じ成分でも役割激変？ポリクオタニウム-51の剤型別ウォッチ術",
