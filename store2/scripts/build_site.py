@@ -1462,8 +1462,9 @@ def build_seo_files(articles):
     with open(os.path.join(DIST_DIR, gsc_file), "w", encoding="utf-8") as f:
         f.write(f"google-site-verification: {gsc_file}")
 
-    # Cloudflare Pages 301 リダイレクト（過去の日付付き重複URL・重複成分統合URLから正規URLへの恒久転送）
+    # Cloudflare Pages 301 リダイレクト（ikeroサブドメイン→ルートドメイン統合＋重複URL転送）
     redirect_rules = [
+        "https://ikero.lilipat-cosme-bayarts.com/* https://lilipat-cosme-bayarts.com/:splat 301!",
         # 重複削除された旧URL群を正規スラッグへ転送
         "/articles/astaxanthin-fullerene-antioxidant-* /articles/astaxanthin-fullerene-antioxidant 301",
         "/articles/heparin-allantoin-dry-skin-* /articles/heparin-allantoin-dry-skin 301",
