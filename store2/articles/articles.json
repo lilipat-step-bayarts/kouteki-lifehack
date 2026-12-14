@@ -26,6 +26,32 @@
     "image": "/assets/thumb_allantoin-formulation-watch-guide.jpg"
   },
   {
+    "slug": "rice-power-no11-moisture-retention-science",
+    "ingredient_display_name": "ライスパワーNo.11",
+    "title": "「自ら潤う肌」って本当に作れるの？ライスパワーNo.11の仕組みと賢い選び方",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "ライスパワーNo.11",
+      "乾燥肌",
+      "バリア機能",
+      "医薬部外品",
+      "有効成分"
+    ],
+    "summary": "「保湿してもすぐ乾く...」そんな悩みに応える日本発の成分、ライスパワーNo.11。単に水分を与えるだけでなく、肌のセラミドを増やすことで「水分保持能の改善」が認められた唯一の成分です。その不思議な力と、毎日のケアに取り入れる際のチェックポイントを、白キツネのイケロが優しく紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🍶",
+    "contrast_top": "潤いを与えるだけじゃない",
+    "contrast_bottom": "肌の保持能を改善する",
+    "contrast_sub": "日本が誇る「お米の力」を科学する",
+    "x_post_text": "最近「保湿してもすぐ乾く」って感じること、ない？実はそれ、水分を入れる力じゃなくて「蓄える力」が弱まってるのかも。日本発のライスパワーNo.11は、そこをサポートしてくれる珍しい成分なんだ。お米から生まれた優しい知恵、一緒にのぞいてみよう。🦊",
+    "x_reply_text": "塗るだけじゃなくて「育む」保湿。その仕組み、知りたくない？",
+    "article_style": "reader_qa",
+    "date": "2026-12-14",
+    "slot": "slot4",
+    "image": "/assets/thumb_rice-power-no11-moisture-retention-science.jpg"
+  },
+  {
     "slug": "hydrolyzed-silk-formulation-watch",
     "ingredient_display_name": "加水分解シルク",
     "title": "同じ名前でも役割が激変？「加水分解シルク」の剤型別ウォッチ術と成分表示の読み解き方",
