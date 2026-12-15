@@ -1,5 +1,31 @@
 [
   {
+    "slug": "uv-filters-balance-and-cleansing-science",
+    "ingredient_display_name": "紫外線吸収剤・紫外線散乱剤",
+    "title": "日焼け止めの「石鹸落ち」どこまで信じる？裏面から読み解く吸収剤と散乱剤のバランス学",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "紫外線吸収剤",
+      "紫外線散乱剤",
+      "酸化亜鉛",
+      "石鹸落ち",
+      "日焼け止め"
+    ],
+    "summary": "ドラッグストアの日焼け止め棚で「石鹸で落ちる」の文字に惹かれるけれど、実は成分の組み合わせ次第で落としやすさは激変します。紫外線吸収剤と散乱剤のメリット・デメリットを整理しながら、肌への負担を最小限にするための「裏面チェック術」を、成分オタクの視点から楽しく語ります。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🛡️",
+    "contrast_top": "石鹸落ちの裏側",
+    "contrast_bottom": "成分の落としやすさ",
+    "contrast_sub": "吸収剤と散乱剤の配合バランスを読み解く",
+    "x_post_text": "最近の日焼け止め、塗り心地が良すぎて「本当に落ちてる？」って不安になることない？「石鹸落ち」って書いてあっても、酸化亜鉛がしっかり入ってると意外と手強かったり。裏面の成分表示をちょっと覗くだけで、今日のクレンジングをどうすべきか見えてくるのが面白いんだよね。🦊✨",
+    "x_reply_text": "パッケージの表側だけじゃ分からない、成分同士の「落としやすさ」の相性を深掘りしてみたよ。",
+    "article_style": "drugstore_patrol",
+    "date": "2026-12-16",
+    "slot": "slot1",
+    "image": "/assets/thumb_uv-filters-balance-and-cleansing-science.jpg"
+  },
+  {
     "slug": "allantoin-formulation-watch-guide",
     "ingredient_display_name": "アラントイン",
     "title": "アラントインの剤型別ウォッチ術！化粧水からバームまで変わる狙いと見抜き方",
