@@ -98,6 +98,18 @@ NINJA_AD_SCRIPT = f"""
 </div>
 """
 
+NINJA_AD_INLINE_UNIT = """
+<!-- 忍者AdMax：記事導入直後・トップ上部 視認性最適化枠 -->
+<div class="my-5 p-3 bg-slate-50/80 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
+  <div class="text-[10px] font-bold text-slate-400 tracking-wider mb-2">SPONSORED LINK</div>
+  <div class="flex justify-center items-center overflow-hidden">
+    <!-- admax -->
+    <script src="https://adm.shinobi.jp/s/b133ea03dc5417daa8dc029d6b6b4816"></script>
+    <!-- admax -->
+  </div>
+</div>
+"""
+
 # 執筆・監修者プロフィールカード（最高峰E-E-A-T対策）
 IKERO_AUTHOR_CARD = """
       <!-- 執筆・監修者プロフィール（最高峰E-E-A-T対策） -->
@@ -472,6 +484,8 @@ def build_article_page(article_meta):
         md_text = f.read()
 
     body_html = markdown_to_html(md_text)
+    if "<h2 " in body_html:
+        body_html = body_html.replace("<h2 ", f"{NINJA_AD_INLINE_UNIT}\n<h2 ", 1)
 
     # 記事ごとのアフィリエイト／関連書籍／剤型別市販品カードの選定（記事との整合性100%優先・無関係な物販を禁止）
     affiliate_mode = article_meta.get("affiliate_mode")
@@ -1052,6 +1066,8 @@ def build_home_page(articles):
         </div>
       </div>
     </section>
+
+    {NINJA_AD_INLINE_UNIT}
 
     <div class="flex items-center justify-between">
       <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
