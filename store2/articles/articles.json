@@ -26,6 +26,32 @@
     "image": "/assets/thumb_uv-filters-balance-and-cleansing-science.jpg"
   },
   {
+    "slug": "panthenol-dosage-form-formulation-science",
+    "ingredient_display_name": "パンテノール",
+    "title": "パンテノールはなぜ化粧水からヘアケアまで入るのか？剤型別の狙いと成分表示の読み方",
+    "category": "肌荒れ予防",
+    "tags": [
+      "パンテノール",
+      "肌荒れ予防",
+      "スキンケア",
+      "成分解析",
+      "剤型チェック"
+    ],
+    "summary": "同じ成分でも化粧水とクリーム、ヘアケアでは処方の狙いが違います。プロビタミンB5として親しまれるパンテノールを軸に、剤型ごとの特性や全成分表示から配合意図を読み解く視点をコスメオタク目線で解説します。",
+    "reading_time": 4,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "同じ成分でも役割が変わる？",
+    "contrast_bottom": "パンテノールの剤型学",
+    "contrast_sub": "化粧水・バーム・ヘアケアの処方意図を読み解く",
+    "x_post_text": "全成分表示を眺めていると、同じパンテノールでも化粧水、高保湿クリーム、シャンプーで全然役割が違うことに気づいてワクワクします。水になじみやすいプロビタミンB5だからこそ、処方の「器」によって引き出される魅力が変わるんですよね。",
+    "x_reply_text": "裏面の並び順から開発者の意図を想像する、ちょっとマニアックな成分の楽しみ方をまとめました。",
+    "article_style": "dosage_form_watch",
+    "date": "2026-12-16",
+    "slot": "slot3",
+    "image": "/assets/thumb_panthenol-dosage-form-formulation-science.jpg"
+  },
+  {
     "slug": "allantoin-formulation-watch-guide",
     "ingredient_display_name": "アラントイン",
     "title": "アラントインの剤型別ウォッチ術！化粧水からバームまで変わる狙いと見抜き方",
