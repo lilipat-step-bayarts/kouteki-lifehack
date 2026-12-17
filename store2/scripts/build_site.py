@@ -439,6 +439,18 @@ def markdown_to_html(md_text):
 
             if line.strip() == "---":
                 html_parts.append('<hr class="my-6 border-rose-100">')
+            elif re.match(r'^!\[([^\]]*)\]\(([^)]+)\)$', line.strip()):
+                m = re.match(r'^!\[([^\]]*)\]\(([^)]+)\)$', line.strip())
+                alt_text, img_src = m.group(1).strip(), m.group(2).strip()
+                caption_html = (
+                    f'<figcaption class="mt-2.5 text-[11px] text-slate-500 text-center font-medium">{alt_text}</figcaption>'
+                    if alt_text else ""
+                )
+                html_parts.append(
+                    f'<figure class="my-6 p-3 bg-slate-50/80 rounded-2xl border border-slate-200/80 shadow-xs text-center">'
+                    f'<img src="{img_src}" alt="{alt_text}" loading="lazy" class="w-full max-w-md mx-auto rounded-xl border border-slate-200 shadow-sm">'
+                    f'{caption_html}</figure>'
+                )
             elif line.strip():
                 p = _format_inline_md(line.strip())
                 html_parts.append(f'<p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-4">{p}</p>')
