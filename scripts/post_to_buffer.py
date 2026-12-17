@@ -59,6 +59,7 @@ STORES = {
     "hoporin": {
         "name": "ほぽりん (@ramune_lilipat)",
         "channel_env": "BUFFER_CHANNEL_ID_HOPORIN",
+        "default_buffer_mode": "addToQueue",
         "articles_json": os.path.join(BASE_DIR, "articles", "articles.json"),
         "id_key": "id",
         "site_url": "https://hoporin.lilipat-cosme-bayarts.com",
@@ -80,6 +81,7 @@ STORES = {
     "ikero": {
         "name": "イケロ (@ikero_lab)",
         "channel_env": "BUFFER_CHANNEL_ID_IKERO",
+        "default_buffer_mode": "addToQueue",
         "articles_json": os.path.join(BASE_DIR, "store2", "articles", "articles.json"),
         "id_key": "slug",
         "site_url": "https://lilipat-cosme-bayarts.com",
@@ -98,6 +100,27 @@ STORES = {
         ],
         "spinoff_reply_prefix": "記事の全文はこちらから読めます🦊",
     },
+    "onigon": {
+        "name": "おにごん (@Onigon_yfks)",
+        "channel_env": "BUFFER_CHANNEL_ID_ONIGON",
+        "default_buffer_mode": "shareNow",
+        "articles_json": os.path.join(BASE_DIR, "store3", "articles", "articles.json"),
+        "id_key": "slug",
+        "site_url": "https://onigon-night-lab.pages.dev",
+        "asset_roots": [
+            os.path.join(BASE_DIR, "store3"),
+            os.path.join(BASE_DIR, "store3", "dist"),
+        ],
+        "raw_prefix": f"{GITHUB_RAW_BASE}/store3",
+        "icon_path": os.path.join(BASE_DIR, "store3", "dist", "assets", "onigon_banner.jpg"),
+        "fallback_image": None,
+        "profile_ctas": [
+            "くわしい見どころと無料サンプル情報はプロフの最新記事から😈",
+            "続きはプロフの最新記事にまとめてるよー😈",
+            "お得なクーポンや見どころはプロフの最新記事からチェックしてね😈",
+        ],
+        "spinoff_reply_prefix": "記事の詳細はこちらからどうぞ😈",
+    },
 }
 
 
@@ -105,6 +128,8 @@ STORES = {
 # JSTスロット公開判定（各ストアの build_site.py と完全一致）
 # ---------------------------------------------------------------------------
 def get_unlocked_slots(store_key: str, now_jst: datetime) -> list:
+    if store_key == "onigon":
+        return ["slot1", "slot2", "slot3", "slot4", "slot5"]
     total_min = now_jst.hour * 60 + now_jst.minute
     if store_key == "hoporin":
         if total_min < 360:
@@ -450,7 +475,7 @@ def resolve_article_image(store_key: str, article: dict) -> dict:
     戻り値: {"local_path": str|None, "public_url": str|None, "filename": str|None, "source": str}
     """
     cfg = STORES[store_key]
-    img_field = (article.get("image") or "").strip()
+    img_field = (article.get("image") or article.get("thumbnail") or "").strip()
 
     if img_field:
         if img_field.startswith("http://") or img_field.startswith("https://"):
@@ -807,6 +832,7 @@ def cmd_list_channels(api_key: str):
     print("  BUFFER_API_KEY              = <Buffer Personal API Key>")
     print("  BUFFER_CHANNEL_ID_HOPORIN   = <ほぽりん (@ramune_lilipat) の channelId>")
     print("  BUFFER_CHANNEL_ID_IKERO     = <イケロ (@ikero_lab) の channelId>")
+    print("  BUFFER_CHANNEL_ID_ONIGON    = <おにごん (@Onigon_yfks) の channelId>")
 
 
 def resolve_org_id(client: BufferClient) -> str:
@@ -819,10 +845,29 @@ def resolve_org_id(client: BufferClient) -> str:
     return orgs[0]["id"]
 
 
+def _download_remote_image_to_tmp(url: str, filename: str) -> str:
+    """外部URLの画像を一時ファイルへダウンロードしてtus直接アップロード用に返す"""
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"},
+        method="GET",
+    )
+    safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename or "remote_image.jpg")
+    if "." not in safe_name:
+        safe_name += ".jpg"
+    tmp_path = os.path.join(tempfile.gettempdir(), f"buffer_dl_{safe_name}")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = resp.read()
+    with open(tmp_path, "wb") as f:
+        f.write(data)
+    return tmp_path
+
+
 def process_store(store_key: str, args, state: dict, now_jst: datetime, client: BufferClient = None, org_id: str = None) -> bool:
     cfg = STORES[store_key]
     store_state = state["stores"].setdefault(store_key, {"posted_ids": [], "history": [], "last_posted_date": ""})
     today_str = now_jst.strftime("%Y-%m-%d")
+    effective_mode = cfg["default_buffer_mode"] if args.mode == "auto" else args.mode
 
     print(f"\n============================================================")
     print(f"📮 対象アカウント: {cfg['name']} ({store_key})")
@@ -854,7 +899,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
     w_main = calc_x_weight(payload["text"])
     print(f"📰 選定記事 : [{article.get('date')} / {article.get('slot') or '-'}] {art_id}")
     print(f"   タイトル : {article.get('title')}")
-    print(f"   種別     : {article.get('article_type') or 'normal'} -> 投稿モード: {payload['mode_resolved']} / Buffer mode: {args.mode}")
+    print(f"   種別     : {article.get('article_type') or 'normal'} -> 投稿モード: {payload['mode_resolved']} / Buffer mode: {effective_mode}")
     print(f"   記事URL  : {payload['article_url']}")
     print(f"   画像     : source={img_info['source']} | local={img_info['local_path']} | url={img_info['public_url']}")
     print(f"--- 投稿本文 (X重み: {w_main}/{X_WEIGHT_LIMIT}) ---")
@@ -878,14 +923,14 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
         return False
 
     # 無料プランキュー上限（10件/チャンネル）の事前セーフティチェック
-    if args.mode in ("addToQueue", "shareNext"):
+    if effective_mode in ("addToQueue", "shareNext"):
         queued = client.get_scheduled_queue_count(org_id, channel_id)
         print(f"📊 現在のBuffer予約キュー件数: {queued}/{args.max_queue}")
         if queued >= args.max_queue:
             print(f"⚠️ [{store_key}] Bufferキュー上限 ({queued}/{args.max_queue}) に達しているためスキップします。")
             return False
 
-    # 画像アップロード（ローカル優先 → 公開URLフォールバック）
+    # 画像アップロード（ローカル優先 → 公開URL取込 → 拒否時は一時DLしてtus直接アップロード）
     asset_id = None
     if not args.no_image and (img_info["local_path"] or img_info["public_url"]):
         try:
@@ -893,8 +938,13 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
                 print(f"🖼️ Bufferへ画像を直接アップロード中: {img_info['filename']} ...")
                 asset_id = client.upload_image_file(img_info["local_path"], org_id)
             elif img_info["public_url"]:
-                print(f"🖼️ Bufferへ公開URLから画像取込中: {img_info['public_url']} ...")
-                asset_id = client.upload_image_from_url(img_info["public_url"], img_info["filename"], org_id)
+                try:
+                    print(f"🖼️ Bufferへ公開URLから画像取込中: {img_info['public_url']} ...")
+                    asset_id = client.upload_image_from_url(img_info["public_url"], img_info["filename"], org_id)
+                except Exception as url_err:
+                    print(f"⚠️ URL直接取込失敗のため一時ダウンロード→直接アップロードへ切替: {url_err}")
+                    dl_path = _download_remote_image_to_tmp(img_info["public_url"], img_info["filename"])
+                    asset_id = client.upload_image_file(dl_path, org_id)
             print(f"✅ 画像アセット準備完了 (asset_id={asset_id})")
         except Exception as ue:
             if args.allow_text_fallback:
@@ -907,7 +957,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
     post_res = client.create_post(
         channel_id=channel_id,
         text=payload["text"],
-        mode=args.mode,
+        mode=effective_mode,
         asset_id=asset_id,
         reply_text=payload["reply_text"],
     )
@@ -922,6 +972,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
         "title": article.get("title", ""),
         "buffer_post_id": post_res.get("id", ""),
         "buffer_status": post_res.get("status", ""),
+        "buffer_mode": effective_mode,
         "due_at": post_res.get("dueAt", ""),
         "url_mode": payload["mode_resolved"],
         "asset_id": asset_id or "",
@@ -933,11 +984,11 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ほぽりん・イケロ Buffer GraphQL API 自動投稿ツール")
+    parser = argparse.ArgumentParser(description="ほぽりん・イケロ・おにごん Buffer GraphQL API 自動投稿ツール")
     parser.add_argument("--list-channels", action="store_true", help="連携済みBufferチャンネルID一覧を表示")
-    parser.add_argument("--store", choices=["hoporin", "ikero", "all"], default="all", help="対象ストア (default: all)")
+    parser.add_argument("--store", choices=["hoporin", "ikero", "onigon", "all"], default="all", help="対象ストア (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="APIへ送信せず投稿予定内容・文字数・画像を確認")
-    parser.add_argument("--mode", choices=["addToQueue", "shareNow", "shareNext"], default="addToQueue", help="Buffer投入モード")
+    parser.add_argument("--mode", choices=["auto", "addToQueue", "shareNow", "shareNext"], default="auto", help="Buffer投入モード (auto: ほぽりん・イケロ=addToQueue / おにごん=shareNow)")
     parser.add_argument("--url-mode", choices=["auto", "profile", "url", "thread"], default="auto", help="URL運用モード (auto: 通常=プロフ誘導, 番外編=spinoff-mode)")
     parser.add_argument("--spinoff-mode", choices=["url", "thread", "profile"], default="url", help="番外編(spinoff)記事の投稿方式")
     parser.add_argument("--slug", default=None, help="特定記事のID/slugを指定して投稿")
@@ -968,7 +1019,7 @@ def main():
         print(f"🏢 Buffer Organization ID: {org_id}")
 
     state = load_state()
-    targets = ["hoporin", "ikero"] if args.store == "all" else [args.store]
+    targets = ["hoporin", "ikero", "onigon"] if args.store == "all" else [args.store]
     any_updated = False
     had_error = False
 

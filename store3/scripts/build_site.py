@@ -1933,6 +1933,51 @@ def build_seo_files(articles):
     with open(os.path.join(DIST_DIR, "rss.xml"), "w", encoding="utf-8") as f:
         f.write(rss_xml)
 
+    # /latest -> 最新公開記事への一時リダイレクト（HTTP 302・キャッシュ防止）
+    latest_art = None
+    best_date = None
+    for art in articles:
+        if not art.get("slug"):
+            continue
+        d = str(art.get("date") or "")
+        if best_date is None or d > best_date:
+            latest_art = art
+            best_date = d
+
+    redirects_path = os.path.join(DIST_DIR, "_redirects")
+    existing_rules = []
+    if os.path.exists(redirects_path):
+        with open(redirects_path, "r", encoding="utf-8") as rf:
+            for line in rf:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("# Auto-generated /latest"):
+                    continue
+                if stripped.startswith("/latest ") or stripped.startswith("/latest/ "):
+                    continue
+                existing_rules.append(stripped)
+
+    redirect_lines = []
+    if latest_art:
+        latest_target = f"/articles/{latest_art['slug']}"
+        redirect_lines.append("# Auto-generated /latest redirect (HTTP 302 temporary redirect)")
+        redirect_lines.append(f"/latest {latest_target} 302")
+        redirect_lines.append(f"/latest/ {latest_target} 302")
+        print(f"🔗 [Store 3] /latest -> {latest_target} (302)")
+    redirect_lines.extend(existing_rules)
+    with open(redirects_path, "w", encoding="utf-8") as rf:
+        rf.write("\n".join(redirect_lines) + "\n")
+
+    headers_txt = (
+        "/latest\n"
+        "  Cache-Control: no-store, no-cache, must-revalidate, max-age=0\n"
+        "/latest/\n"
+        "  Cache-Control: no-store, no-cache, must-revalidate, max-age=0\n"
+    )
+    with open(os.path.join(DIST_DIR, "_headers"), "w", encoding="utf-8") as hf:
+        hf.write(headers_txt)
+
 
 def main():
     os.makedirs(DIST_DIR, exist_ok=True)

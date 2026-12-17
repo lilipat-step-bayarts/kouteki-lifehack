@@ -1,11 +1,13 @@
-name: Buffer公式API X自動投稿（ほぽりん・イケロ 1日各1記事）
+name: Buffer公式API X自動投稿（ほぽりん・イケロ 朝枠 / おにごん 夜枠）
 
 on:
   schedule:
-    # 1号店 ほぽりん (@ramune_lilipat): 17:53 JST 記事公開完了後の 18:25 JST に1日1記事を投入
-    - cron: '25 9 * * *'
-    # 2号店 イケロ (@ikero_lab): 20:00 JST 記事公開完了後の 20:35 JST に1日1記事を投入
-    - cron: '35 11 * * *'
+    # 1号店 ほぽりん (@ramune_lilipat) [案B]: 06:53 JST 朝記事公開後 -> 07:50 JST にBufferキュー投入 (Buffer 09時台枠で配信)
+    - cron: '50 22 * * *'
+    # 2号店 イケロ (@ikero_lab) [案B]: 07:23 JST 朝記事公開後 -> 08:15 JST にBufferキュー投入 (Buffer 09時台枠で配信)
+    - cron: '15 23 * * *'
+    # 3号店 おにごん (@Onigon_yfks) [案A]: 22:23 JST 夜記事公開後 -> 22:50 JST に即時公開 (shareNow)
+    - cron: '50 13 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -26,13 +28,15 @@ on:
           - auto
           - hoporin
           - ikero
+          - onigon
           - all
       mode:
-        description: 'Buffer投入モード (addToQueue: 予約キュー / shareNow: 即時公開 / shareNext: キュー先頭)'
+        description: 'Buffer投入モード (auto: ほぽりん・イケロ=addToQueue / おにごん=shareNow)'
         required: true
-        default: 'addToQueue'
+        default: 'auto'
         type: choice
         options:
+          - auto
           - addToQueue
           - shareNow
           - shareNext
@@ -98,6 +102,7 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_CHANNEL_ID_HOPORIN: ${{ secrets.BUFFER_CHANNEL_ID_HOPORIN }}
           BUFFER_CHANNEL_ID_IKERO: ${{ secrets.BUFFER_CHANNEL_ID_IKERO }}
+          BUFFER_CHANNEL_ID_ONIGON: ${{ secrets.BUFFER_CHANNEL_ID_ONIGON }}
           TRIGGER_CRON: ${{ github.event.schedule }}
         run: |
           ACTION="${{ inputs.action || 'post' }}"
@@ -108,10 +113,12 @@ jobs:
 
           STORE="${{ inputs.store || 'auto' }}"
           if [ "$STORE" = "auto" ]; then
-            if [ "$TRIGGER_CRON" = "25 9 * * *" ]; then
+            if [ "$TRIGGER_CRON" = "50 22 * * *" ]; then
               STORE="hoporin"
-            elif [ "$TRIGGER_CRON" = "35 11 * * *" ]; then
+            elif [ "$TRIGGER_CRON" = "15 23 * * *" ]; then
               STORE="ikero"
+            elif [ "$TRIGGER_CRON" = "50 13 * * *" ]; then
+              STORE="onigon"
             else
               STORE="all"
             fi
@@ -119,7 +126,7 @@ jobs:
 
           ARGS=(
             "--store" "$STORE"
-            "--mode" "${{ inputs.mode || 'addToQueue' }}"
+            "--mode" "${{ inputs.mode || 'auto' }}"
             "--url-mode" "${{ inputs.url_mode || 'auto' }}"
             "--spinoff-mode" "${{ inputs.spinoff_mode || 'url' }}"
           )
