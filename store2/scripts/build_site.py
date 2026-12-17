@@ -1490,16 +1490,37 @@ def build_seo_files(articles):
     with open(os.path.join(DIST_DIR, gsc_file), "w", encoding="utf-8") as f:
         f.write(f"google-site-verification: {gsc_file}")
 
-    # Cloudflare Pages 301 リダイレクト（ikeroサブドメイン→ルートドメイン統合＋重複URL転送）
+    # Cloudflare Pages リダイレクト（ikeroサブドメイン→ルートドメイン統合＋/latest 302＋重複URL転送）
     redirect_rules = [
         "https://ikero.lilipat-cosme-bayarts.com/* https://lilipat-cosme-bayarts.com/:splat 301!",
+    ]
+
+    # /latest -> 最新公開記事への一時リダイレクト（HTTP 302・キャッシュ防止）
+    slot_rank = {"slot1": 1, "slot2": 2, "slot3": 3, "slot4": 4, "slot5": 5}
+    latest_art = None
+    best_key = None
+    for art in articles:
+        if not art.get("slug"):
+            continue
+        key = (str(art.get("date") or ""), slot_rank.get(art.get("slot"), 0))
+        if best_key is None or key > best_key:
+            latest_art = art
+            best_key = key
+    if latest_art:
+        latest_target = f"/articles/{latest_art['slug']}"
+        redirect_rules.append("# Auto-generated /latest redirect (HTTP 302 temporary redirect)")
+        redirect_rules.append(f"/latest {latest_target} 302")
+        redirect_rules.append(f"/latest/ {latest_target} 302")
+        print(f"🔗 [Store 2] /latest -> {latest_target} (302)")
+
+    redirect_rules.extend([
         # 重複削除された旧URL群を正規スラッグへ転送
         "/articles/astaxanthin-fullerene-antioxidant-* /articles/astaxanthin-fullerene-antioxidant 301",
         "/articles/heparin-allantoin-dry-skin-* /articles/heparin-allantoin-dry-skin 301",
         "/articles/peptides-matrixyl-argireline-* /articles/peptides-matrixyl-argireline 301",
         "/articles/salicylic-acid-bha-aha-pha-* /articles/salicylic-acid-bha-aha-pha 301",
         "/articles/zinc-oxide-non-chemical-uv-* /articles/zinc-oxide-non-chemical-uv 301",
-    ]
+    ])
     dedup_map_path = os.path.join(ARTICLES_DIR, "dedup_redirects.json")
     if os.path.exists(dedup_map_path):
         try:
@@ -1511,6 +1532,16 @@ def build_seo_files(articles):
             print(f"⚠️ dedup_redirects.json load warning: {e}")
     with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as f:
         f.write("\n".join(redirect_rules) + "\n")
+
+    # Cloudflare Pages _headers（/latest のブラウザ・エッジキャッシュ完全無効化）
+    headers_txt = (
+        "/latest\n"
+        "  Cache-Control: no-store, no-cache, must-revalidate, max-age=0\n"
+        "/latest/\n"
+        "  Cache-Control: no-store, no-cache, must-revalidate, max-age=0\n"
+    )
+    with open(os.path.join(DIST_DIR, "_headers"), "w", encoding="utf-8") as hf:
+        hf.write(headers_txt)
 
 def main():
     print("Building Store 2: イケロのコスメ成分ラボ...")

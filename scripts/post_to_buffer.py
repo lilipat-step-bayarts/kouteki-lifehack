@@ -1,0 +1,993 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ほぽりん（1号店）・イケロ（2号店）用 Buffer GraphQL API 自動投稿スクリプト
+=============================================================================
+- Buffer 公式 GraphQL API (https://api.buffer.com) + 公式メディアアップロード API
+  (https://uploads.buffer.com) による月額 $0・正規API クラウド完結運用。
+- ブラウザ自動操作・自動フォロー・自動いいねは一切行わず、1日1記事（厳選）の
+  クリーンなコンテンツ配信に特化。
+
+【環境変数 / GitHub Secrets】
+  BUFFER_API_KEY              : Buffer Personal API Key (Settings -> API)
+  BUFFER_CHANNEL_ID_HOPORIN   : 1号店 ほぽりん (@ramune_lilipat) の Buffer Channel ID
+  BUFFER_CHANNEL_ID_IKERO     : 2号店 イケロ (@ikero_lab) の Buffer Channel ID
+  BUFFER_ORG_ID               : (任意) Organization ID。未指定時はAPIから自動取得。
+
+【主な使い方】
+  # 1. 初回セットアップ：連携済みチャンネルID一覧を確認
+  python3 scripts/post_to_buffer.py --list-channels
+
+  # 2. ドライラン（送信せず文面・文字数・画像を確認）
+  python3 scripts/post_to_buffer.py --store all --dry-run
+
+  # 3. 本番キュー投入（各アカウント1日1記事）
+  python3 scripts/post_to_buffer.py --store hoporin --mode addToQueue
+  python3 scripts/post_to_buffer.py --store ikero --mode addToQueue
+
+  # 4. 番外編記事を直URLまたはスレッド返信で投稿
+  python3 scripts/post_to_buffer.py --store ikero --slug cosme-kentei-27th-result-and-study-app --spinoff-mode url
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATE_FILE = os.path.join(BASE_DIR, "data", "buffer_posted_state.json")
+
+BUFFER_GRAPHQL_URL = "https://api.buffer.com"
+BUFFER_UPLOAD_URL = "https://uploads.buffer.com/uploads"
+BUFFER_UPLOAD_FROM_URL = "https://uploads.buffer.com/uploads/url"
+
+GITHUB_RAW_BASE = "https://raw.githubusercontent.com/lilipat-step-bayarts/kouteki-lifehack/main"
+JST = timezone(timedelta(hours=9))
+X_WEIGHT_LIMIT = 274  # X公式上限280に対する安全マージン込み上限
+URL_WEIGHT = 23       # X(t.co)のURL一律カウント
+SLOT_RANK = {"slot1": 1, "slot2": 2, "slot3": 3, "slot4": 4, "slot5": 5}
+
+STORES = {
+    "hoporin": {
+        "name": "ほぽりん (@ramune_lilipat)",
+        "channel_env": "BUFFER_CHANNEL_ID_HOPORIN",
+        "articles_json": os.path.join(BASE_DIR, "articles", "articles.json"),
+        "id_key": "id",
+        "site_url": "https://hoporin.lilipat-cosme-bayarts.com",
+        "asset_roots": [
+            os.path.join(BASE_DIR, "dist"),
+            BASE_DIR,
+        ],
+        "raw_prefix": f"{GITHUB_RAW_BASE}/dist",
+        "icon_path": os.path.join(BASE_DIR, "dist", "assets", "hoporin_icon.jpg"),
+        "fallback_image": os.path.join(BASE_DIR, "dist", "assets", "hoporin_infographic_card.jpg"),
+        "profile_ctas": [
+            "続きはプロフの最新記事から🐧",
+            "くわしい対象条件や手続きはプロフの最新記事にまとめています🐧",
+            "申請のポイントや注意点はプロフの最新記事からどうぞ🐧",
+            "チェック表や具体例はプロフの最新記事に置いてあります🐧",
+        ],
+        "spinoff_reply_prefix": "くわしい記事本文はこちらからどうぞ🐧",
+    },
+    "ikero": {
+        "name": "イケロ (@ikero_lab)",
+        "channel_env": "BUFFER_CHANNEL_ID_IKERO",
+        "articles_json": os.path.join(BASE_DIR, "store2", "articles", "articles.json"),
+        "id_key": "slug",
+        "site_url": "https://lilipat-cosme-bayarts.com",
+        "asset_roots": [
+            os.path.join(BASE_DIR, "store2"),
+            os.path.join(BASE_DIR, "store2", "dist"),
+        ],
+        "raw_prefix": f"{GITHUB_RAW_BASE}/store2",
+        "icon_path": os.path.join(BASE_DIR, "store2", "assets", "ikero_avatar.jpg"),
+        "fallback_image": None,
+        "profile_ctas": [
+            "続きはプロフの最新記事から🦊",
+            "成分のくわしい見方やまとめはプロフの最新記事からどうぞ🦊",
+            "全成分チェックのポイントはプロフの最新記事にまとめました🦊",
+            "気になる続きはプロフの最新記事リンクから読めます🦊",
+        ],
+        "spinoff_reply_prefix": "記事の全文はこちらから読めます🦊",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# JSTスロット公開判定（各ストアの build_site.py と完全一致）
+# ---------------------------------------------------------------------------
+def get_unlocked_slots(store_key: str, now_jst: datetime) -> list:
+    total_min = now_jst.hour * 60 + now_jst.minute
+    if store_key == "hoporin":
+        if total_min < 360:
+            return []
+        if total_min < 540:
+            return ["slot1"]
+        if total_min < 690:
+            return ["slot1", "slot2"]
+        if total_min < 1020:
+            return ["slot1", "slot2", "slot3"]
+        if total_min < 1200:
+            return ["slot1", "slot2", "slot3", "slot4"]
+        return ["slot1", "slot2", "slot3", "slot4", "slot5"]
+    else:
+        if total_min < 390:
+            return []
+        if total_min < 570:
+            return ["slot1"]
+        if total_min < 720:
+            return ["slot1", "slot2"]
+        if total_min < 1050:
+            return ["slot1", "slot2", "slot3"]
+        if total_min < 1230:
+            return ["slot1", "slot2", "slot3", "slot4"]
+        return ["slot1", "slot2", "slot3", "slot4", "slot5"]
+
+
+def is_article_unlocked(store_key: str, article: dict, now_jst: datetime) -> bool:
+    art_date = str(article.get("date") or "")[:10]
+    today_str = now_jst.strftime("%Y-%m-%d")
+    if not art_date or art_date < today_str:
+        return True
+    if art_date > today_str:
+        return False
+    slot = article.get("slot")
+    if not slot:
+        return True
+    return slot in get_unlocked_slots(store_key, now_jst)
+
+
+def article_sort_key(article: dict) -> tuple:
+    return (
+        str(article.get("date") or ""),
+        SLOT_RANK.get(article.get("slot"), 0),
+    )
+
+
+# ---------------------------------------------------------------------------
+# X 文字数重み計算 & 句点区切り安全クランプ（上限274）
+# ---------------------------------------------------------------------------
+URL_PATTERN = re.compile(r"https?://\S+")
+
+
+def calc_x_weight(text: str) -> int:
+    """X公式ルール準拠の重み付き文字数を算出（URL=23、ASCII=1、日本語/絵文字等=2）"""
+    if not text:
+        return 0
+    weight = 0
+    pos = 0
+    for m in URL_PATTERN.finditer(text):
+        segment = text[pos:m.start()]
+        weight += _calc_segment_weight(segment)
+        weight += URL_WEIGHT
+        pos = m.end()
+    weight += _calc_segment_weight(text[pos:])
+    return weight
+
+
+def _calc_segment_weight(segment: str) -> int:
+    w = 0
+    for ch in segment:
+        code = ord(ch)
+        if code <= 0x00FF:
+            w += 1
+        else:
+            w += 2
+    return w
+
+
+def clamp_body_to_weight(body: str, max_weight: int) -> str:
+    """本文を X 重み max_weight 以内に句点・感嘆符区切り優先で安全クランプする"""
+    s = re.sub(r"\s+\n", "\n", (body or "").strip())
+    if calc_x_weight(s) <= max_weight:
+        return s
+    if max_weight <= 4:
+        return ""
+
+    # まずは句点・感嘆符・疑問符・改行で文を分割し、収まる分だけ採用
+    sentences = [p.strip() for p in re.split(r"(?<=[。！？\n])", s) if p.strip()]
+    acc = ""
+    for sent in sentences:
+        candidate = (acc + sent) if acc else sent
+        if calc_x_weight(candidate) <= max_weight:
+            acc = candidate
+        else:
+            break
+    if acc and calc_x_weight(acc) >= int(max_weight * 0.40):
+        return acc.strip()
+
+    # 1文自体が長い場合は文字単位で安全カットして「…」を付与
+    out = []
+    cur = 0
+    target = max_weight - 2  # 「…」= 2
+    for ch in s:
+        cw = 1 if ord(ch) <= 0x00FF else 2
+        if cur + cw > target:
+            break
+        out.append(ch)
+        cur += cw
+    return "".join(out).rstrip("、。・, \n") + "…"
+
+
+def strip_urls(text: str) -> str:
+    return re.sub(r"\s*https?://\S+", "", text or "").strip()
+
+
+def pick_profile_cta(store_cfg: dict, article_id: str, body_weight: int = 0) -> str:
+    ctas = store_cfg["profile_ctas"]
+    fitting = [c for c in ctas if body_weight + calc_x_weight(f"\n\n{c}") <= X_WEIGHT_LIMIT]
+    pool = fitting if fitting else sorted(ctas, key=calc_x_weight)[:2]
+    idx = int(hashlib.md5(article_id.encode("utf-8")).hexdigest()[:8], 16) % len(pool)
+    return pool[idx]
+
+
+def build_post_payload_texts(store_key: str, article: dict, url_mode: str, spinoff_mode: str) -> dict:
+    """
+    記事からX投稿用テキスト（およびスレッドモード時の返信テキスト）を組み立てる。
+    戻り値: {"mode_resolved": "profile"|"url"|"thread", "text": str, "reply_text": str|None, "article_url": str}
+    """
+    cfg = STORES[store_key]
+    art_id = article[cfg["id_key"]]
+    article_url = f"{cfg['site_url']}/articles/{art_id}"
+    is_spinoff = (article.get("article_type") == "spinoff")
+
+    if url_mode == "auto":
+        resolved = spinoff_mode if is_spinoff else "profile"
+    else:
+        resolved = url_mode
+
+    raw_body = (article.get("x_post_text") or "").strip()
+    if not raw_body:
+        title = (article.get("title") or "").strip()
+        summary = (article.get("summary") or "").strip()
+        raw_body = f"{title}\n{summary}" if summary else title
+
+    # 既存テキストに含まれるURLは一旦除去（モードに応じて制御するため）
+    clean_body = strip_urls(raw_body)
+
+    if resolved == "profile":
+        cta = pick_profile_cta(cfg, art_id, calc_x_weight(clean_body))
+        # すでにプロフ誘導表現が含まれている場合は重複追加しない
+        if any(k in clean_body for k in ("プロフ", "プロフィール")):
+            final_text = clamp_body_to_weight(clean_body, X_WEIGHT_LIMIT)
+        else:
+            suffix = f"\n\n{cta}"
+            avail = X_WEIGHT_LIMIT - calc_x_weight(suffix)
+            clamped = clamp_body_to_weight(clean_body, avail)
+            final_text = f"{clamped}{suffix}"
+        return {
+            "mode_resolved": "profile",
+            "text": final_text,
+            "reply_text": None,
+            "article_url": article_url,
+        }
+
+    if resolved == "url":
+        suffix = f"\n\n{article_url}"
+        avail = X_WEIGHT_LIMIT - calc_x_weight(suffix)
+        clamped = clamp_body_to_weight(clean_body, avail)
+        final_text = f"{clamped}{suffix}"
+        return {
+            "mode_resolved": "url",
+            "text": final_text,
+            "reply_text": None,
+            "article_url": article_url,
+        }
+
+    # resolved == "thread" (1投稿目: 本文+画像・URLなし / 2投稿目: 返信+直URL)
+    main_text = clamp_body_to_weight(clean_body, X_WEIGHT_LIMIT)
+    raw_reply = strip_urls(article.get("x_reply_text") or cfg["spinoff_reply_prefix"])
+    reply_suffix = f"\n{article_url}"
+    reply_avail = X_WEIGHT_LIMIT - calc_x_weight(reply_suffix)
+    reply_text = f"{clamp_body_to_weight(raw_reply, reply_avail)}{reply_suffix}"
+    return {
+        "mode_resolved": "thread",
+        "text": main_text,
+        "reply_text": reply_text,
+        "article_url": article_url,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 画像解決（Store 2 既存サムネ優先 / Store 1 記事別マルチパレットPillow生成）
+# ---------------------------------------------------------------------------
+HOPORIN_PALETTES = [
+    {"bg1": (18, 45, 78), "bg2": (30, 74, 120), "accent": (250, 204, 21), "card": (255, 253, 247), "tag_bg": (29, 78, 216)},
+    {"bg1": (16, 62, 58), "bg2": (24, 92, 86), "accent": (253, 186, 116), "card": (252, 253, 251), "tag_bg": (15, 118, 110)},
+    {"bg1": (45, 38, 86), "bg2": (68, 56, 126), "accent": (249, 168, 212), "card": (253, 252, 255), "tag_bg": (91, 33, 182)},
+    {"bg1": (54, 42, 34), "bg2": (86, 66, 52), "accent": (251, 191, 36), "card": (255, 252, 245), "tag_bg": (180, 83, 9)},
+    {"bg1": (23, 52, 68), "bg2": (38, 84, 108), "accent": (110, 231, 183), "card": (249, 252, 255), "tag_bg": (3, 105, 161)},
+]
+
+
+def _find_jp_font(bold: bool = True) -> str:
+    candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc" if bold else "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return c
+    return ""
+
+
+def _wrap_jp_lines(draw, text: str, font, max_width: int, max_lines: int) -> list:
+    lines = []
+    cur = ""
+    for ch in text:
+        if ch == "\n":
+            lines.append(cur)
+            cur = ""
+            if len(lines) >= max_lines:
+                break
+            continue
+        test = cur + ch
+        bbox = draw.textbbox((0, 0), test, font=font)
+        if (bbox[2] - bbox[0]) <= max_width:
+            cur = test
+        else:
+            if cur:
+                lines.append(cur)
+            cur = ch
+            if len(lines) >= max_lines:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    if len(lines) == max_lines and "".join(lines) != text.replace("\n", ""):
+        lines[-1] = lines[-1][:-1] + "…"
+    return lines
+
+
+def generate_hoporin_card_image(article: dict) -> str:
+    """Store 1 ほぽりん記事向けに、毎回パレットと文言が変わる1200x675カード画像を /tmp に生成"""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return ""
+
+    font_bold = _find_jp_font(bold=True)
+    font_reg = _find_jp_font(bold=False) or font_bold
+    if not font_bold:
+        return ""
+
+    art_id = article.get("id", "hoporin")
+    p_idx = int(hashlib.md5(art_id.encode("utf-8")).hexdigest()[:8], 16) % len(HOPORIN_PALETTES)
+    pal = HOPORIN_PALETTES[p_idx]
+
+    W, H = 1200, 675
+    img = Image.new("RGB", (W, H), pal["bg1"])
+    draw = ImageDraw.Draw(img)
+
+    # 縦グラデーション背景
+    r1, g1, b1 = pal["bg1"]
+    r2, g2, b2 = pal["bg2"]
+    for y in range(H):
+        t = y / (H - 1)
+        col = (int(r1 + (r2 - r1) * t), int(g1 + (g2 - g1) * t), int(b1 + (b2 - b1) * t))
+        draw.line([(0, y), (W, y)], fill=col)
+
+    # メインの白カード
+    draw.rounded_rectangle([42, 42, W - 42, H - 42], radius=28, fill=pal["card"], outline=pal["accent"], width=4)
+
+    f_tag = ImageFont.truetype(font_bold, 26)
+    f_top = ImageFont.truetype(font_bold, 38)
+    f_main = ImageFont.truetype(font_bold, 52)
+    f_sub = ImageFont.truetype(font_reg, 30)
+    f_foot = ImageFont.truetype(font_bold, 24)
+
+    # カテゴリタグ
+    cat = (article.get("category") or "公的制度・ライフハック").strip()
+    cat_txt = f"  {cat}  "
+    cb = draw.textbbox((0, 0), cat_txt, font=f_tag)
+    draw.rounded_rectangle([84, 78, 84 + (cb[2] - cb[0]) + 20, 128], radius=25, fill=pal["tag_bg"])
+    draw.text((94, 88), cat_txt, fill=(255, 255, 255), font=f_tag)
+
+    # 上段（よくある疑問・フック）
+    top_text = (article.get("contrast_top") or "").strip()
+    bottom_text = (article.get("contrast_bottom") or "").strip()
+    sub_text = (article.get("contrast_sub") or article.get("benefit_amount") or "").strip()
+    title_text = (article.get("title") or "").strip()
+
+    y_cur = 158
+    if top_text and bottom_text:
+        top_lines = _wrap_jp_lines(draw, top_text, f_top, W - 180, 2)
+        for ln in top_lines:
+            draw.text((88, y_cur), ln, fill=(71, 85, 105), font=f_top)
+            y_cur += 52
+        y_cur += 14
+        # 強調ライン
+        draw.rectangle([88, y_cur, 188, y_cur + 6], fill=pal["tag_bg"])
+        y_cur += 24
+        main_lines = _wrap_jp_lines(draw, bottom_text, f_main, W - 180, 2)
+        for ln in main_lines:
+            draw.text((88, y_cur), ln, fill=(15, 23, 42), font=f_main)
+            y_cur += 70
+    else:
+        main_lines = _wrap_jp_lines(draw, title_text, f_main, W - 180, 3)
+        for ln in main_lines:
+            draw.text((88, y_cur), ln, fill=(15, 23, 42), font=f_main)
+            y_cur += 68
+
+    if sub_text:
+        y_cur = max(y_cur + 18, 430)
+        sub_lines = _wrap_jp_lines(draw, sub_text, f_sub, W - 280, 2)
+        for ln in sub_lines:
+            draw.text((88, y_cur), ln, fill=(51, 65, 85), font=f_sub)
+            y_cur += 44
+
+    # フッター帯 + ほぽりんアイコン
+    draw.line([(84, H - 122), (W - 84, H - 122)], fill=(226, 232, 240), width=2)
+    draw.text((88, H - 100), "公的ライフハック速報 | ほぽりん (@ramune_lilipat)", fill=(71, 85, 105), font=f_foot)
+
+    icon_path = STORES["hoporin"]["icon_path"]
+    if os.path.exists(icon_path):
+        try:
+            av = Image.open(icon_path).convert("RGB").resize((84, 84), Image.Resampling.LANCZOS)
+            mask = Image.new("L", (84, 84), 0)
+            ImageDraw.Draw(mask).ellipse((0, 0, 84, 84), fill=255)
+            img.paste(av, (W - 168, H - 134), mask)
+        except Exception:
+            pass
+
+    out_path = os.path.join(tempfile.gettempdir(), f"hoporin_buffer_{art_id}.jpg")
+    img.save(out_path, "JPEG", quality=92, optimize=True)
+    return out_path
+
+
+def resolve_article_image(store_key: str, article: dict) -> dict:
+    """
+    記事に添付する画像を解決する。
+    戻り値: {"local_path": str|None, "public_url": str|None, "filename": str|None, "source": str}
+    """
+    cfg = STORES[store_key]
+    img_field = (article.get("image") or "").strip()
+
+    if img_field:
+        if img_field.startswith("http://") or img_field.startswith("https://"):
+            fname = os.path.basename(img_field.split("?")[0]) or "image.jpg"
+            return {"local_path": None, "public_url": img_field, "filename": fname, "source": "remote_url"}
+
+        rel = img_field.lstrip("/")
+        for root in cfg["asset_roots"]:
+            cand = os.path.join(root, rel)
+            if os.path.isfile(cand):
+                public_url = f"{cfg['site_url']}/{rel}"
+                return {
+                    "local_path": cand,
+                    "public_url": public_url,
+                    "filename": os.path.basename(cand),
+                    "source": "article_image",
+                }
+        # ローカルになくても公開URL/GitHub Rawとして渡せる
+        return {
+            "local_path": None,
+            "public_url": f"{cfg['raw_prefix']}/{rel}",
+            "filename": os.path.basename(rel),
+            "source": "github_raw_fallback",
+        }
+
+    # Store 1 など article["image"] が未設定の場合：記事固有のPillowカードを生成
+    if store_key == "hoporin":
+        gen_path = generate_hoporin_card_image(article)
+        if gen_path and os.path.isfile(gen_path):
+            return {
+                "local_path": gen_path,
+                "public_url": None,
+                "filename": os.path.basename(gen_path),
+                "source": "generated_hoporin_card",
+            }
+        fb = cfg.get("fallback_image")
+        if fb and os.path.isfile(fb):
+            return {
+                "local_path": fb,
+                "public_url": f"{cfg['site_url']}/assets/{os.path.basename(fb)}",
+                "filename": os.path.basename(fb),
+                "source": "store1_fallback_card",
+            }
+
+    return {"local_path": None, "public_url": None, "filename": None, "source": "none"}
+
+
+# ---------------------------------------------------------------------------
+# Buffer GraphQL API & Media Upload クライアント
+# ---------------------------------------------------------------------------
+class BufferClient:
+    def __init__(self, api_key: str):
+        self.api_key = api_key.strip()
+
+    def graphql(self, query: str) -> dict:
+        payload = json.dumps({"query": query}).encode("utf-8")
+        req = urllib.request.Request(
+            BUFFER_GRAPHQL_URL,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.api_key}",
+                "User-Agent": "kouteki-lifehack-buffer-bot/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read().decode("utf-8")
+                data = json.loads(raw)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"Buffer GraphQL HTTP {e.code}: {err_body}") from e
+        except Exception as e:
+            raise RuntimeError(f"Buffer GraphQL request failed: {e}") from e
+
+        if data.get("errors"):
+            raise RuntimeError(f"Buffer GraphQL errors: {json.dumps(data['errors'], ensure_ascii=False)}")
+        return data.get("data") or {}
+
+    def get_organizations(self) -> list:
+        q = "query GetOrganizations { account { organizations { id name } } }"
+        data = self.graphql(q)
+        return ((data.get("account") or {}).get("organizations")) or []
+
+    def get_channels(self, org_id: str) -> list:
+        q = (
+            "query GetChannels { "
+            f"channels(input: {{ organizationId: {json.dumps(org_id)} }}) "
+            "{ id name service } }"
+        )
+        data = self.graphql(q)
+        return data.get("channels") or []
+
+    def get_scheduled_queue_count(self, org_id: str, channel_id: str) -> int:
+        q = (
+            "query GetQueuedPosts { "
+            f"posts(first: 20, input: {{ "
+            f"organizationId: {json.dumps(org_id)}, "
+            f"filter: {{ status: [scheduled], channelIds: [{json.dumps(channel_id)}] }}, "
+            "sort: [{ field: dueAt, direction: asc }] "
+            "}) { edges { node { id status dueAt } } pageInfo { hasNextPage } } }"
+        )
+        data = self.graphql(q)
+        edges = ((data.get("posts") or {}).get("edges")) or []
+        return len(edges)
+
+    def upload_image_file(self, file_path: str, org_id: str) -> str:
+        """ローカル画像を Buffer Upload Service (tus 1-request POST) へアップロードして asset ID を返す"""
+        with open(file_path, "rb") as f:
+            raw_bytes = f.read()
+        filename = os.path.basename(file_path)
+        meta_fn = base64.b64encode(filename.encode("utf-8")).decode("ascii")
+        meta_org = base64.b64encode(org_id.encode("utf-8")).decode("ascii")
+        upload_metadata = f"filename {meta_fn},organizationId {meta_org}"
+
+        req = urllib.request.Request(
+            BUFFER_UPLOAD_URL,
+            data=raw_bytes,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Tus-Resumable": "1.0.0",
+                "Content-Type": "application/offset+octet-stream",
+                "Upload-Length": str(len(raw_bytes)),
+                "Upload-Metadata": upload_metadata,
+                "User-Agent": "kouteki-lifehack-buffer-bot/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                body = resp.read().decode("utf-8")
+                res = json.loads(body)
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            hint = ""
+            if e.code == 403:
+                hint = " (ヒント: Buffer APIキー作成時に assets:write / assets:read スコープを有効にしてください)"
+            raise RuntimeError(f"Buffer media upload HTTP {e.code}: {err_body}{hint}") from e
+
+        asset_id = res.get("id")
+        status = res.get("status")
+        if not asset_id:
+            raise RuntimeError(f"Buffer media upload returned no asset id: {res}")
+        if status == "processing":
+            self._wait_asset_ready(org_id, asset_id)
+        elif status and status != "ready":
+            raise RuntimeError(f"Buffer media upload failed with status={status}: {res}")
+        return asset_id
+
+    def upload_image_from_url(self, image_url: str, filename: str, org_id: str) -> str:
+        """公開画像URLを Buffer Upload Service に取り込ませて asset ID を返す"""
+        body = json.dumps({
+            "url": image_url,
+            "metadata": {
+                "name": filename or "image.jpg",
+                "organizationId": org_id,
+            },
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            BUFFER_UPLOAD_FROM_URL,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+                "Prefer": "wait=30",
+                "User-Agent": "kouteki-lifehack-buffer-bot/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"Buffer URL upload HTTP {e.code}: {err_body}") from e
+
+        asset_id = res.get("id")
+        status = res.get("status")
+        if not asset_id:
+            raise RuntimeError(f"Buffer URL upload returned no asset id: {res}")
+        if status == "processing":
+            self._wait_asset_ready(org_id, asset_id)
+        elif status and status != "ready":
+            raise RuntimeError(f"Buffer URL upload failed with status={status}: {res}")
+        return asset_id
+
+    def _wait_asset_ready(self, org_id: str, asset_id: str, max_attempts: int = 5):
+        delay = 5
+        for _ in range(max_attempts):
+            time.sleep(delay)
+            q = (
+                "query GetAssetStatus { "
+                f"assets(input: {{ organizationId: {json.dumps(org_id)}, ids: [{json.dumps(asset_id)}] }}) "
+                "{ edges { node { id status type } } } }"
+            )
+            data = self.graphql(q)
+            edges = ((data.get("assets") or {}).get("edges")) or []
+            if edges:
+                st = (edges[0].get("node") or {}).get("status")
+                if st == "ready":
+                    return
+                if st == "failed":
+                    raise RuntimeError(f"Buffer asset processing failed for id={asset_id}")
+            delay = min(delay * 2, 30)
+        raise RuntimeError(f"Buffer asset timed out while processing id={asset_id}")
+
+    def create_post(
+        self,
+        channel_id: str,
+        text: str,
+        mode: str = "addToQueue",
+        asset_id: str = None,
+        reply_text: str = None,
+    ) -> dict:
+        """Buffer GraphQL createPost ミューテーションを実行（単発・画像付き・スレッド対応）"""
+        input_fields = [
+            f"text: {json.dumps(text, ensure_ascii=False)}",
+            f"channelId: {json.dumps(channel_id)}",
+            "schedulingType: automatic",
+            f"mode: {mode}",
+        ]
+
+        if reply_text:
+            first_item = [f"text: {json.dumps(text, ensure_ascii=False)}"]
+            if asset_id:
+                first_item.append(f"assets: [{{ image: {{ id: {json.dumps(asset_id)} }} }}]")
+            second_item = [f"text: {json.dumps(reply_text, ensure_ascii=False)}"]
+            thread_gql = (
+                "metadata: { twitter: { thread: [ "
+                "{ " + ", ".join(first_item) + " }, "
+                "{ " + ", ".join(second_item) + " } "
+                "] } }"
+            )
+            input_fields.append(thread_gql)
+        elif asset_id:
+            input_fields.append(f"assets: [{{ image: {{ id: {json.dumps(asset_id)} }} }}]")
+
+        mutation = (
+            "mutation CreateBufferPost { "
+            "createPost(input: { " + ", ".join(input_fields) + " }) { "
+            "... on PostActionSuccess { post { id text status dueAt } } "
+            "... on MutationError { message } "
+            "} }"
+        )
+        data = self.graphql(mutation)
+        result = data.get("createPost") or {}
+        if result.get("post"):
+            return result["post"]
+        err_msg = result.get("message") or json.dumps(result, ensure_ascii=False)
+        raise RuntimeError(f"Buffer createPost MutationError: {err_msg}")
+
+
+# ---------------------------------------------------------------------------
+# 状態管理 & 記事選定
+# ---------------------------------------------------------------------------
+def load_state() -> dict:
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and "stores" in data:
+                return data
+        except Exception as e:
+            print(f"⚠️ 状態ファイル読み込み警告: {e}")
+    return {"stores": {}}
+
+
+def save_state(state: dict):
+    os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def select_article_for_store(
+    store_key: str,
+    posted_ids: set,
+    now_jst: datetime,
+    target_slug: str = None,
+    force_repost: bool = False,
+) -> dict:
+    cfg = STORES[store_key]
+    with open(cfg["articles_json"], "r", encoding="utf-8") as f:
+        articles = json.load(f)
+
+    id_key = cfg["id_key"]
+    if target_slug:
+        for art in articles:
+            if art.get(id_key) == target_slug:
+                if (not force_repost) and target_slug in posted_ids:
+                    print(f"ℹ️ [{store_key}] 指定記事 '{target_slug}' は投稿済みです（--force-repost で再送可能）。")
+                    return None
+                return art
+        raise ValueError(f"[{store_key}] 指定記事 '{target_slug}' が {cfg['articles_json']} に見つかりません。")
+
+    unlocked = [a for a in articles if is_article_unlocked(store_key, a, now_jst)]
+    if not unlocked:
+        return None
+
+    # 時系列で新しい順（同日内は遅いスロット＝/latestと一致する記事を先頭に）
+    ranked = sorted(
+        enumerate(unlocked),
+        key=lambda pair: (article_sort_key(pair[1]), -pair[0]),
+        reverse=True,
+    )
+    ranked_articles = [pair[1] for pair in ranked]
+
+    # 直近3日以内の未投稿番外編（spinoff）があれば優先検討（直URL付きで独立配信可能）
+    three_days_ago = (now_jst - timedelta(days=3)).strftime("%Y-%m-%d")
+    for art in ranked_articles:
+        aid = art.get(id_key)
+        if not aid or aid in posted_ids:
+            continue
+        if art.get("article_type") == "spinoff" and str(art.get("date") or "") >= three_days_ago:
+            return art
+
+    # 通常記事：最新記事（/latest と完全一致）を最優先で1記事選定
+    for art in ranked_articles:
+        aid = art.get(id_key)
+        if aid and aid not in posted_ids:
+            return art
+
+    return None
+
+
+# ---------------------------------------------------------------------------
+# メイン処理
+# ---------------------------------------------------------------------------
+def cmd_list_channels(api_key: str):
+    if not api_key:
+        print("❌ BUFFER_API_KEY が未設定です。環境変数にセットしてから実行してください。", file=sys.stderr)
+        sys.exit(1)
+
+    client = BufferClient(api_key)
+    orgs = client.get_organizations()
+    if not orgs:
+        print("⚠️ Buffer アカウントに Organization が見つかりませんでした。")
+        return
+
+    print("=== Buffer 連携済みチャンネル一覧 ===")
+    for org in orgs:
+        org_id = org["id"]
+        org_name = org.get("name", "(no name)")
+        print(f"\n[Organization] {org_name}  (organizationId: {org_id})")
+        channels = client.get_channels(org_id)
+        if not channels:
+            print("  (連携済みチャンネルなし)")
+            continue
+        for ch in channels:
+            print(f"  - channelId: {ch['id']} | service: {ch.get('service')} | name: {ch.get('name')}")
+
+    print("\n--- GitHub Secrets 設定メモ ---")
+    print("  BUFFER_API_KEY              = <Buffer Personal API Key>")
+    print("  BUFFER_CHANNEL_ID_HOPORIN   = <ほぽりん (@ramune_lilipat) の channelId>")
+    print("  BUFFER_CHANNEL_ID_IKERO     = <イケロ (@ikero_lab) の channelId>")
+
+
+def resolve_org_id(client: BufferClient) -> str:
+    env_org = (os.environ.get("BUFFER_ORG_ID") or "").strip()
+    if env_org:
+        return env_org
+    orgs = client.get_organizations()
+    if not orgs:
+        raise RuntimeError("Buffer Organization ID を取得できませんでした。")
+    return orgs[0]["id"]
+
+
+def process_store(store_key: str, args, state: dict, now_jst: datetime, client: BufferClient = None, org_id: str = None) -> bool:
+    cfg = STORES[store_key]
+    store_state = state["stores"].setdefault(store_key, {"posted_ids": [], "history": [], "last_posted_date": ""})
+    today_str = now_jst.strftime("%Y-%m-%d")
+
+    print(f"\n============================================================")
+    print(f"📮 対象アカウント: {cfg['name']} ({store_key})")
+    print(f"============================================================")
+
+    if (not args.dry_run) and (not args.force_today) and (not args.slug):
+        if store_state.get("last_posted_date") == today_str:
+            print(f"ℹ️ 本日 ({today_str}) はすでに1件投稿済みのためスキップします（1日1記事ルール）。")
+            return False
+
+    posted_set = set(store_state.get("posted_ids") or [])
+    article = select_article_for_store(
+        store_key=store_key,
+        posted_ids=posted_set,
+        now_jst=now_jst,
+        target_slug=args.slug,
+        force_repost=args.force_repost,
+    )
+    if not article:
+        print(f"ℹ️ [{store_key}] 投稿対象となる未投稿の公開済み記事はありません。")
+        return False
+
+    art_id = article[cfg["id_key"]]
+    payload = build_post_payload_texts(store_key, article, args.url_mode, args.spinoff_mode)
+    img_info = {"local_path": None, "public_url": None, "filename": None, "source": "disabled"}
+    if not args.no_image:
+        img_info = resolve_article_image(store_key, article)
+
+    w_main = calc_x_weight(payload["text"])
+    print(f"📰 選定記事 : [{article.get('date')} / {article.get('slot') or '-'}] {art_id}")
+    print(f"   タイトル : {article.get('title')}")
+    print(f"   種別     : {article.get('article_type') or 'normal'} -> 投稿モード: {payload['mode_resolved']} / Buffer mode: {args.mode}")
+    print(f"   記事URL  : {payload['article_url']}")
+    print(f"   画像     : source={img_info['source']} | local={img_info['local_path']} | url={img_info['public_url']}")
+    print(f"--- 投稿本文 (X重み: {w_main}/{X_WEIGHT_LIMIT}) ---")
+    print(payload["text"])
+    if payload["reply_text"]:
+        w_rep = calc_x_weight(payload["reply_text"])
+        print(f"--- スレッド2投稿目 (X重み: {w_rep}/{X_WEIGHT_LIMIT}) ---")
+        print(payload["reply_text"])
+    print("--------------------------------------------------")
+
+    if w_main > X_WEIGHT_LIMIT:
+        raise RuntimeError(f"X文字数重み上限超過: {w_main} > {X_WEIGHT_LIMIT}")
+
+    if args.dry_run:
+        print("🧪 [DRY-RUN] 実送信と状態ファイル更新をスキップしました。")
+        return False
+
+    channel_id = (os.environ.get(cfg["channel_env"]) or "").strip()
+    if not channel_id:
+        print(f"⚠️ 環境変数 {cfg['channel_env']} が未設定のため [{store_key}] をスキップします。")
+        return False
+
+    # 無料プランキュー上限（10件/チャンネル）の事前セーフティチェック
+    if args.mode in ("addToQueue", "shareNext"):
+        queued = client.get_scheduled_queue_count(org_id, channel_id)
+        print(f"📊 現在のBuffer予約キュー件数: {queued}/{args.max_queue}")
+        if queued >= args.max_queue:
+            print(f"⚠️ [{store_key}] Bufferキュー上限 ({queued}/{args.max_queue}) に達しているためスキップします。")
+            return False
+
+    # 画像アップロード（ローカル優先 → 公開URLフォールバック）
+    asset_id = None
+    if not args.no_image and (img_info["local_path"] or img_info["public_url"]):
+        try:
+            if img_info["local_path"] and os.path.isfile(img_info["local_path"]):
+                print(f"🖼️ Bufferへ画像を直接アップロード中: {img_info['filename']} ...")
+                asset_id = client.upload_image_file(img_info["local_path"], org_id)
+            elif img_info["public_url"]:
+                print(f"🖼️ Bufferへ公開URLから画像取込中: {img_info['public_url']} ...")
+                asset_id = client.upload_image_from_url(img_info["public_url"], img_info["filename"], org_id)
+            print(f"✅ 画像アセット準備完了 (asset_id={asset_id})")
+        except Exception as ue:
+            if args.allow_text_fallback:
+                print(f"⚠️ 画像アップロード失敗のためテキストのみで続行します: {ue}")
+                asset_id = None
+            else:
+                raise
+
+    # Buffer createPost 実行
+    post_res = client.create_post(
+        channel_id=channel_id,
+        text=payload["text"],
+        mode=args.mode,
+        asset_id=asset_id,
+        reply_text=payload["reply_text"],
+    )
+    print(f"🚀 Buffer 投入成功! post_id={post_res.get('id')} | status={post_res.get('status')} | dueAt={post_res.get('dueAt')}")
+
+    # 投稿済み状態へ記録
+    if art_id not in store_state["posted_ids"]:
+        store_state["posted_ids"].append(art_id)
+    store_state["last_posted_date"] = today_str
+    store_state["history"].append({
+        "id": art_id,
+        "title": article.get("title", ""),
+        "buffer_post_id": post_res.get("id", ""),
+        "buffer_status": post_res.get("status", ""),
+        "due_at": post_res.get("dueAt", ""),
+        "url_mode": payload["mode_resolved"],
+        "asset_id": asset_id or "",
+        "posted_at_jst": now_jst.isoformat(),
+    })
+    # 履歴は直近100件を保持
+    store_state["history"] = store_state["history"][-100:]
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description="ほぽりん・イケロ Buffer GraphQL API 自動投稿ツール")
+    parser.add_argument("--list-channels", action="store_true", help="連携済みBufferチャンネルID一覧を表示")
+    parser.add_argument("--store", choices=["hoporin", "ikero", "all"], default="all", help="対象ストア (default: all)")
+    parser.add_argument("--dry-run", action="store_true", help="APIへ送信せず投稿予定内容・文字数・画像を確認")
+    parser.add_argument("--mode", choices=["addToQueue", "shareNow", "shareNext"], default="addToQueue", help="Buffer投入モード")
+    parser.add_argument("--url-mode", choices=["auto", "profile", "url", "thread"], default="auto", help="URL運用モード (auto: 通常=プロフ誘導, 番外編=spinoff-mode)")
+    parser.add_argument("--spinoff-mode", choices=["url", "thread", "profile"], default="url", help="番外編(spinoff)記事の投稿方式")
+    parser.add_argument("--slug", default=None, help="特定記事のID/slugを指定して投稿")
+    parser.add_argument("--max-queue", type=int, default=10, help="Bufferキュー上限安全ガード (Freeプラン=10)")
+    parser.add_argument("--force-today", action="store_true", help="当日すでに1件投稿済みでも強制実行")
+    parser.add_argument("--force-repost", action="store_true", help="投稿済みIDでも再投入を許可")
+    parser.add_argument("--no-image", action="store_true", help="画像添付を無効化")
+    parser.add_argument("--allow-text-fallback", action="store_true", help="画像アップロード失敗時にテキストのみで続行")
+    args = parser.parse_args()
+
+    api_key = (os.environ.get("BUFFER_API_KEY") or "").strip()
+
+    if args.list_channels:
+        cmd_list_channels(api_key)
+        return
+
+    now_jst = datetime.now(JST)
+    print(f"🕒 実行時刻 (JST): {now_jst.strftime('%Y-%m-%d %H:%M:%S')} | store={args.store} | dry_run={args.dry_run}")
+
+    client = None
+    org_id = None
+    if not args.dry_run:
+        if not api_key:
+            print("❌ BUFFER_API_KEY が未設定です（ドライランには --dry-run を使用してください）。", file=sys.stderr)
+            sys.exit(1)
+        client = BufferClient(api_key)
+        org_id = resolve_org_id(client)
+        print(f"🏢 Buffer Organization ID: {org_id}")
+
+    state = load_state()
+    targets = ["hoporin", "ikero"] if args.store == "all" else [args.store]
+    any_updated = False
+    had_error = False
+
+    for store_key in targets:
+        try:
+            updated = process_store(store_key, args, state, now_jst, client=client, org_id=org_id)
+            if updated:
+                any_updated = True
+        except Exception as e:
+            had_error = True
+            print(f"❌ [{store_key}] 投稿処理でエラーが発生しました: {e}", file=sys.stderr)
+
+    if any_updated and not args.dry_run:
+        save_state(state)
+        print(f"\n💾 投稿状態を保存しました: {STATE_FILE}")
+
+    if had_error:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

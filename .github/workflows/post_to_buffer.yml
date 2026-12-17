@@ -1,0 +1,150 @@
+name: Buffer公式API X自動投稿（ほぽりん・イケロ 1日各1記事）
+
+on:
+  schedule:
+    # 1号店 ほぽりん (@ramune_lilipat): 17:53 JST 記事公開完了後の 18:25 JST に1日1記事を投入
+    - cron: '25 9 * * *'
+    # 2号店 イケロ (@ikero_lab): 20:00 JST 記事公開完了後の 20:35 JST に1日1記事を投入
+    - cron: '35 11 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: '実行アクション (post: 本番投入 / dry-run: テスト出力 / list-channels: チャンネルID確認)'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options:
+          - dry-run
+          - post
+          - list-channels
+      store:
+        description: '対象アカウント (auto: cron時刻から自動判定 / 手動時はall)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - hoporin
+          - ikero
+          - all
+      mode:
+        description: 'Buffer投入モード (addToQueue: 予約キュー / shareNow: 即時公開 / shareNext: キュー先頭)'
+        required: true
+        default: 'addToQueue'
+        type: choice
+        options:
+          - addToQueue
+          - shareNow
+          - shareNext
+      url_mode:
+        description: 'URL運用モード (auto: 通常=プロフ誘導, 番外編=spinoff_mode)'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - profile
+          - url
+          - thread
+      spinoff_mode:
+        description: '番外編(spinoff)記事の投稿方式'
+        required: true
+        default: 'url'
+        type: choice
+        options:
+          - url
+          - thread
+          - profile
+      slug:
+        description: '特定記事のID/slugを指定する場合のみ入力（空欄で自動選定）'
+        required: false
+        default: ''
+        type: string
+      force_today:
+        description: '当日すでに1件投稿済みでも強制実行する'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buffer-x-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish-to-buffer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python環境のセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 画像生成用依存パッケージ確認（Pillow + Noto CJKフォント）
+        if: ${{ inputs.action != 'list-channels' }}
+        run: |
+          pip install -q pillow || true
+          if [ ! -f /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk >/dev/null 2>&1 || true
+          fi
+
+      - name: Buffer GraphQL API 実行
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID_HOPORIN: ${{ secrets.BUFFER_CHANNEL_ID_HOPORIN }}
+          BUFFER_CHANNEL_ID_IKERO: ${{ secrets.BUFFER_CHANNEL_ID_IKERO }}
+          TRIGGER_CRON: ${{ github.event.schedule }}
+        run: |
+          ACTION="${{ inputs.action || 'post' }}"
+          if [ "$ACTION" = "list-channels" ]; then
+            python3 scripts/post_to_buffer.py --list-channels
+            exit 0
+          fi
+
+          STORE="${{ inputs.store || 'auto' }}"
+          if [ "$STORE" = "auto" ]; then
+            if [ "$TRIGGER_CRON" = "25 9 * * *" ]; then
+              STORE="hoporin"
+            elif [ "$TRIGGER_CRON" = "35 11 * * *" ]; then
+              STORE="ikero"
+            else
+              STORE="all"
+            fi
+          fi
+
+          ARGS=(
+            "--store" "$STORE"
+            "--mode" "${{ inputs.mode || 'addToQueue' }}"
+            "--url-mode" "${{ inputs.url_mode || 'auto' }}"
+            "--spinoff-mode" "${{ inputs.spinoff_mode || 'url' }}"
+          )
+
+          if [ "$ACTION" = "dry-run" ]; then
+            ARGS+=("--dry-run")
+          fi
+          if [ -n "${{ inputs.slug }}" ]; then
+            ARGS+=("--slug" "${{ inputs.slug }}")
+          fi
+          if [ "${{ inputs.force_today }}" = "true" ]; then
+            ARGS+=("--force-today")
+          fi
+
+          echo "Running: python3 scripts/post_to_buffer.py ${ARGS[*]}"
+          python3 scripts/post_to_buffer.py "${ARGS[@]}"
+
+      - name: 投稿済み状態ファイルを自動コミット＆同期
+        if: ${{ success() && (github.event_name == 'schedule' || inputs.action == 'post') }}
+        run: |
+          git config --global user.name "Hoporin AutoBot"
+          git config --global user.email "bot@kouteki-lifehack.pages.dev"
+          git add data/buffer_posted_state.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(buffer): X自動投稿履歴を更新 [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
