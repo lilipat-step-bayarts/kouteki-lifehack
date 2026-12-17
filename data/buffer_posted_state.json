@@ -11,9 +11,23 @@
       "last_posted_date": ""
     },
     "onigon": {
-      "posted_ids": [],
-      "history": [],
-      "last_posted_date": ""
+      "posted_ids": [
+        "kizuki-amane-debut-review"
+      ],
+      "history": [
+        {
+          "id": "kizuki-amane-debut-review",
+          "title": "ティッシュ大型新人『希月あまね』デビュー作の見どころと4K画質をお得に楽しむ方法",
+          "buffer_post_id": "6b23df15299c912464e4cfb5",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-17T13:09:41.450Z",
+          "url_mode": "profile",
+          "asset_id": "6b23df14914039f03b5d8211",
+          "posted_at_jst": "2026-12-17T22:09:40.118361+09:00"
+        }
+      ],
+      "last_posted_date": "2026-12-17"
     }
   }
 }
