@@ -12,7 +12,8 @@
     },
     "onigon": {
       "posted_ids": [
-        "kizuki-amane-debut-review"
+        "kizuki-amane-debut-review",
+        "akane-rei-ebody-debut-highlight"
       ],
       "history": [
         {
@@ -25,9 +26,20 @@
           "url_mode": "profile",
           "asset_id": "6b23df14914039f03b5d8211",
           "posted_at_jst": "2026-12-17T22:09:40.118361+09:00"
+        },
+        {
+          "id": "akane-rei-ebody-debut-highlight",
+          "title": "美人起業家から転身！大型新人『あかね麗（二階堂麗）』の見どころとお得な視聴方法",
+          "buffer_post_id": "6b242ca6580079a4c63c2dc2",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-17T18:40:38.536Z",
+          "url_mode": "profile",
+          "asset_id": "6b242ca5e8295573a4fca2ca",
+          "posted_at_jst": "2026-12-18T03:40:37.086433+09:00"
         }
       ],
-      "last_posted_date": "2026-12-17"
+      "last_posted_date": "2026-12-18"
     }
   }
 }
