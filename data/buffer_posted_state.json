@@ -20,9 +20,23 @@
       "last_posted_date": "2026-12-18"
     },
     "ikero": {
-      "posted_ids": [],
-      "history": [],
-      "last_posted_date": ""
+      "posted_ids": [
+        "cosme-kentei-27th-result-and-study-app"
+      ],
+      "history": [
+        {
+          "id": "cosme-kentei-27th-result-and-study-app",
+          "title": "【結果報告】第27回日本化粧品検定1級・2級おさらい受験の合否が到着！満点ならずの悔しさから「オリジナル問題集＆スキマ学習アプリ」開発を始動します",
+          "buffer_post_id": "6b2499ca1944729d88a29aab",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-19T00:08:00.000Z",
+          "url_mode": "url",
+          "asset_id": "6b2499c9331d97ed3434df66",
+          "posted_at_jst": "2026-12-18T11:26:16.674264+09:00"
+        }
+      ],
+      "last_posted_date": "2026-12-18"
     },
     "onigon": {
       "posted_ids": [
