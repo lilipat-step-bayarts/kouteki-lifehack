@@ -41,7 +41,8 @@
     "onigon": {
       "posted_ids": [
         "kizuki-amane-debut-review",
-        "akane-rei-ebody-debut-highlight"
+        "akane-rei-ebody-debut-highlight",
+        "murakami-yukari-s1-debut-review"
       ],
       "history": [
         {
@@ -65,9 +66,20 @@
           "url_mode": "profile",
           "asset_id": "6b242ca5e8295573a4fca2ca",
           "posted_at_jst": "2026-12-18T03:40:37.086433+09:00"
+        },
+        {
+          "id": "murakami-yukari-s1-debut-review",
+          "title": "S1大型新人『村上悠華』デビュー作の圧倒的透明感！4K画質と無料サンプルで失敗しない視聴術",
+          "buffer_post_id": "6b257ab244cf8408dada1840",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-18T18:25:54.737Z",
+          "url_mode": "profile",
+          "asset_id": "6b257ab185d0a7e9b12951bb",
+          "posted_at_jst": "2026-12-19T03:25:53.033401+09:00"
         }
       ],
-      "last_posted_date": "2026-12-18"
+      "last_posted_date": "2026-12-19"
     }
   }
 }
