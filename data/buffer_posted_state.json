@@ -1,9 +1,23 @@
 {
   "stores": {
     "hoporin": {
-      "posted_ids": [],
-      "history": [],
-      "last_posted_date": ""
+      "posted_ids": [
+        "jibakusho-kyufu-sumai-2026"
+      ],
+      "history": [
+        {
+          "id": "jibakusho-kyufu-sumai-2026",
+          "title": "家屋の売却や相続で必要になる「自宅の図面」を役所で取得する方法と費用",
+          "buffer_post_id": "6b24913a1944729d889fe8ac",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-19T00:09:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b249139eecd35674980ed02",
+          "posted_at_jst": "2026-12-18T10:49:45.201665+09:00"
+        }
+      ],
+      "last_posted_date": "2026-12-18"
     },
     "ikero": {
       "posted_ids": [],
