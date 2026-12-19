@@ -66,7 +66,8 @@
       "posted_ids": [
         "kizuki-amane-debut-review",
         "akane-rei-ebody-debut-highlight",
-        "murakami-yukari-s1-debut-review"
+        "murakami-yukari-s1-debut-review",
+        "tamura-kana-elegance-debut-review"
       ],
       "history": [
         {
@@ -101,9 +102,20 @@
           "url_mode": "profile",
           "asset_id": "6b257ab185d0a7e9b12951bb",
           "posted_at_jst": "2026-12-19T03:25:53.033401+09:00"
+        },
+        {
+          "id": "tamura-kana-elegance-debut-review",
+          "title": "元地方局アナ『田村香奈』がエレガンスから衝撃デビュー！圧倒的気品と4K映像の見どころ解説",
+          "buffer_post_id": "6b26c54d544619e160b03298",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-19T17:56:30.038Z",
+          "url_mode": "profile",
+          "asset_id": "6b26c54ce2016d4aab91b2b6",
+          "posted_at_jst": "2026-12-20T02:56:28.472362+09:00"
         }
       ],
-      "last_posted_date": "2026-12-19"
+      "last_posted_date": "2026-12-20"
     }
   }
 }
