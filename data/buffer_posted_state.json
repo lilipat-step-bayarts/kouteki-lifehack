@@ -2,7 +2,8 @@
   "stores": {
     "hoporin": {
       "posted_ids": [
-        "jibakusho-kyufu-sumai-2026"
+        "jibakusho-kyufu-sumai-2026",
+        "jitaku-kaishu-kaigo-hoken-2026"
       ],
       "history": [
         {
@@ -15,9 +16,20 @@
           "url_mode": "profile",
           "asset_id": "6b249139eecd35674980ed02",
           "posted_at_jst": "2026-12-18T10:49:45.201665+09:00"
+        },
+        {
+          "id": "jitaku-kaishu-kaigo-hoken-2026",
+          "title": "介護保険で自宅の手すり設置や段差解消を行う住宅改修費の申請手順",
+          "buffer_post_id": "6b25e13c2b6ec5ec4950bf50",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-20T00:10:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b25e13c7ff063488b0603fd",
+          "posted_at_jst": "2026-12-19T10:43:23.892279+09:00"
         }
       ],
-      "last_posted_date": "2026-12-18"
+      "last_posted_date": "2026-12-19"
     },
     "ikero": {
       "posted_ids": [
