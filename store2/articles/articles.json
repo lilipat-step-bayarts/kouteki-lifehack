@@ -26,6 +26,32 @@
     "image": "/assets/thumb_trehalose-sugar-of-life-skin-barrier.jpg"
   },
   {
+    "slug": "suizenji-nori-polysaccharide-barrier-care",
+    "ingredient_display_name": "スイゼンジノリ多糖体",
+    "title": "乾いた風や季節の変わり目に。スイゼンジノリ多糖体が叶える密着保水の知恵",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "スイゼンジノリ多糖体",
+      "乾燥肌",
+      "ゆらぎ肌",
+      "スキンケア",
+      "成分解析"
+    ],
+    "summary": "季節の変わり目の乾いた風や外気刺激で肌がムズムズ・カサつく日に心強い「スイゼンジノリ多糖体」。肌表面にしなやかな保水ネットを形成する仕組みや、朝晩のシーン別使い分け、ベースメイクでモロモロを出さないコツまで丁寧に紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🌊",
+    "contrast_top": "外気で肌がチリつく日に",
+    "contrast_bottom": "高分子が張る保水ネット",
+    "contrast_sub": "季節の変わり目を乗り切るアプローチ",
+    "x_post_text": "季節の変わり目の冷たい風やエアコンで肌がムズムズ乾く日、頼りになるのが「スイゼンジノリ多糖体」。ヒアルロン酸とはまた違う、肌表面を薄い保水のベールで包み込むような密着感が特徴です。朝のメイク前や夜のゆらぎケアにどう取り入れるか、実践的な選び方をまとめました。",
+    "x_reply_text": "風の強い日や花粉の季節に肌がチリつきやすい方は、成分表示をぜひ一度覗いてみてくださいね。",
+    "article_style": "scene_routine",
+    "date": "2026-12-19",
+    "slot": "slot3",
+    "image": "/assets/thumb_suizenji-nori-polysaccharide-barrier-care.jpg"
+  },
+  {
     "slug": "glycolic-acid-vs-salicylic-acid-peeling",
     "title": "【AHA vs BHA】グリコール酸とサリチル酸はどっちを選ぶべき？毛穴の黒ずみと角質肥厚を分ける『脂溶性・水溶性』の壁",
     "category": "角質ケア・毛穴",
