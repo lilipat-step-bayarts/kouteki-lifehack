@@ -91,7 +91,8 @@
         "kizuki-amane-debut-review",
         "akane-rei-ebody-debut-highlight",
         "murakami-yukari-s1-debut-review",
-        "tamura-kana-elegance-debut-review"
+        "tamura-kana-elegance-debut-review",
+        "shiraishi-mayu-kawaii-debut-guide"
       ],
       "history": [
         {
@@ -137,9 +138,20 @@
           "url_mode": "profile",
           "asset_id": "6b26c54ce2016d4aab91b2b6",
           "posted_at_jst": "2026-12-20T02:56:28.472362+09:00"
+        },
+        {
+          "id": "shiraishi-mayu-kawaii-debut-guide",
+          "title": "鳥取の奇跡！kawaii大型新人『白石まゆ』デビュー作の見どころと4K高画質で楽しむコツ",
+          "buffer_post_id": "6b281719c7a6e541bd52d2f9",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-20T17:57:45.409Z",
+          "url_mode": "profile",
+          "asset_id": "6b281718d7eb602cef3ea9f1",
+          "posted_at_jst": "2026-12-21T02:57:43.907920+09:00"
         }
       ],
-      "last_posted_date": "2026-12-20"
+      "last_posted_date": "2026-12-21"
     }
   }
 }
