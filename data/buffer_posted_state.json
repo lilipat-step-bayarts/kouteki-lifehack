@@ -46,7 +46,8 @@
     "ikero": {
       "posted_ids": [
         "cosme-kentei-27th-result-and-study-app",
-        "trehalose-sugar-of-life-skin-barrier"
+        "trehalose-sugar-of-life-skin-barrier",
+        "ergothioneine-antioxidant-barrier-mapping"
       ],
       "history": [
         {
@@ -70,9 +71,20 @@
           "url_mode": "profile",
           "asset_id": "6b25e8f1cf44dece5f733254",
           "posted_at_jst": "2026-12-19T11:16:17.102469+09:00"
+        },
+        {
+          "id": "ergothioneine-antioxidant-barrier-mapping",
+          "title": "幻のキノコから肌の味方へ。「エルゴチオネイン」の保水力と成分相性マップ",
+          "buffer_post_id": "6b273656ba690c34a112b1f8",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-21T00:28:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b27365615ed6f0fc06c5ae9",
+          "posted_at_jst": "2026-12-20T10:58:45.967713+09:00"
         }
       ],
-      "last_posted_date": "2026-12-19"
+      "last_posted_date": "2026-12-20"
     },
     "onigon": {
       "posted_ids": [
