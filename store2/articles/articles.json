@@ -26,6 +26,32 @@
     "image": "/assets/thumb_ergothioneine-antioxidant-barrier-mapping.jpg"
   },
   {
+    "slug": "hydrolyzed-collagen-science-evolution",
+    "ingredient_display_name": "加水分解コラーゲン",
+    "title": "「コラーゲンは塗っても意味ない」はもう古い？ドラッグストアの裏面から読み解く進化の正体",
+    "category": "エイジングケア",
+    "tags": [
+      "加水分解コラーゲン",
+      "ハリ・弾力",
+      "スキンケア",
+      "成分解析",
+      "保湿"
+    ],
+    "summary": "昔からおなじみの「コラーゲン」。実は今、ドラッグストアの棚に並ぶ製品の裏面では、驚くべき進化を遂げたコラーゲンたちがひっそりと出番を待っています。「分子量」や「発酵」といったキーワードを軸に、今の肌に本当に必要な潤いとハリの正体を、白キツネのイケロが優しく解き明かします。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "塗るコラーゲンの今",
+    "contrast_bottom": "角質層へのアプローチ",
+    "contrast_sub": "「意味ない」という常識をアップデート",
+    "x_post_text": "ドラッグストアの棚を眺めていて、ふと「コラーゲン」の文字に目が止まりました。昔は「塗っても意味ない」なんて言われていたけれど、今の裏面表示を見ると、研究者たちの執念とも言える進化が詰まっているんですよね。分子量や発酵、そんな言葉の裏側にある、今の肌に必要な潤いの話を。",
+    "x_reply_text": "昔の常識で止まっているのはもったいない！今のコラーゲンって、実はすごく面白いんですよ。",
+    "article_style": "drugstore_patrol",
+    "date": "2026-12-20",
+    "slot": "slot4",
+    "image": "/assets/thumb_hydrolyzed-collagen-science-evolution.jpg"
+  },
+  {
     "slug": "trehalose-sugar-of-life-skin-barrier",
     "ingredient_display_name": "トレハロース",
     "title": "干からびた細胞を救う「命の糖」トレハロース。過酷な乾燥下で肌の潤い構造を守り抜く知恵",
