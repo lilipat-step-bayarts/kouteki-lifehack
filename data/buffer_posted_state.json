@@ -3,7 +3,8 @@
     "hoporin": {
       "posted_ids": [
         "jibakusho-kyufu-sumai-2026",
-        "jitaku-kaishu-kaigo-hoken-2026"
+        "jitaku-kaishu-kaigo-hoken-2026",
+        "namagomi-shoriki-hojo-sumai-2026"
       ],
       "history": [
         {
@@ -27,9 +28,20 @@
           "url_mode": "profile",
           "asset_id": "6b25e13c7ff063488b0603fd",
           "posted_at_jst": "2026-12-19T10:43:23.892279+09:00"
+        },
+        {
+          "id": "namagomi-shoriki-hojo-sumai-2026",
+          "title": "家庭用生ごみ処理機の購入補助金。自治体から数万円が戻る仕組みと購入前の注意点",
+          "buffer_post_id": "6b272f44cdca2b4c2a4fc5e6",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-21T00:25:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b272f433bc763acbf47cfeb",
+          "posted_at_jst": "2026-12-20T10:28:35.326579+09:00"
         }
       ],
-      "last_posted_date": "2026-12-19"
+      "last_posted_date": "2026-12-20"
     },
     "ikero": {
       "posted_ids": [
