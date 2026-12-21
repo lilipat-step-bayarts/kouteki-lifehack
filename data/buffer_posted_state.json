@@ -59,7 +59,8 @@
       "posted_ids": [
         "cosme-kentei-27th-result-and-study-app",
         "trehalose-sugar-of-life-skin-barrier",
-        "ergothioneine-antioxidant-barrier-mapping"
+        "ergothioneine-antioxidant-barrier-mapping",
+        "hydrolyzed-collagen-science-evolution"
       ],
       "history": [
         {
@@ -94,9 +95,20 @@
           "url_mode": "profile",
           "asset_id": "6b27365615ed6f0fc06c5ae9",
           "posted_at_jst": "2026-12-20T10:58:45.967713+09:00"
+        },
+        {
+          "id": "hydrolyzed-collagen-science-evolution",
+          "title": "「コラーゲンは塗っても意味ない」はもう古い？ドラッグストアの裏面から読み解く進化の正体",
+          "buffer_post_id": "6b288b7ae5e3a1422b427bc5",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-22T00:55:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b288b79d7eb602cef3f1a3b",
+          "posted_at_jst": "2026-12-21T11:14:16.957789+09:00"
         }
       ],
-      "last_posted_date": "2026-12-20"
+      "last_posted_date": "2026-12-21"
     },
     "onigon": {
       "posted_ids": [
