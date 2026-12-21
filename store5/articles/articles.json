@@ -1,5 +1,48 @@
 [
   {
+    "id": "konbini-winter-baked-cheesecake-bites",
+    "slug": "konbini-winter-baked-cheesecake-bites",
+    "title": "Japan’s Winter Konbini Baked Cheesecake Bites: The December Counter Find",
+    "subtitle": "Warm up your December evenings with these creamy, bite-sized baked cheesecakes tucked away in convenience store refrigerated cases.",
+    "summary": "Discover Japan's limited winter konbini baked cheesecake bites. Learn where to find them, flavor notes, packaging clues, and essential tasting tips for December.",
+    "date": "2026-12-22",
+    "verified_date": "2026-12-22",
+    "slot": "slot_us_evening",
+    "category": "konbini",
+    "category_label": "Konbini & Seasonal",
+    "region": "Nationwide (Japan)",
+    "souvenir_name": "Winter Baked Cheesecake Bites",
+    "japanese_label": "一口ベイクドチーズケーキ (ひとくちべいくどちーずけーき)",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-03-07",
+    "official_x_url": "https://x.com/search?q=%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B%20%E3%83%81%E3%83%BC%E3%8%20%E3%82%B1%E3%83%BC%E3%82%AD&src=typed_query",
+    "official_x_label": "See real konbini cheesecake photos & posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.japan.travel/en/",
+    "carry_home_check": {
+      "shelf_life": "Refrigerated items generally last 3 to 7 days; consume quickly or store in hotel mini-fridges.",
+      "carry_on_customs": "Must be kept refrigerated; best enjoyed during your trip rather than packed for long-haul international flights.",
+      "allergens_diet": "Contains dairy, eggs, wheat, and gelatin. Not vegetarian or vegan.",
+      "where_to_buy": "Major nationwide convenience store chains like Lawson, FamilyMart, and 7-Eleven in the chilled dessert aisle.",
+      "price_range": "¥220 – ¥300 ($1.45 – $2.00 USD)"
+    },
+    "recommended_tour": {
+      "title": "Tokyo Convenience Store & Night Street Food Exploration",
+      "description": "Join a local food enthusiast to decode Japanese konbini culture, seasonal sweets, and secret snack aisles.",
+      "provider": "Klook",
+      "cta_label": "Explore Local Tours",
+      "search_query": "Tokyo convenience store food tour"
+    },
+    "x_post_text": "Stepping into a quiet Tokyo konbini on a freezing December night and finding these rich, bite-sized baked cheesecakes is a small winter comfort I look forward to.",
+    "x_reply_text": "Here is a little notebook entry on where to find them and what makes them worth hunting down this month:",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## A Cold December Wind and a Warm Glow\n\nThere is a very specific rhythm to walking down a residential Tokyo street on a chilly December evening. The air carries the scent of woodsmoke and damp pavement, and the bright, welcoming fluorescent glow of a corner konbini feels less like a storefront and more like a lighthouse. Whenever the temperature drops below ten degrees, my feet naturally steer me toward the refrigerated dessert cases, where Japanese convenience stores quietly roll out their heavy-hitting winter confections.\n\nWhile summer brings shimmering jellies and citrus parfaits, December belongs to richer textures—chocolate tarts, steamed cakes, and, my personal seasonal obsession, the bite-sized baked cheesecake.\n\n## The Art of the Konbini Chilled Dessert Case\n\nIf you scan the dairy and dessert shelves right now, you will spot neat rows of small cardboard sleeves marked with festive winter designs and reassuring kanji like 濃厚 (nōkō—rich) or 冬限定 (fuyu gentei—winter limited). These aren't the towering triangle slices you find in bakeries, but rather paper boats holding four or five golden, finger-length cubes of baked cheesecake.\n\nOpening the wrapper reveals a dusted top sheet of parchment paper protecting treats that smell intensely of cultured butter and cream cheese. The genius of these bites lies in their texture: dense and velvety on the tongue, achieved by a careful slow-bake water bath that prevents the edges from drying out while keeping the center impossibly creamy.\n\n> **Sora's Field Note:** Look for packages marked with クリームチーズ (krimu chizu) and a small silver foil seal. Pair one with a warm canned black coffee (burakku kōhī) from the nearby hot beverage cabinet for the ultimate balance of bitter warmth and rich sweetness.\n\n## Reading the Labels on Your Winter Snack Hunt\n\nNavigating Japanese convenience store packaging without fluency can feel like a puzzle, but a few key characters make the hunt effortless:\n\n*   **ベイクドチーズケーキ (Beikudo Chīzu Kēki):** Baked cheesecake\n*   **一口サイズ (Hitokuchi Saizu):** Bite-sized portions, perfect for eating on the go without a plate or fork.\n*   **要冷蔵 (Yō Reizō):** Keep refrigerated. Because these rely on fresh dairy and cream cheese, they need to stay cold.\n\nMajor chains like Lawson and FamilyMart often rotate these limited batches weekly, partnering with regional dairy farms or famous patisseries to elevate their private-label pastry programs. If you find a variety featuring Hokkaido butter (北海道バター), grab it immediately—they tend to vanish from the shelves by late January as strawberry season takes over the display cases.\n\n## Enjoying the Quiet Ritual\n\nThere is no rush when eating a konbini dessert in Japan. Whether you unwrap your cheesecake cubes on a quiet park bench under winter ginkgo trees or back in your hotel room while sorting through your travel photos, it offers a gentle pause. It's a reminder that some of the best culinary moments in Japan aren't found in Michelin-starred dining rooms, but in the brightly lit, comforting aisles of a neighborhood shop open twenty-four hours a day.",
+    "sub_theme": "Winter Konbini Confections",
+    "image": "/assets/art_konbini-winter-baked-cheesecake-bites.jpg"
+  },
+  {
     "id": "konbini-winter-hot-chocolate-tart",
     "slug": "konbini-winter-hot-chocolate-tart",
     "title": "Japan’s Winter Konbini Chocolate Tarts: The December Counter Find",
