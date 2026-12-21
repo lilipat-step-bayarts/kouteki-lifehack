@@ -116,7 +116,8 @@
         "akane-rei-ebody-debut-highlight",
         "murakami-yukari-s1-debut-review",
         "tamura-kana-elegance-debut-review",
-        "shiraishi-mayu-kawaii-debut-guide"
+        "shiraishi-mayu-kawaii-debut-guide",
+        "shiraha-tomoe-debut-review"
       ],
       "history": [
         {
@@ -173,9 +174,20 @@
           "url_mode": "profile",
           "asset_id": "6b281718d7eb602cef3ea9f1",
           "posted_at_jst": "2026-12-21T02:57:43.907920+09:00"
+        },
+        {
+          "id": "shiraha-tomoe-debut-review",
+          "title": "大型新人『白羅冬萌』デビュー作の見どころと4K高画質をお得に楽しむ方法",
+          "buffer_post_id": "6b299f7fde49ca2bc5f9d7f4",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-21T21:51:59.953Z",
+          "url_mode": "profile",
+          "asset_id": "6b299f7eef79ff36acfc4ba3",
+          "posted_at_jst": "2026-12-22T06:51:58.096553+09:00"
         }
       ],
-      "last_posted_date": "2026-12-21"
+      "last_posted_date": "2026-12-22"
     }
   }
 }
