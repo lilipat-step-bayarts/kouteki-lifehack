@@ -324,12 +324,39 @@ def build_post_payload_texts(store_key: str, article: dict, url_mode: str, spino
 # ---------------------------------------------------------------------------
 # 画像解決（Store 2 既存サムネ優先 / Store 1 記事別マルチパレットPillow生成）
 # ---------------------------------------------------------------------------
-HOPORIN_PALETTES = [
-    {"bg1": (18, 45, 78), "bg2": (30, 74, 120), "accent": (250, 204, 21), "card": (255, 253, 247), "tag_bg": (29, 78, 216)},
-    {"bg1": (16, 62, 58), "bg2": (24, 92, 86), "accent": (253, 186, 116), "card": (252, 253, 251), "tag_bg": (15, 118, 110)},
-    {"bg1": (45, 38, 86), "bg2": (68, 56, 126), "accent": (249, 168, 212), "card": (253, 252, 255), "tag_bg": (91, 33, 182)},
-    {"bg1": (54, 42, 34), "bg2": (86, 66, 52), "accent": (251, 191, 36), "card": (255, 252, 245), "tag_bg": (180, 83, 9)},
-    {"bg1": (23, 52, 68), "bg2": (38, 84, 108), "accent": (110, 231, 183), "card": (249, 252, 255), "tag_bg": (3, 105, 161)},
+HOPORIN_THEMES = [
+    {
+        "overlay": (10, 22, 46),
+        "badge_bg": (0, 155, 235, 255),
+        "top_color": (205, 28, 36, 255),
+        "vs_color": (255, 225, 45, 255),
+        "bottom_color": (255, 238, 55, 255),
+        "sub_border": (110, 220, 255, 255),
+    },
+    {
+        "overlay": (12, 36, 34),
+        "badge_bg": (16, 158, 128, 255),
+        "top_color": (190, 35, 40, 255),
+        "vs_color": (255, 215, 70, 255),
+        "bottom_color": (255, 235, 65, 255),
+        "sub_border": (110, 231, 183, 255),
+    },
+    {
+        "overlay": (26, 20, 56),
+        "badge_bg": (225, 65, 115, 255),
+        "top_color": (195, 25, 55, 255),
+        "vs_color": (255, 218, 65, 255),
+        "bottom_color": (255, 238, 70, 255),
+        "sub_border": (253, 186, 116, 255),
+    },
+    {
+        "overlay": (32, 24, 18),
+        "badge_bg": (217, 119, 6, 255),
+        "top_color": (195, 30, 30, 255),
+        "vs_color": (255, 225, 65, 255),
+        "bottom_color": (255, 240, 75, 255),
+        "sub_border": (253, 224, 71, 255),
+    },
 ]
 
 
@@ -373,99 +400,182 @@ def _wrap_jp_lines(draw, text: str, font, max_width: int, max_lines: int) -> lis
     return lines
 
 
+def _draw_outlined_text(draw, pos, text, font, fill_color, outline_color=(0, 0, 0, 255), outline_width=5):
+    x, y = pos
+    for dx in range(-outline_width, outline_width + 1):
+        for dy in range(-outline_width, outline_width + 1):
+            if dx * dx + dy * dy <= outline_width * outline_width:
+                draw.text((x + dx, y + dy), text, font=font, fill=outline_color)
+    draw.text((x, y), text, font=font, fill=fill_color)
+
+
+def _fit_single_or_two_lines(draw, text: str, font_path: str, max_width: int, start_size: int, min_size: int, max_lines: int = 2):
+    from PIL import ImageFont
+    for sz in range(start_size, min_size - 1, -2):
+        font = ImageFont.truetype(font_path, sz)
+        bbox = draw.textbbox((0, 0), text, font=font)
+        if (bbox[2] - bbox[0]) <= max_width:
+            return font, [text], sz
+    font = ImageFont.truetype(font_path, min_size)
+    lines = _wrap_jp_lines(draw, text, font, max_width, max_lines)
+    return font, lines, min_size
+
+
+def _cover_resize(img, target_w: int, target_h: int):
+    from PIL import Image
+    iw, ih = img.size
+    tr = target_w / target_h
+    cr = iw / ih
+    if cr > tr:
+        nw = int(ih * tr)
+        left = (iw - nw) // 2
+        img = img.crop((left, 0, left + nw, ih))
+    else:
+        nh = int(iw / tr)
+        top = (ih - nh) // 2
+        img = img.crop((0, top, iw, top + nh))
+    return img.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+
 def generate_hoporin_card_image(article: dict) -> str:
-    """Store 1 ほぽりん記事向けに、毎回パレットと文言が変わる1200x675カード画像を /tmp に生成"""
+    """
+    Store 1 ほぽりん記事向け・高CTRイラスト背景付き『意外な対比』アイキャッチ（1280x670）を生成。
+    - 既存のイラスト資産（hoporin_banner.jpg / hoporin_infographic_card.jpg）を交互活用し、
+      極太袋文字・白座布団・高コントラスト配色で視認性とキャラクター性を両立。
+    """
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
         return ""
 
     font_bold = _find_jp_font(bold=True)
-    font_reg = _find_jp_font(bold=False) or font_bold
     if not font_bold:
         return ""
 
     art_id = article.get("id", "hoporin")
-    p_idx = int(hashlib.md5(art_id.encode("utf-8")).hexdigest()[:8], 16) % len(HOPORIN_PALETTES)
-    pal = HOPORIN_PALETTES[p_idx]
+    hval = int(hashlib.md5(art_id.encode("utf-8")).hexdigest()[:8], 16)
+    theme = HOPORIN_THEMES[hval % len(HOPORIN_THEMES)]
 
-    W, H = 1200, 675
-    img = Image.new("RGB", (W, H), pal["bg1"])
-    draw = ImageDraw.Draw(img)
+    banner_path = os.path.join(BASE_DIR, "dist", "assets", "hoporin_banner.jpg")
+    chalkboard_path = os.path.join(BASE_DIR, "assets", "hoporin_infographic_card.jpg")
+    if not os.path.exists(chalkboard_path):
+        chalkboard_path = os.path.join(BASE_DIR, "dist", "assets", "hoporin_infographic_card.jpg")
 
-    # 縦グラデーション背景
-    r1, g1, b1 = pal["bg1"]
-    r2, g2, b2 = pal["bg2"]
-    for y in range(H):
-        t = y / (H - 1)
-        col = (int(r1 + (r2 - r1) * t), int(g1 + (g2 - g1) * t), int(b1 + (b2 - b1) * t))
-        draw.line([(0, y), (W, y)], fill=col)
+    # バナー版（右にほぽりん鮮明配置）と黒板イラスト版（従来ヒロデザ流）を記事ごとに交互採用
+    use_banner = (hval % 2 == 0) and os.path.exists(banner_path)
+    bg_path = banner_path if use_banner else (chalkboard_path if os.path.exists(chalkboard_path) else banner_path)
 
-    # メインの白カード
-    draw.rounded_rectangle([42, 42, W - 42, H - 42], radius=28, fill=pal["card"], outline=pal["accent"], width=4)
+    W, H = 1280, 670
+    if bg_path and os.path.exists(bg_path):
+        base_img = Image.open(bg_path).convert("RGBA")
+        canvas = _cover_resize(base_img, W, H)
+    else:
+        canvas = Image.new("RGBA", (W, H), (*theme["overlay"], 255))
 
-    f_tag = ImageFont.truetype(font_bold, 26)
-    f_top = ImageFont.truetype(font_bold, 38)
-    f_main = ImageFont.truetype(font_bold, 52)
-    f_sub = ImageFont.truetype(font_reg, 30)
-    f_foot = ImageFont.truetype(font_bold, 24)
+    # 左側テキスト可読性を確保しつつ、イラスト背景（特にバナー版右側のほぽりん）を鮮明に残すグラデーション
+    ov_r, ov_g, ov_b = theme["overlay"]
+    grad = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d_grad = ImageDraw.Draw(grad)
+    if use_banner:
+        # 左 0..720px は完全不透明で元バナー文字を完全に消し、720..785px で滑らかに透明化して右側ほぽりんを100%鮮明に維持
+        for x in range(W):
+            if x < 720:
+                alpha = 255
+            elif x < 785:
+                alpha = int(255 * (1.0 - (x - 720) / 65.0))
+            else:
+                alpha = 0
+            if alpha > 0:
+                d_grad.line([(x, 0), (x, H)], fill=(ov_r, ov_g, ov_b, alpha))
+    else:
+        for x in range(W):
+            alpha = int(225 - (x / W) * 155)
+            d_grad.line([(x, 0), (x, H)], fill=(ov_r, ov_g, ov_b, alpha))
+    canvas = Image.alpha_composite(canvas, grad)
+    draw = ImageDraw.Draw(canvas)
 
-    # カテゴリタグ
-    cat = (article.get("category") or "公的制度・ライフハック").strip()
-    cat_txt = f"  {cat}  "
-    cb = draw.textbbox((0, 0), cat_txt, font=f_tag)
-    draw.rounded_rectangle([84, 78, 84 + (cb[2] - cb[0]) + 20, 128], radius=25, fill=pal["tag_bg"])
-    draw.text((94, 88), cat_txt, fill=(255, 255, 255), font=f_tag)
+    safe_w = 695 if use_banner else 1120
+    left_x = 48 if use_banner else 60
 
-    # 上段（よくある疑問・フック）
+    # A. カテゴリバッジ（左上）
+    cat = (article.get("category") or "公的制度・給付金").strip()
+    badge_text = f"【知らなきゃ損！{cat}】"
+    f_badge = ImageFont.truetype(font_bold, 26)
+    bb = draw.textbbox((0, 0), badge_text, font=f_badge)
+    bw = min(bb[2] - bb[0] + 34, safe_w)
+    bh = bb[3] - bb[1] + 18
+    draw.rounded_rectangle([left_x, 42, left_x + bw, 42 + bh], radius=10, fill=theme["badge_bg"])
+    draw.text((left_x + 17, 49), badge_text, font=f_badge, fill=(255, 255, 255, 255))
+
+    # フレーズ取得
     top_text = (article.get("contrast_top") or "").strip()
     bottom_text = (article.get("contrast_bottom") or "").strip()
-    sub_text = (article.get("contrast_sub") or article.get("benefit_amount") or "").strip()
-    title_text = (article.get("title") or "").strip()
+    sub_text = (article.get("contrast_sub") or article.get("benefit_amount") or "申請しないと貰えない公的支援のチェック手順").strip()
+    if not (top_text and bottom_text):
+        clean_title = re.sub(r"【.*?】", "", (article.get("title") or "").strip()).strip()
+        top_text = "「知らずにスルーしていませんか？」"
+        bottom_text = clean_title[:24]
 
-    y_cur = 158
-    if top_text and bottom_text:
-        top_lines = _wrap_jp_lines(draw, top_text, f_top, W - 180, 2)
-        for ln in top_lines:
-            draw.text((88, y_cur), ln, fill=(71, 85, 105), font=f_top)
-            y_cur += 52
-        y_cur += 14
-        # 強調ライン
-        draw.rectangle([88, y_cur, 188, y_cur + 6], fill=pal["tag_bg"])
-        y_cur += 24
-        main_lines = _wrap_jp_lines(draw, bottom_text, f_main, W - 180, 2)
-        for ln in main_lines:
-            draw.text((88, y_cur), ln, fill=(15, 23, 42), font=f_main)
-            y_cur += 70
-    else:
-        main_lines = _wrap_jp_lines(draw, title_text, f_main, W - 180, 3)
-        for ln in main_lines:
-            draw.text((88, y_cur), ln, fill=(15, 23, 42), font=f_main)
-            y_cur += 68
+    # B. 上段【よくある疑問・常識】（白座布団＋赤文字）
+    f_top, top_lines, top_sz = _fit_single_or_two_lines(
+        draw, top_text, font_bold, safe_w - 36, start_size=40 if use_banner else 46, min_size=30, max_lines=2
+    )
+    top_y = 118
+    max_tw = max((draw.textbbox((0, 0), ln, font=f_top)[2] - draw.textbbox((0, 0), ln, font=f_top)[0]) for ln in top_lines)
+    line_h_top = int(top_sz * 1.28)
+    pill_h = line_h_top * len(top_lines) + 20
+    draw.rounded_rectangle([left_x, top_y, left_x + max_tw + 38, top_y + pill_h], radius=12, fill=(255, 255, 255, 255))
+    for i, ln in enumerate(top_lines):
+        draw.text((left_x + 19, top_y + 10 + i * line_h_top), ln, font=f_top, fill=theme["top_color"])
 
-    if sub_text:
-        y_cur = max(y_cur + 18, 430)
-        sub_lines = _wrap_jp_lines(draw, sub_text, f_sub, W - 280, 2)
-        for ln in sub_lines:
-            draw.text((88, y_cur), ln, fill=(51, 65, 85), font=f_sub)
-            y_cur += 44
+    # C. 対比フック帯
+    vs_y = top_y + pill_h + 16
+    f_vs = ImageFont.truetype(font_bold, 30 if use_banner else 34)
+    _draw_outlined_text(draw, (left_x + 8, vs_y), "▼ 実は…【知っておきたい公的支援】", f_vs, theme["vs_color"], (0, 0, 0, 255), outline_width=4)
 
-    # フッター帯 + ほぽりんアイコン
-    draw.line([(84, H - 122), (W - 84, H - 122)], fill=(226, 232, 240), width=2)
-    draw.text((88, H - 100), "公的ライフハック速報 | ほぽりん (@ramune_lilipat)", fill=(71, 85, 105), font=f_foot)
+    # D. 下段【結論・パンチライン】（極太・ネオンイエロー袋文字）
+    bottom_y = vs_y + 52
+    f_bot, bot_lines, bot_sz = _fit_single_or_two_lines(
+        draw, bottom_text, font_bold, safe_w, start_size=62 if use_banner else 72, min_size=44, max_lines=2
+    )
+    line_h_bot = int(bot_sz * 1.24)
+    for i, ln in enumerate(bot_lines):
+        _draw_outlined_text(draw, (left_x, bottom_y + i * line_h_bot), ln, f_bot, theme["bottom_color"], (0, 0, 0, 255), outline_width=6)
 
-    icon_path = STORES["hoporin"]["icon_path"]
-    if os.path.exists(icon_path):
-        try:
-            av = Image.open(icon_path).convert("RGB").resize((84, 84), Image.Resampling.LANCZOS)
-            mask = Image.new("L", (84, 84), 0)
-            ImageDraw.Draw(mask).ellipse((0, 0, 84, 84), fill=255)
-            img.paste(av, (W - 168, H - 134), mask)
-        except Exception:
-            pass
+    # E. サブ帯（具体的メリット・注意点）
+    sub_y = max(bottom_y + line_h_bot * len(bot_lines) + 24, 485)
+    sub_y = min(sub_y, 520)
+    sub_label = f"★ {sub_text}" if not sub_text.startswith("★") else sub_text
+    f_sub, sub_lines, sub_sz = _fit_single_or_two_lines(
+        draw, sub_label, font_bold, safe_w - 32, start_size=26 if use_banner else 30, min_size=22, max_lines=2
+    )
+    max_sw = max((draw.textbbox((0, 0), ln, font=f_sub)[2] - draw.textbbox((0, 0), ln, font=f_sub)[0]) for ln in sub_lines)
+    line_h_sub = int(sub_sz * 1.32)
+    sh = line_h_sub * len(sub_lines) + 16
+    draw.rounded_rectangle(
+        [left_x, sub_y, left_x + max_sw + 32, sub_y + sh],
+        radius=10,
+        fill=(0, 0, 0, 205),
+        outline=theme["sub_border"],
+        width=2,
+    )
+    for i, ln in enumerate(sub_lines):
+        draw.text((left_x + 16, sub_y + 8 + i * line_h_sub), ln, font=f_sub, fill=(255, 255, 255, 255))
+
+    # F. フッター署名
+    f_foot = ImageFont.truetype(font_bold, 22)
+    _draw_outlined_text(
+        draw,
+        (left_x, H - 46),
+        "【公式】ほぽりん 公的ライフハック速報 (@ramune_lilipat)",
+        f_foot,
+        (215, 238, 255, 255),
+        (0, 0, 0, 255),
+        outline_width=3,
+    )
 
     out_path = os.path.join(tempfile.gettempdir(), f"hoporin_buffer_{art_id}.jpg")
-    img.save(out_path, "JPEG", quality=92, optimize=True)
+    canvas.convert("RGB").save(out_path, "JPEG", quality=94, optimize=True)
     return out_path
 
 
