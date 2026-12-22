@@ -141,7 +141,8 @@
         "murakami-yukari-s1-debut-review",
         "tamura-kana-elegance-debut-review",
         "shiraishi-mayu-kawaii-debut-guide",
-        "shiraha-tomoe-debut-review"
+        "shiraha-tomoe-debut-review",
+        "madonna-ichika-debut-review"
       ],
       "history": [
         {
@@ -209,9 +210,20 @@
           "url_mode": "profile",
           "asset_id": "6b299f7eef79ff36acfc4ba3",
           "posted_at_jst": "2026-12-22T06:51:58.096553+09:00"
+        },
+        {
+          "id": "madonna-ichika-debut-review",
+          "title": "マドンナ専属大型新人『いち花』降臨！気品あふれる美貌と4K濃密描写の見どころ解説",
+          "buffer_post_id": "6b2ad755ebc0fa7a71eb2492",
+          "buffer_status": "sent",
+          "buffer_mode": "shareNow",
+          "due_at": "2026-12-22T20:02:29.315Z",
+          "url_mode": "profile",
+          "asset_id": "6b2ad753cc9f4502b4849d89",
+          "posted_at_jst": "2026-12-23T05:02:27.603351+09:00"
         }
       ],
-      "last_posted_date": "2026-12-22"
+      "last_posted_date": "2026-12-23"
     }
   }
 }
