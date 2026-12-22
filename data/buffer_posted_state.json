@@ -5,7 +5,8 @@
         "jibakusho-kyufu-sumai-2026",
         "jitaku-kaishu-kaigo-hoken-2026",
         "namagomi-shoriki-hojo-sumai-2026",
-        "re-delivery-takuhai-box-subsidy-2026"
+        "re-delivery-takuhai-box-subsidy-2026",
+        "katsudo-suishin-josei-joseisou"
       ],
       "history": [
         {
@@ -51,9 +52,20 @@
           "url_mode": "profile",
           "asset_id": "6b2882553bc763acbf48f7ea",
           "posted_at_jst": "2026-12-21T10:35:17.039758+09:00"
+        },
+        {
+          "id": "katsudo-suishin-josei-joseisou",
+          "title": "女性の起業や地域活動の第一歩を支える、自治体の活動支援・助成金制度の活用法",
+          "buffer_post_id": "6b29ef8f57f52dcb11f6a27a",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-23T00:36:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b29ef8e4f9ef4be19a78dce",
+          "posted_at_jst": "2026-12-22T12:33:33.346476+09:00"
         }
       ],
-      "last_posted_date": "2026-12-21"
+      "last_posted_date": "2026-12-22"
     },
     "ikero": {
       "posted_ids": [
