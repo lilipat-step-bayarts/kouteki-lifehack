@@ -72,7 +72,8 @@
         "cosme-kentei-27th-result-and-study-app",
         "trehalose-sugar-of-life-skin-barrier",
         "ergothioneine-antioxidant-barrier-mapping",
-        "hydrolyzed-collagen-science-evolution"
+        "hydrolyzed-collagen-science-evolution",
+        "suizenji-nori-polysaccharide-barrier-care"
       ],
       "history": [
         {
@@ -118,9 +119,20 @@
           "url_mode": "profile",
           "asset_id": "6b288b79d7eb602cef3f1a3b",
           "posted_at_jst": "2026-12-21T11:14:16.957789+09:00"
+        },
+        {
+          "id": "suizenji-nori-polysaccharide-barrier-care",
+          "title": "乾いた風や季節の変わり目に。スイゼンジノリ多糖体が叶える密着保水の知恵",
+          "buffer_post_id": "6b29f51fb3b57be55d17cf2a",
+          "buffer_status": "scheduled",
+          "buffer_mode": "addToQueue",
+          "due_at": "2026-12-23T00:43:00.000Z",
+          "url_mode": "profile",
+          "asset_id": "6b29f51e4f9ef4be19a793a7",
+          "posted_at_jst": "2026-12-22T12:57:18.311115+09:00"
         }
       ],
-      "last_posted_date": "2026-12-21"
+      "last_posted_date": "2026-12-22"
     },
     "onigon": {
       "posted_ids": [
