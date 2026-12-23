@@ -61,8 +61,11 @@ SITE_URL = "https://lilipat-cosme-bayarts.com"
 AMAZON_TAG = "ikerocosme-22"
 RAKUTEN_AF_ID = "597f29ed.f305c9f6.597f29ee.8555f86c"
 
+# Google AdSense 審査モード（True の間は競合他社広告・忍者AdMax枠を一時非表示にし、純粋なコンテンツ体験とAdSense審査通過を最優先）
+ADSENSE_REVIEW_MODE = True
+
 # スポンサー・公式特集ユニット（忍者AdMax＋公式スキンケア特集ガイド）
-NINJA_AD_SCRIPT = f"""
+_NINJA_AD_SCRIPT_RAW = f"""
 <!-- 成分ラボ・公式スキンケア特集＆忍者AdMax -->
 <div class="my-6 p-4 bg-gradient-to-br from-emerald-50/50 via-white to-teal-50/40 rounded-2xl border border-emerald-100 shadow-2xs overflow-hidden">
   <div class="flex items-center justify-between mb-2 pb-1 border-b border-emerald-100 text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
@@ -98,7 +101,7 @@ NINJA_AD_SCRIPT = f"""
 </div>
 """
 
-NINJA_AD_INLINE_UNIT = """
+_NINJA_AD_INLINE_UNIT_RAW = """
 <!-- 忍者AdMax：記事導入直後・トップ上部 視認性最適化枠 -->
 <div class="my-5 p-3 bg-slate-50/80 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
   <div class="text-[10px] font-bold text-slate-400 tracking-wider mb-2">SPONSORED LINK</div>
@@ -109,6 +112,9 @@ NINJA_AD_INLINE_UNIT = """
   </div>
 </div>
 """
+
+NINJA_AD_SCRIPT = "" if ADSENSE_REVIEW_MODE else _NINJA_AD_SCRIPT_RAW
+NINJA_AD_INLINE_UNIT = "" if ADSENSE_REVIEW_MODE else _NINJA_AD_INLINE_UNIT_RAW
 
 # 執筆・監修者プロフィールカード（最高峰E-E-A-T対策）
 IKERO_AUTHOR_CARD = """
@@ -344,7 +350,71 @@ def get_book_card(book_title, subtitle, price, tags, description, search_keyword
     </div>
     """
 
-def get_header(current_page="home"):
+STORE2_CATEGORIES = [
+    {
+        "slug": "barrier",
+        "label": "保湿・バリア",
+        "title": "保湿・バリア機能ケアの成分解説一覧",
+        "desc": "ヒト型セラミド・NMF・ヘパリン類似物質・発酵エキスなど、乾燥やインナードライから角層を守る保湿成分を科学的根拠で解説します。",
+        "match": ["高保湿", "バリア", "水分保持", "発酵美容"],
+    },
+    {
+        "slug": "whitening",
+        "label": "美白・透明感",
+        "title": "美白・透明感ケアの有効成分解説一覧",
+        "desc": "トラネキサム酸・アルブチン・4MSK・ビタミンC誘導体・グルタチオンなど、メラニン生成やくすみ対策の仕組みを分かりやすく整理しています。",
+        "match": ["美白", "透明感"],
+    },
+    {
+        "slug": "aging",
+        "label": "エイジングケア",
+        "title": "エイジングケア・ハリ弾力成分の解説一覧",
+        "desc": "レチノール・ナイアシンアミド・バクチオール・ペプチド・抗酸化成分など、年齢肌に向けた処方設計と安全な使い分けを解説します。",
+        "match": ["エイジング", "再生医療"],
+    },
+    {
+        "slug": "pores",
+        "label": "毛穴・角質",
+        "title": "毛穴・角質ケア成分の解説一覧",
+        "desc": "AHA・BHA・PHA・アゼライン酸・グリシルグリシンなど、皮脂バランスや毛穴の黒ずみ・角質肥厚にアプローチする成分を徹底解説。",
+        "match": ["毛穴", "角質", "ピーリング"],
+    },
+    {
+        "slug": "soothing",
+        "label": "肌荒れ・鎮静",
+        "title": "肌荒れ予防・敏感肌向け成分の解説一覧",
+        "desc": "CICA・グリチルリチン酸・アラントイン・パンテノール・ビサボロールなど、ゆらぎやすい肌を穏やかに整える成分の処方意図を紐解きます。",
+        "match": ["肌荒れ", "鎮静", "成分検証", "スキンケア成分"],
+    },
+    {
+        "slug": "column",
+        "label": "検定・成分表コラム",
+        "title": "日本化粧品検定・全成分表示の読み方コラム一覧",
+        "desc": "コスメコンシェルジュインストラクターによる受験体験記や、1%以下ルールなど全成分表示の裏側を読み解く番外編コラム集です。",
+        "match": ["検定", "成分表示", "コラム"],
+    },
+]
+
+
+def get_article_category_info(article_meta):
+    if article_meta.get("article_type") == "spinoff":
+        return STORE2_CATEGORIES[-1]
+    cat_str = str(article_meta.get("category") or "")
+    for c in STORE2_CATEGORIES:
+        if any(k in cat_str for k in c["match"]):
+            return c
+    return STORE2_CATEGORIES[0]
+
+
+def get_header(current_page="home", current_cat=None):
+    cat_links = [
+        f'<a href="/" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition {"bg-emerald-600 text-white" if current_page == "home" and not current_cat else "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"}">すべて</a>'
+    ]
+    for c in STORE2_CATEGORIES:
+        is_active = (current_cat == c["slug"])
+        cls = "bg-emerald-600 text-white" if is_active else "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+        cat_links.append(f'<a href="/category/{c["slug"]}" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold transition {cls}">{c["label"]}</a>')
+    cat_bar = "\n        ".join(cat_links)
     return f"""
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-rose-100 shadow-sm">
     <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -355,12 +425,17 @@ def get_header(current_page="home"):
           <span class="text-base font-black text-slate-800 tracking-tight">イケロのコスメ成分ラボ</span>
         </div>
       </a>
-      <nav class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+      <nav class="flex items-center gap-3 md:gap-4 text-xs font-semibold text-slate-600">
         <a href="/" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'home' else ''}">新着記事</a>
         <a href="/about" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'about' else ''}">イケロとは？</a>
         <a href="/contact" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'contact' else ''}">お問い合わせ</a>
-        <a href="/privacy" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'privacy' else ''}">プライバシーポリシー</a>
+        <a href="/privacy" class="hover:text-emerald-600 transition {'text-emerald-600' if current_page == 'privacy' else ''}">プライバシー</a>
       </nav>
+    </div>
+    <div class="border-t border-slate-100 bg-white/90">
+      <div class="max-w-4xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {cat_bar}
+      </div>
     </div>
   </header>
 """
@@ -809,9 +884,17 @@ def build_article_page(article_meta):
   </script>
 </head>
 <body class="bg-[#fafafa] text-slate-800 antialiased font-sans pb-16 md:pb-0">
-  {get_header("article")}
+  {get_header("article", current_cat=get_article_category_info(article_meta)["slug"])}
 
-  <main class="max-w-3xl mx-auto px-4 py-8">
+  <main class="max-w-3xl mx-auto px-4 py-6 md:py-8">
+    <!-- パンくずリスト -->
+    <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-1.5 text-[11px] text-slate-500 flex-wrap">
+      <a href="/" class="hover:text-emerald-700 transition">ホーム</a>
+      <span class="text-slate-300">›</span>
+      <a href="/category/{get_article_category_info(article_meta)['slug']}" class="hover:text-emerald-700 font-semibold transition">{get_article_category_info(article_meta)['label']}</a>
+      <span class="text-slate-300">›</span>
+      <span class="text-slate-700 truncate max-w-[240px] sm:max-w-sm">{article_meta['title']}</span>
+    </nav>
     <article class="bg-white rounded-3xl p-6 md:p-10 border {'border-amber-200/80' if is_spinoff else 'border-rose-100'} shadow-sm space-y-6">
       
       <!-- カテゴリ & 日付 -->
@@ -1460,6 +1543,91 @@ def build_contact_page():
         f.write(contact_html)
     print("Built contact: dist/contact")
 
+def build_category_pages(articles):
+    """カテゴリー別アーカイブページ (/category/<slug>) を生成してサイトナビゲーションと回遊性を強化"""
+    cat_dir = os.path.join(DIST_DIR, "category")
+    os.makedirs(cat_dir, exist_ok=True)
+    for cat in STORE2_CATEGORIES:
+        slug = cat["slug"]
+        matched = [a for a in articles if get_article_category_info(a)["slug"] == slug]
+        cards = []
+        for art in matched:
+            is_spinoff = art.get("article_type") == "spinoff"
+            img_rel = (art.get("image") or "").strip()
+            thumb_html = (
+                f'<div class="mb-3 -mx-5 -mt-5 overflow-hidden rounded-t-2xl border-b border-slate-100">'
+                f'<img src="{img_rel}" alt="{art["title"]}" loading="lazy" class="w-full aspect-[1280/670] object-cover group-hover:scale-[1.02] transition-transform duration-300">'
+                f'</div>'
+                if img_rel else ""
+            )
+            badge = (
+                f'<span class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-200 text-[10px] font-bold">✦ 番外編</span>'
+                if is_spinoff else
+                f'<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">{art.get("category", cat["label"])}</span>'
+            )
+            cards.append(f"""
+        <a href="/articles/{art['slug']}" class="group rounded-2xl p-5 border border-slate-200/80 hover:border-emerald-300 bg-white shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            {thumb_html}
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs text-slate-400 gap-2">
+                {badge}
+                <time datetime="{art['date']}" class="shrink-0">{art['date']}</time>
+              </div>
+              <h2 class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition leading-snug">{art['title']}</h2>
+              <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">{art['summary']}</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-emerald-700 font-semibold">
+            <span>記事を読む →</span>
+            <span class="text-slate-400 font-normal">{art.get('reading_time', 4)}分で読める</span>
+          </div>
+        </a>""")
+
+        cat_url = f"{SITE_URL}/category/{slug}"
+        page_html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{cat['title']} | イケロのコスメ成分ラボ</title>
+  <meta name="description" content="{cat['desc']}">
+  <link rel="canonical" href="{cat_url}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{cat['title']} | イケロのコスメ成分ラボ">
+  <meta property="og:description" content="{cat['desc']}">
+  <meta property="og:url" content="{cat_url}">
+  <meta property="og:image" content="{SITE_URL}/assets/ikero_banner.jpg">
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#fafafa] text-slate-800 antialiased font-sans">
+  {get_header("category", current_cat=slug)}
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[11px] text-slate-500">
+      <a href="/" class="hover:text-emerald-700 transition">ホーム</a>
+      <span class="text-slate-300">›</span>
+      <span class="text-slate-800 font-semibold">{cat['label']}</span>
+    </nav>
+    <section class="bg-white rounded-3xl p-6 md:p-8 border border-emerald-100 shadow-sm space-y-2">
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">カテゴリー特集・全{len(matched)}記事</div>
+      <h1 class="text-xl md:text-2xl font-black text-slate-900">{cat['title']}</h1>
+      <p class="text-xs md:text-sm text-slate-600 leading-relaxed">{cat['desc']}</p>
+    </section>
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {''.join(cards) if cards else '<p class="text-sm text-slate-500 col-span-2 text-center py-8">このカテゴリーの記事は準備中です。</p>'}
+    </section>
+  </main>
+  {get_footer()}
+</body>
+</html>"""
+        with open(os.path.join(cat_dir, f"{slug}.html"), "w", encoding="utf-8") as cf:
+            cf.write(page_html)
+    print(f"Built {len(STORE2_CATEGORIES)} category pages in dist/category/")
+
+
 def build_seo_files(articles):
     today_str = datetime.now(JST).strftime("%Y-%m-%d")
     urls = [
@@ -1468,6 +1636,8 @@ def build_seo_files(articles):
         f"  <url><loc>{SITE_URL}/contact</loc><lastmod>{today_str}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>",
         f"  <url><loc>{SITE_URL}/privacy</loc><lastmod>{today_str}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
+    for cat in STORE2_CATEGORIES:
+        urls.append(f"  <url><loc>{SITE_URL}/category/{cat['slug']}</loc><lastmod>{today_str}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>")
     for art in articles:
         urls.append(f"  <url><loc>{SITE_URL}/articles/{art['slug']}</loc><lastmod>{art['date']}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>")
     sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
@@ -1576,8 +1746,9 @@ def main():
                     os.remove(os.path.join(DIST_ARTICLES_DIR, fname))
                     print(f"🧹 Cleaned up orphan article file: {fname}")
 
-    # 2. トップページ生成（解放済み記事のみ掲載）
+    # 2. トップページ＆カテゴリーアーカイブページ生成（解放済み記事のみ掲載）
     build_home_page(published_articles)
+    build_category_pages(published_articles)
 
     # 3. 固定ページ＆SEOファイル生成
     build_about_page()

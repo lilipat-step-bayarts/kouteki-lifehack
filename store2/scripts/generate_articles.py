@@ -768,9 +768,10 @@ def main():
                         if ai_article.get("x_post_text"):
                             ai_article["x_post_text"] = re.sub(r"https?://\S+", "", str(ai_article["x_post_text"])).strip()
 
-                        md_content = ai_article.pop("markdown_content", None)
-                        if not md_content or len(md_content.strip()) < 50:
-                            md_content = generate_default_markdown(ai_article)
+                        md_content = (ai_article.pop("markdown_content", None) or "").strip()
+                        if len(re.sub(r"\s+", "", md_content)) < 1200:
+                            print(f"🛡️ [Store 2 AdSense品質ガード attempt {attempt + 1}] 本文文字数不足 ({len(md_content)}字) のため破棄してリトライします: {title}")
+                            continue
 
                         md_path = os.path.join(ARTICLES_DIR, f"{slug}.md")
                         with open(md_path, "w", encoding="utf-8") as mf:
@@ -798,36 +799,9 @@ def main():
             except Exception as e:
                 print(f"⚠️ [Store 2] Gemini API記事生成中に例外発生 (attempt {attempt + 1}): {e}")
 
-    # 3. フォールバック（厳格な重複成分ブロック付き）
+    # 3. AdSense審査ガード：定型テンプレート(generate_default_markdown)によるフォールバック生成は永久禁止
     if added_count == 0:
-        if not GEMINI_API_KEY:
-            print("ℹ️ GEMINI_API_KEY が未設定のため、未執筆テーマプールからのフォールバック追加を確認します。")
-        for topic in STORE2_TOPIC_POOL:
-            t_ing = extract_ingredient_key(f"{topic.get('slug', '')} {topic.get('title', '')}")
-            if t_ing and t_ing in seen_ingredients:
-                continue
-            if topic["title"] not in seen_titles and topic["slug"] not in seen_slugs:
-                topic_date = topic.get("date", TODAY_STR)
-                if topic_date > TODAY_STR:
-                    continue
-
-                new_item = dict(topic)
-                if "date" not in new_item or not new_item["date"]:
-                    new_item["date"] = TODAY_STR
-                new_item["slot"] = cur_slot or "slot1"
-
-                # Markdownファイルの存在確認・作成
-                md_path = os.path.join(ARTICLES_DIR, f"{new_item['slug']}.md")
-                if not os.path.exists(md_path):
-                    with open(md_path, "w", encoding="utf-8") as mf:
-                        mf.write(generate_default_markdown(new_item))
-
-                seen_titles.add(new_item["title"])
-                seen_slugs.add(new_item["slug"])
-                cleaned_articles.append(new_item)
-                added_count += 1
-                print(f"✨ [Store 2 フォールバック記事追加] ({new_item['date']}) {new_item['title'][:32]}...")
-                break
+        print("🛡️ [Store 2 AdSense品質ガード] 高品質な独自記事が生成できなかったため、定型フォールバックを使わず安全にスキップします。")
 
     # 4. 日付降順・同日内はスロット昇順（slot1〜slot5）でソートして保存
     slot_order = {"slot1": 1, "slot2": 2, "slot3": 3, "slot4": 4, "slot5": 5}

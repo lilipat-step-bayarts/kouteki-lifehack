@@ -1,13 +1,13 @@
-name: Buffer公式API X自動投稿（ほぽりん・イケロ 朝枠 / おにごん 夜枠）
+name: Buffer公式API X自動投稿（全3店舗 ゴールデンタイム固定予約・スレッド直URL）
 
 on:
   schedule:
-    # 1号店 ほぽりん (@ramune_lilipat) [案B]: 06:53 JST 朝記事公開後 -> 07:50 JST にBufferキュー投入 (Buffer 09時台枠で配信)
+    # 1号店 ほぽりん (@ramune_lilipat): 07:50 JST起動 -> GitHub遅延があっても必ず当日 19:00 JST に予約
     - cron: '50 22 * * *'
-    # 2号店 イケロ (@ikero_lab) [案B]: 07:23 JST 朝記事公開後 -> 08:15 JST にBufferキュー投入 (Buffer 09時台枠で配信)
+    # 2号店 イケロ (@ikero_lab): 08:15 JST起動 -> GitHub遅延があっても必ず当日 21:00 JST に予約
     - cron: '15 23 * * *'
-    # 3号店 おにごん (@Onigon_yfks) [案A]: 22:23 JST 夜記事公開後 -> 22:50 JST に即時公開 (shareNow)
-    - cron: '50 13 * * *'
+    # 3号店 おにごん (@Onigon_yfks): 16:30 JST起動 -> GitHub遅延があっても必ず当日 22:30 JST に予約（深夜3時化を完全防止）
+    - cron: '30 7 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -31,33 +31,34 @@ on:
           - onigon
           - all
       mode:
-        description: 'Buffer投入モード (auto: ほぽりん・イケロ=addToQueue / おにごん=shareNow)'
+        description: 'Buffer投入モード (auto: ゴールデンタイム customScheduled 固定予約)'
         required: true
         default: 'auto'
         type: choice
         options:
           - auto
+          - customScheduled
           - addToQueue
           - shareNow
           - shareNext
       url_mode:
-        description: 'URL運用モード (auto: 通常=プロフ誘導, 番外編=spinoff_mode)'
+        description: 'URL運用モード (auto: スレッド返信で記事直URL / profile / url / thread)'
         required: true
         default: 'auto'
         type: choice
         options:
           - auto
-          - profile
-          - url
           - thread
+          - url
+          - profile
       spinoff_mode:
         description: '番外編(spinoff)記事の投稿方式'
         required: true
-        default: 'url'
+        default: 'thread'
         type: choice
         options:
-          - url
           - thread
+          - url
           - profile
       slug:
         description: '特定記事のID/slugを指定する場合のみ入力（空欄で自動選定）'
@@ -117,7 +118,7 @@ jobs:
               STORE="hoporin"
             elif [ "$TRIGGER_CRON" = "15 23 * * *" ]; then
               STORE="ikero"
-            elif [ "$TRIGGER_CRON" = "50 13 * * *" ]; then
+            elif [ "$TRIGGER_CRON" = "30 7 * * *" ]; then
               STORE="onigon"
             else
               STORE="all"
@@ -128,7 +129,7 @@ jobs:
             "--store" "$STORE"
             "--mode" "${{ inputs.mode || 'auto' }}"
             "--url-mode" "${{ inputs.url_mode || 'auto' }}"
-            "--spinoff-mode" "${{ inputs.spinoff_mode || 'url' }}"
+            "--spinoff-mode" "${{ inputs.spinoff_mode || 'thread' }}"
           )
 
           if [ "$ACTION" = "dry-run" ]; then

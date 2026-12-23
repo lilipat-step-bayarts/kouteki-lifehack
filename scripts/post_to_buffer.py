@@ -59,7 +59,8 @@ STORES = {
     "hoporin": {
         "name": "ほぽりん (@ramune_lilipat)",
         "channel_env": "BUFFER_CHANNEL_ID_HOPORIN",
-        "default_buffer_mode": "addToQueue",
+        "default_buffer_mode": "customScheduled",
+        "golden_time_jst": (19, 0),
         "articles_json": os.path.join(BASE_DIR, "articles", "articles.json"),
         "id_key": "id",
         "site_url": "https://hoporin.lilipat-cosme-bayarts.com",
@@ -76,12 +77,13 @@ STORES = {
             "申請のポイントや注意点はプロフの最新記事からどうぞ🐧",
             "チェック表や具体例はプロフの最新記事に置いてあります🐧",
         ],
-        "spinoff_reply_prefix": "くわしい記事本文はこちらからどうぞ🐧",
+        "spinoff_reply_prefix": "くわしい対象条件・申請手順のまとめはこちら🐧",
     },
     "ikero": {
         "name": "イケロ (@ikero_lab)",
         "channel_env": "BUFFER_CHANNEL_ID_IKERO",
-        "default_buffer_mode": "addToQueue",
+        "default_buffer_mode": "customScheduled",
+        "golden_time_jst": (21, 0),
         "articles_json": os.path.join(BASE_DIR, "store2", "articles", "articles.json"),
         "id_key": "slug",
         "site_url": "https://lilipat-cosme-bayarts.com",
@@ -98,12 +100,13 @@ STORES = {
             "全成分チェックのポイントはプロフの最新記事にまとめました🦊",
             "気になる続きはプロフの最新記事リンクから読めます🦊",
         ],
-        "spinoff_reply_prefix": "記事の全文はこちらから読めます🦊",
+        "spinoff_reply_prefix": "全成分の詳しい解説・まとめ記事はこちら🦊",
     },
     "onigon": {
         "name": "おにごん (@Onigon_yfks)",
         "channel_env": "BUFFER_CHANNEL_ID_ONIGON",
-        "default_buffer_mode": "shareNow",
+        "default_buffer_mode": "customScheduled",
+        "golden_time_jst": (22, 30),
         "articles_json": os.path.join(BASE_DIR, "store3", "articles", "articles.json"),
         "id_key": "slug",
         "site_url": "https://onigon-night-lab.pages.dev",
@@ -265,7 +268,7 @@ def build_post_payload_texts(store_key: str, article: dict, url_mode: str, spino
     is_spinoff = (article.get("article_type") == "spinoff")
 
     if url_mode == "auto":
-        resolved = spinoff_mode if is_spinoff else "profile"
+        resolved = spinoff_mode if is_spinoff else "thread"
     else:
         resolved = url_mode
 
@@ -800,14 +803,17 @@ class BufferClient:
         mode: str = "addToQueue",
         asset_id: str = None,
         reply_text: str = None,
+        due_at: str = None,
     ) -> dict:
-        """Buffer GraphQL createPost ミューテーションを実行（単発・画像付き・スレッド対応）"""
+        """Buffer GraphQL createPost ミューテーションを実行（単発・画像付き・スレッド・時刻指定対応）"""
         input_fields = [
             f"text: {json.dumps(text, ensure_ascii=False)}",
             f"channelId: {json.dumps(channel_id)}",
             "schedulingType: automatic",
             f"mode: {mode}",
         ]
+        if due_at and mode == "customScheduled":
+            input_fields.append(f"dueAt: {json.dumps(due_at)}")
 
         if reply_text:
             first_item = [f"text: {json.dumps(text, ensure_ascii=False)}"]
@@ -973,11 +979,29 @@ def _download_remote_image_to_tmp(url: str, filename: str) -> str:
     return tmp_path
 
 
+def compute_golden_due_at_utc(now_jst: datetime, target_hour: int, target_min: int) -> tuple:
+    """
+    指定JSTゴールデンタイムの次回実行時刻（最低10分以上未来）を (utc_iso_str, jst_dt) で返す。
+    GitHub Actions の cron が3〜4時間遅延しても、必ず狙ったゴールデンタイムに予約される。
+    """
+    target_jst = now_jst.replace(hour=target_hour, minute=target_min, second=0, microsecond=0)
+    if target_jst <= now_jst + timedelta(minutes=10):
+        target_jst = target_jst + timedelta(days=1)
+    target_utc = target_jst.astimezone(timezone.utc)
+    return target_utc.strftime("%Y-%m-%dT%H:%M:%S.000Z"), target_jst
+
+
 def process_store(store_key: str, args, state: dict, now_jst: datetime, client: BufferClient = None, org_id: str = None) -> bool:
     cfg = STORES[store_key]
     store_state = state["stores"].setdefault(store_key, {"posted_ids": [], "history": [], "last_posted_date": ""})
     today_str = now_jst.strftime("%Y-%m-%d")
     effective_mode = cfg["default_buffer_mode"] if args.mode == "auto" else args.mode
+
+    due_at_utc = None
+    due_at_jst = None
+    if effective_mode == "customScheduled":
+        gh, gm = cfg.get("golden_time_jst", (20, 0))
+        due_at_utc, due_at_jst = compute_golden_due_at_utc(now_jst, gh, gm)
 
     print(f"\n============================================================")
     print(f"📮 対象アカウント: {cfg['name']} ({store_key})")
@@ -1009,7 +1033,8 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
     w_main = calc_x_weight(payload["text"])
     print(f"📰 選定記事 : [{article.get('date')} / {article.get('slot') or '-'}] {art_id}")
     print(f"   タイトル : {article.get('title')}")
-    print(f"   種別     : {article.get('article_type') or 'normal'} -> 投稿モード: {payload['mode_resolved']} / Buffer mode: {effective_mode}")
+    sched_info = f" (予約: {due_at_jst.strftime('%Y-%m-%d %H:%M JST')} / {due_at_utc})" if due_at_jst else ""
+    print(f"   種別     : {article.get('article_type') or 'normal'} -> 投稿モード: {payload['mode_resolved']} / Buffer mode: {effective_mode}{sched_info}")
     print(f"   記事URL  : {payload['article_url']}")
     print(f"   画像     : source={img_info['source']} | local={img_info['local_path']} | url={img_info['public_url']}")
     print(f"--- 投稿本文 (X重み: {w_main}/{X_WEIGHT_LIMIT}) ---")
@@ -1033,7 +1058,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
         return False
 
     # 無料プランキュー上限（10件/チャンネル）の事前セーフティチェック
-    if effective_mode in ("addToQueue", "shareNext"):
+    if effective_mode in ("addToQueue", "shareNext", "customScheduled"):
         queued = client.get_scheduled_queue_count(org_id, channel_id)
         print(f"📊 現在のBuffer予約キュー件数: {queued}/{args.max_queue}")
         if queued >= args.max_queue:
@@ -1070,6 +1095,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
         mode=effective_mode,
         asset_id=asset_id,
         reply_text=payload["reply_text"],
+        due_at=due_at_utc,
     )
     print(f"🚀 Buffer 投入成功! post_id={post_res.get('id')} | status={post_res.get('status')} | dueAt={post_res.get('dueAt')}")
 
@@ -1083,7 +1109,7 @@ def process_store(store_key: str, args, state: dict, now_jst: datetime, client: 
         "buffer_post_id": post_res.get("id", ""),
         "buffer_status": post_res.get("status", ""),
         "buffer_mode": effective_mode,
-        "due_at": post_res.get("dueAt", ""),
+        "due_at": post_res.get("dueAt", "") or (due_at_utc or ""),
         "url_mode": payload["mode_resolved"],
         "asset_id": asset_id or "",
         "posted_at_jst": now_jst.isoformat(),
@@ -1098,9 +1124,9 @@ def main():
     parser.add_argument("--list-channels", action="store_true", help="連携済みBufferチャンネルID一覧を表示")
     parser.add_argument("--store", choices=["hoporin", "ikero", "onigon", "all"], default="all", help="対象ストア (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="APIへ送信せず投稿予定内容・文字数・画像を確認")
-    parser.add_argument("--mode", choices=["auto", "addToQueue", "shareNow", "shareNext"], default="auto", help="Buffer投入モード (auto: ほぽりん・イケロ=addToQueue / おにごん=shareNow)")
-    parser.add_argument("--url-mode", choices=["auto", "profile", "url", "thread"], default="auto", help="URL運用モード (auto: 通常=プロフ誘導, 番外編=spinoff-mode)")
-    parser.add_argument("--spinoff-mode", choices=["url", "thread", "profile"], default="url", help="番外編(spinoff)記事の投稿方式")
+    parser.add_argument("--mode", choices=["auto", "customScheduled", "addToQueue", "shareNow", "shareNext"], default="auto", help="Buffer投入モード (auto: 各店舗ゴールデンタイム customScheduled 固定予約)")
+    parser.add_argument("--url-mode", choices=["auto", "profile", "url", "thread"], default="auto", help="URL運用モード (auto: スレッド返信で直URL)")
+    parser.add_argument("--spinoff-mode", choices=["thread", "url", "profile"], default="thread", help="番外編(spinoff)記事の投稿方式")
     parser.add_argument("--slug", default=None, help="特定記事のID/slugを指定して投稿")
     parser.add_argument("--max-queue", type=int, default=10, help="Bufferキュー上限安全ガード (Freeプラン=10)")
     parser.add_argument("--force-today", action="store_true", help="当日すでに1件投稿済みでも強制実行")

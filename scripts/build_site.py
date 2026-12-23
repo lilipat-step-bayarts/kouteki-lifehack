@@ -48,12 +48,16 @@ PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 ARTICLES_JSON = os.path.join(PROJECT_ROOT, "articles", "articles.json")
 DIST_DIR = os.path.join(PROJECT_ROOT, "dist")
 
+# Google AdSense 審査モード（True の間はサブドメイン側の競合他社広告・忍者AdMaxを一時非表示にし、ルートドメイン全体の審査品質を最優先）
+ADSENSE_REVIEW_MODE = True
+
 # ユーザー様から提供された実稼働 忍者AdMax タグ
-NINJA_AD_TAG = """
+_NINJA_AD_TAG_RAW = """
 <!-- admax -->
 <script src="https://adm.shinobi.jp/s/b133ea03dc5417daa8dc029d6b6b4816"></script>
 <!-- admax -->
 """
+NINJA_AD_TAG = "" if ADSENSE_REVIEW_MODE else _NINJA_AD_TAG_RAW
 
 SITE_URL = "https://hoporin.lilipat-cosme-bayarts.com"
 
@@ -1018,6 +1022,8 @@ def build_seo_files(articles):
                     continue
                 if stripped.startswith("/latest ") or stripped.startswith("/latest/ "):
                     continue
+                if "//articles/" in stripped or ".html.html" in stripped:
+                    continue
                 existing_rules.append(stripped)
 
     redirect_lines = []
@@ -1027,7 +1033,31 @@ def build_seo_files(articles):
         redirect_lines.append(f"/latest {latest_target} 302")
         redirect_lines.append(f"/latest/ {latest_target} 302")
         print(f"🔗 [Store 1] /latest -> {latest_target} (302)")
-    redirect_lines.extend(existing_rules)
+
+    seen_rule_keys = set()
+    for r in existing_rules:
+        key = r.split()[0] if r.split() else r
+        if key not in seen_rule_keys:
+            seen_rule_keys.add(key)
+            redirect_lines.append(r)
+
+    dedup_map_path = os.path.join(PROJECT_ROOT, "articles", "dedup_redirects.json")
+    if os.path.exists(dedup_map_path):
+        try:
+            with open(dedup_map_path, "r", encoding="utf-8") as df:
+                for raw_old, raw_new in json.load(df):
+                    old_p = raw_old if raw_old.startswith("/") else f"/articles/{raw_old}"
+                    new_p = raw_new if raw_new.startswith("/") else f"/articles/{raw_new}"
+                    candidates = [old_p]
+                    if not old_p.endswith(".html") and "*" not in old_p:
+                        candidates.append(f"{old_p}.html")
+                    for src_path in candidates:
+                        if src_path not in seen_rule_keys:
+                            seen_rule_keys.add(src_path)
+                            redirect_lines.append(f"{src_path} {new_p} 301")
+        except Exception as e:
+            print(f"⚠️ Store 1 dedup_redirects.json load warning: {e}")
+
     with open(redirects_path, "w", encoding="utf-8") as rf:
         rf.write("\n".join(redirect_lines) + "\n")
 
@@ -1057,11 +1087,17 @@ def main():
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(build_index(published_articles))
 
-    # 2. article pages (全記事HTMLを生成)
+    # 2. article pages (全記事HTMLを生成 + 孤児重複HTMLのクリーンアップ)
+    valid_ids = set(a["id"] for a in articles)
+    dist_articles_dir = os.path.join(DIST_DIR, "articles")
     for art in articles:
-        p = os.path.join(DIST_DIR, "articles", f"{art['id']}.html")
+        p = os.path.join(dist_articles_dir, f"{art['id']}.html")
         with open(p, "w", encoding="utf-8") as f:
             f.write(build_article_page(art, published_articles))
+    for fname in os.listdir(dist_articles_dir):
+        if fname.endswith(".html") and fname[:-5] not in valid_ids:
+            os.remove(os.path.join(dist_articles_dir, fname))
+            print(f"🧹 [Store 1] Cleaned up orphan article file: {fname}")
 
     # 3. about & privacy & SEO files (sitemap.xml, robots.txt, rss.xml)
     about_html, privacy_html = build_static_pages()
