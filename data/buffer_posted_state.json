@@ -166,7 +166,8 @@
         "tamura-kana-elegance-debut-review",
         "shiraishi-mayu-kawaii-debut-guide",
         "shiraha-tomoe-debut-review",
-        "madonna-ichika-debut-review"
+        "madonna-ichika-debut-review",
+        "sakurano-momo-debut-review"
       ],
       "history": [
         {
@@ -245,9 +246,20 @@
           "url_mode": "profile",
           "asset_id": "6b2ad753cc9f4502b4849d89",
           "posted_at_jst": "2026-12-23T05:02:27.603351+09:00"
+        },
+        {
+          "id": "sakurano-momo-debut-review",
+          "title": "大型新人『桜野桃』街角シロウトナンパデビュー作の見どころと4K高画質攻略",
+          "buffer_post_id": "6b2be28dcec113a4e07762ab",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-24T13:30:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2be28b65fde7a3937a5e49",
+          "posted_at_jst": "2026-12-24T00:02:34.634605+09:00"
         }
       ],
-      "last_posted_date": "2026-12-23"
+      "last_posted_date": "2026-12-24"
     }
   }
 }
