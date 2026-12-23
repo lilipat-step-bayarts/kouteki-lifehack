@@ -1,5 +1,47 @@
 [
   {
+    "id": "kakodate-surume-squid-souvenir",
+    "slug": "kakodate-surume-squid-souvenir",
+    "title": "Hakodate’s Salt-Kissed Surume: The Port Town’s 300-Year Dried Squid Legacy",
+    "subtitle": "Crunching into the rich, briny history of Hokkaido's northernmost fishing port.",
+    "summary": "Discover Hakodate's iconic dried squid (surume), its maritime heritage at the morning market, and how to pack this savory Hokkaido souvenir home.",
+    "date": "2026-12-24",
+    "verified_date": "2026-12-24",
+    "slot": "slot_us_evening",
+    "category": "souvenir",
+    "category_label": "1 Spot, 1 Souvenir",
+    "region": "Hakodate, Hokkaido",
+    "souvenir_name": "Hakodate Surume (Dried Squid)",
+    "japanese_label": "函館のするめ (はこだてのするめ)",
+    "reading_time": 5,
+    "is_limited": false,
+    "end_date": null,
+    "official_x_url": "https://x.com/search?q=%E5%87%BD%E9%A4%A8%20%E3%81%99%E3%82%うえ&src=typed_query",
+    "official_x_label": "See real Hakodate surume posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.hakodate.travel/",
+    "carry_home_check": {
+      "shelf_life": "2 to 3 months when stored in a cool, dry place away from direct sunlight",
+      "carry_on_customs": "Completely fine for both carry-on and checked luggage; dried seafood products are generally cleared by customs as long as they are fully dehydrated and commercially packaged",
+      "allergens_diet": "Contains seafood (squid/mollusks). Naturally gluten-free, but check individual packaging for added soy sauce or salt marinades",
+      "where_to_buy": "Hakodate Morning Market (Hakodate Asaichi) just outside Hakodate Station, or local souvenir shops lining the Bay Area",
+      "price_range": "¥600 – ¥2,000 ($4.00 – $13.50 USD) per pack depending on size and grade"
+    },
+    "recommended_tour": {
+      "title": "Hakodate Morning Market Seafood Bowl & Walking Tour",
+      "description": "Wander through the bustling stalls with a local guide, pick out fresh catches, and learn about the port's enduring fishing traditions.",
+      "provider": "Klook",
+      "cta_label": "Explore Hakodate Tours",
+      "search_query": "Hakodate morning market walking tour"
+    },
+    "x_post_text": "Walking the chilly morning docks of Hakodate, the scent of sea salt and drying squid hangs in the crisp air. Nibbling on a tear-off strip of local surume is the ultimate way to warm up.",
+    "x_reply_text": "I jotted down a little field note on where to pick up the best authentic packs right by the station.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Scent of the Sea at Hakodate Station\n\nStepping off the train into Hakodate station during a brisk December morning hits the senses immediately. The air carries an unmistakable, clean briny sharpness, mingling with the steam rising from local coffee shops and ramen bars. Just a few blocks away, the sprawling Hakodate Morning Market hums with activity, where vendors call out friendly greetings above wooden tubs of glistening sea urchin and giant crabs. Yet, tucked among the fresh catches, the most enduring rhythm of this southern Hokkaido port town hangs quietly on display: rows upon rows of golden-brown dried squid, known locally as *surume*.\n\nWalking past these open-air stalls, you notice older shopkeepers deftly shearing strips of dried squid with specialized heavy scissors or flattening whole squid on traditional wooden presses. It is a preservation craft that has anchored Hakodate’s economy for centuries, turning the bountiful summer harvests of Japanese flying squid (*surume-ika*) into a savory, shelf-stable treasure that could survive long sea voyages across the Tsugaru Strait.\n\n## Centuries of Preservation on the Northern Docks\n\nSquid fishing has defined Hakodate since the Edo period. When large hauls were brought ashore during peak seasons, freezing technology did not exist, prompting fishermen and local merchants to rely on natural sun-drying and light salting. The process requires immense patience and keen observation of the weather: squid are split open, washed clean in pure seawater, and hung on wooden racks under the crisp Hokkaido sun and wind.\n\nThis slow dehydration concentrates the umami of the ocean, breaking down proteins into natural amino acids that give high-quality surume its deeply savory, slightly sweet finish. In the past, surume was not merely a snack; it was an essential commodity, used as ritual offerings at shrines and traded widely across mainland Honshu. Today, while modern refrigeration is everywhere, the traditional art of crafting artisan surume remains a point of intense local pride.\n\n> **Sora's Field Note:**\n> When buying surume at the morning market, look for packs labeled *atari-me* (literally meaning 'winning eye' or 'successful turn'). Because the word *surume* sounds similar to *suru* (to lose money through gambling), superstitious Edo-period merchants playfully renamed the snack *atari-me* to guarantee good luck and financial fortune!\n\n## Bringing Home the Umami of the North\n\nFor travelers looking to bring a genuine piece of Hakodate back home, artisan surume is one of the most resilient and rewarding souvenirs you can pack. Unlike delicate cream cakes or heavy glassware, a vacuum-sealed pack of dried squid takes up minimal luggage space, withstands cabin pressure effortlessly, and keeps for months.\n\nTearing off a thin, translucent strip reveals a chewy texture that releases rich, savory flavors the longer you chew. Locals love pairing it with a cold glass of local lager or a warm cup of sake on a winter evening, letting the malt and the marine umami melt together. If you prefer a softer bite, many modern shops also offer *yaki-surume*—gently grilled and shredded squid strips that require zero jaw strength.\n\nStopping by a small shopkeeper's stall near the red brick warehouses, you realize that surume is more than just a dried snack; it is the taste of Hakodate's wind, waves, and resilient northern spirit preserved in edible form.",
+    "image": "/assets/art_kakodate-surume-squid-souvenir.jpg"
+  },
+  {
     "id": "japan-commuter-train-escalator-unwritten-rules",
     "slug": "japan-commuter-train-and-escalator-unwritten-rules",
     "title": "Japan's Unwritten Train & Escalator Rules: The Quiet Choreography Nobody Tells Tourists",
