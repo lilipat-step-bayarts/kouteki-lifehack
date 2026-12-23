@@ -6,7 +6,8 @@
         "jitaku-kaishu-kaigo-hoken-2026",
         "namagomi-shoriki-hojo-sumai-2026",
         "re-delivery-takuhai-box-subsidy-2026",
-        "katsudo-suishin-josei-joseisou"
+        "katsudo-suishin-josei-joseisou",
+        "shouni-jakushi-megane-ryouyouhi"
       ],
       "history": [
         {
@@ -63,9 +64,20 @@
           "url_mode": "profile",
           "asset_id": "6b29ef8e4f9ef4be19a78dce",
           "posted_at_jst": "2026-12-22T12:33:33.346476+09:00"
+        },
+        {
+          "id": "shouni-jakushi-megane-ryouyouhi",
+          "title": "子どもの治療用メガネは保険が使える？9歳未満の弱視・斜視で最大数万円戻る療養費の手続き",
+          "buffer_post_id": "6b2b38b5a7f3c17585b1e43c",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-23T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2b38b5bd43c3e6cdf7f420",
+          "posted_at_jst": "2026-12-23T11:57:56.463567+09:00"
         }
       ],
-      "last_posted_date": "2026-12-22"
+      "last_posted_date": "2026-12-23"
     },
     "ikero": {
       "posted_ids": [
