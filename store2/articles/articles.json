@@ -52,6 +52,32 @@
     "image": "/assets/thumb_hydrogenated-lecithin-formulation-watch.jpg"
   },
   {
+    "slug": "inositol-sebum-balance-skincare-science",
+    "ingredient_display_name": "イノシトール",
+    "title": "ベタつきと乾燥の板挟みに。「イノシトール」が叶える賢い皮脂コントロールと潤いの共存",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "イノシトール",
+      "皮脂ケア",
+      "インナードライ",
+      "成分解析",
+      "エイジングケア"
+    ],
+    "summary": "ドラッグストアの棚で「ベタつくのにカサつく」悩みに応える製品の裏面を覗くと、ひっそりと、でも確かに鎮座している成分「イノシトール」。ビタミンBの一種に近いこの成分が、なぜ大人の混合肌やインナードライ対策に選ばれるのか。そのメカニズムと、失敗しない取り入れ方を研究員イケロが語ります。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🌾",
+    "contrast_top": "テカリも乾燥も諦めない",
+    "contrast_bottom": "イノシトールの調整力",
+    "contrast_sub": "混合肌の救世主成分を読み解く",
+    "x_post_text": "ドラッグストアの裏面を見ていて改めて感心したのが「イノシトール」。皮脂をただ抑えるんじゃなく、足りないところは補うような、まさに大人のわがまま肌に寄り添う成分なんだよね。派手さはないけれど、実力派の乳液や下地によく入っている理由がわかる気がする。🦊",
+    "x_reply_text": "「テカるのに乾く」という矛盾に悩むなら、裏面のイノシトールを探してみて。成分の知恵を味方にしよう。",
+    "article_style": "drugstore_patrol",
+    "date": "2026-12-24",
+    "slot": "slot4",
+    "image": "/assets/thumb_inositol-sebum-balance-skincare-science.jpg"
+  },
+  {
     "slug": "glucosyl-hesperidin-winter-dullness-care",
     "ingredient_display_name": "グルコシルヘスペリジン",
     "title": "寒さに負けない「冴えた肌」へ。グルコシルヘスペリジンが冬の朝のくすみを晴らす知恵",
