@@ -7,7 +7,8 @@
         "namagomi-shoriki-hojo-sumai-2026",
         "re-delivery-takuhai-box-subsidy-2026",
         "katsudo-suishin-josei-joseisou",
-        "shouni-jakushi-megane-ryouyouhi"
+        "shouni-jakushi-megane-ryouyouhi",
+        "senior-nendai-kosei-nenkin-koujo-2026"
       ],
       "history": [
         {
@@ -75,9 +76,20 @@
           "url_mode": "thread",
           "asset_id": "6b2b38b5bd43c3e6cdf7f420",
           "posted_at_jst": "2026-12-23T11:57:56.463567+09:00"
+        },
+        {
+          "id": "senior-nendai-kosei-nenkin-koujo-2026",
+          "title": "公的年金等控除を知る。高齢期の税負担を和らげる仕組み",
+          "buffer_post_id": "6b2c89eb3bd26f9f1314ec9c",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-24T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2c89eb3e3161d50b341065",
+          "posted_at_jst": "2026-12-24T11:56:42.236152+09:00"
         }
       ],
-      "last_posted_date": "2026-12-23"
+      "last_posted_date": "2026-12-24"
     },
     "ikero": {
       "posted_ids": [
