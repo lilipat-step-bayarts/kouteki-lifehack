@@ -1683,21 +1683,36 @@ def build_seo_files(articles):
         redirect_rules.append(f"/latest/ {latest_target} 302")
         print(f"🔗 [Store 2] /latest -> {latest_target} (302)")
 
+    live_slugs = {a.get("slug") for a in articles if a.get("slug")}
+
     redirect_rules.extend([
-        # 重複削除された旧URL群を正規スラッグへ転送
-        "/articles/astaxanthin-fullerene-antioxidant-* /articles/astaxanthin-fullerene-antioxidant 301",
-        "/articles/heparin-allantoin-dry-skin-* /articles/heparin-allantoin-dry-skin 301",
-        "/articles/peptides-matrixyl-argireline-* /articles/peptides-matrixyl-argireline 301",
-        "/articles/salicylic-acid-bha-aha-pha-* /articles/salicylic-acid-bha-aha-pha 301",
-        "/articles/zinc-oxide-non-chemical-uv-* /articles/zinc-oxide-non-chemical-uv 301",
+        # 重複削除された旧URL群を最終的な正規スラッグへ直接転送（1ホップ）
+        "/articles/astaxanthin-fullerene-antioxidant-* /articles/fullerene-radical-sponge-mark-science 301",
+        "/articles/heparin-allantoin-dry-skin-* /articles/stearyl-glycyrrhetinate-barrier-balm-science 301",
+        "/articles/peptides-matrixyl-argireline-* /articles/copper-peptide-collagen-advanced-science 301",
+        "/articles/salicylic-acid-bha-aha-pha-* /articles/succinic-acid-pore-sebum-clear 301",
+        "/articles/zinc-oxide-non-chemical-uv-* /articles/zinc-pca-pore-balance-science 301",
     ])
     dedup_map_path = os.path.join(ARTICLES_DIR, "dedup_redirects.json")
     if os.path.exists(dedup_map_path):
         try:
             with open(dedup_map_path, "r", encoding="utf-8") as df:
-                for old_slug, new_slug in json.load(df):
-                    redirect_rules.append(f"/articles/{old_slug} /articles/{new_slug} 301")
-                    redirect_rules.append(f"/articles/{old_slug}.html /articles/{new_slug} 301")
+                dedup_pairs = json.load(df)
+            dedup_dict = {old_s: new_s for old_s, new_s in dedup_pairs}
+            for old_slug, new_slug in dedup_pairs:
+                # 公開中の記事スラッグは絶対に301リダイレクトで上書きしない
+                if old_slug in live_slugs:
+                    continue
+                # 多段リダイレクト（チェーン）を最終到達先へ1ホップ化
+                final_slug = new_slug
+                visited = {old_slug}
+                while final_slug in dedup_dict and final_slug not in live_slugs and final_slug not in visited:
+                    visited.add(final_slug)
+                    final_slug = dedup_dict[final_slug]
+                if final_slug not in live_slugs:
+                    continue
+                redirect_rules.append(f"/articles/{old_slug} /articles/{final_slug} 301")
+                redirect_rules.append(f"/articles/{old_slug}.html /articles/{final_slug} 301")
         except Exception as e:
             print(f"⚠️ dedup_redirects.json load warning: {e}")
     with open(os.path.join(DIST_DIR, "_redirects"), "w", encoding="utf-8") as f:
