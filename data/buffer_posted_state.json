@@ -98,7 +98,8 @@
         "ergothioneine-antioxidant-barrier-mapping",
         "hydrolyzed-collagen-science-evolution",
         "suizenji-nori-polysaccharide-barrier-care",
-        "shea-butter-formulation-watch-by-dosage-form"
+        "shea-butter-formulation-watch-by-dosage-form",
+        "hydrolyzed-egg-shell-membrane-baby-collagen-science"
       ],
       "history": [
         {
@@ -166,9 +167,20 @@
           "url_mode": "thread",
           "asset_id": "6b2b3e68d8fc4154ec30cc61",
           "posted_at_jst": "2026-12-23T12:22:16.282548+09:00"
+        },
+        {
+          "id": "hydrolyzed-egg-shell-membrane-baby-collagen-science",
+          "title": "卵のマークに隠された「Ⅲ型コラーゲン」の秘密。加水分解卵殻膜が大人肌のキメを整える理由",
+          "buffer_post_id": "6b2c8ff4f3f624c49fb51e17",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-24T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2c8ff32b17905d139d824f",
+          "posted_at_jst": "2026-12-24T12:22:27.014332+09:00"
         }
       ],
-      "last_posted_date": "2026-12-23"
+      "last_posted_date": "2026-12-24"
     },
     "onigon": {
       "posted_ids": [
