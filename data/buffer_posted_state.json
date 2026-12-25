@@ -8,7 +8,8 @@
         "re-delivery-takuhai-box-subsidy-2026",
         "katsudo-suishin-josei-joseisou",
         "shouni-jakushi-megane-ryouyouhi",
-        "senior-nendai-kosei-nenkin-koujo-2026"
+        "senior-nendai-kosei-nenkin-koujo-2026",
+        "senior-kokunai-ryokou-saibun-2026"
       ],
       "history": [
         {
@@ -87,9 +88,20 @@
           "url_mode": "thread",
           "asset_id": "6b2c89eb3e3161d50b341065",
           "posted_at_jst": "2026-12-24T11:56:42.236152+09:00"
+        },
+        {
+          "id": "senior-kokunai-ryokou-saibun-2026",
+          "title": "シニアの鉄道旅がぐっと身近に。「ジパング倶楽部」の割引と入会の条件",
+          "buffer_post_id": "6b2dd9339150bd720a1402c1",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-25T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2dd932ba3fcb910bbb458c",
+          "posted_at_jst": "2026-12-25T11:47:13.445223+09:00"
         }
       ],
-      "last_posted_date": "2026-12-24"
+      "last_posted_date": "2026-12-25"
     },
     "ikero": {
       "posted_ids": [
