@@ -215,7 +215,8 @@
         "shiraishi-mayu-kawaii-debut-guide",
         "shiraha-tomoe-debut-review",
         "madonna-ichika-debut-review",
-        "sakurano-momo-debut-review"
+        "sakurano-momo-debut-review",
+        "sumishiro-sana-moodyz-vr-debut-review"
       ],
       "history": [
         {
@@ -305,9 +306,20 @@
           "url_mode": "thread",
           "asset_id": "6b2be28b65fde7a3937a5e49",
           "posted_at_jst": "2026-12-24T00:02:34.634605+09:00"
+        },
+        {
+          "id": "sumishiro-sana-moodyz-vr-debut-review",
+          "title": "【8K VRの衝撃】MOODYZが25年待った原石！純白彩永のHカップと透明感を120%味わう攻略法",
+          "buffer_post_id": "6b2e849473b72b98a4b60e69",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-26T13:30:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2e84937a06cb8c3980130a",
+          "posted_at_jst": "2026-12-25T23:58:26.841994+09:00"
         }
       ],
-      "last_posted_date": "2026-12-24"
+      "last_posted_date": "2026-12-25"
     }
   }
 }
