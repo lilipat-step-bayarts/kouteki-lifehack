@@ -9,7 +9,8 @@
         "katsudo-suishin-josei-joseisou",
         "shouni-jakushi-megane-ryouyouhi",
         "senior-nendai-kosei-nenkin-koujo-2026",
-        "senior-kokunai-ryokou-saibun-2026"
+        "senior-kokunai-ryokou-saibun-2026",
+        "fun-no-katsuyo-koryo-kojo-2026"
       ],
       "history": [
         {
@@ -99,9 +100,20 @@
           "url_mode": "thread",
           "asset_id": "6b2dd932ba3fcb910bbb458c",
           "posted_at_jst": "2026-12-25T11:47:13.445223+09:00"
+        },
+        {
+          "id": "fun-no-katsuyo-koryo-kojo-2026",
+          "title": "自治体への寄付金で住民税が安くなる「寄付金税額控除」の仕組みと手続き",
+          "buffer_post_id": "6b2f28fc2b0a87107412bdf0",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-26T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2f28fc514d5c2662e414fa",
+          "posted_at_jst": "2026-12-26T11:39:55.407877+09:00"
         }
       ],
-      "last_posted_date": "2026-12-25"
+      "last_posted_date": "2026-12-26"
     },
     "ikero": {
       "posted_ids": [
