@@ -1,5 +1,48 @@
 [
   {
+    "id": "konbini-winter-hot-counter-roasted-yaki-imo",
+    "slug": "konbini-winter-hot-counter-roasted-yaki-imo",
+    "title": "The Winter Konbini Yaki-Imo: Warmth from the Glass Display",
+    "subtitle": "Unwrapping a steaming, honeyed roasted sweet potato straight from the convenience store glass case.",
+    "summary": "Discover Japan's konbini yaki-imo culture this December. Learn how these warm roasted sweet potatoes conquer winter chills and how to buy them.",
+    "date": "2026-12-27",
+    "verified_date": "2026-12-27",
+    "slot": "slot_us_evening",
+    "category": "konbini",
+    "category_label": "Konbini & Seasonal",
+    "region": "Nationwide (Japan)",
+    "souvenir_name": "Konbini Yaki-Imo (Roasted Sweet Potato)",
+    "japanese_label": "焼き芋 (やきいも)",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-03-12",
+    "official_x_url": "https://x.com/search?q=%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B%20%E7%焼き芋&src=typed_query",
+    "official_x_label": "See real konbini yaki-imo posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.japan.travel/en/",
+    "carry_home_check": {
+      "shelf_life": "Best enjoyed steaming hot within 1 to 2 hours of purchase; not suitable for long-term souvenir transport.",
+      "carry_on_customs": "Consume before clearing international customs; fresh root vegetables are generally restricted across borders.",
+      "allergens_diet": "Naturally gluten-free, dairy-free, egg-free, and vegan (pure roasted sweet potato with zero additives).",
+      "where_to_buy": "Near the register at major nationwide convenience store chains like FamilyMart, Lawson, and Ministop.",
+      "price_range": "¥220 – ¥350 ($1.50 – $2.40 USD) per potato depending on weight and variety"
+    },
+    "recommended_tour": {
+      "title": "Tokyo Evening Food & Izakaya Alley Tour",
+      "description": "Explore hidden Tokyo alleyways and neighborhood konbini culture with a local guide who knows every seasonal counter secret.",
+      "provider": "Klook",
+      "cta_label": "Browse Tokyo Food Tours",
+      "search_query": "Tokyo evening food tour neighborhood walking"
+    },
+    "x_post_text": "Nothing beats hearing the distant yaki-imo chime in autumn, but ducking into a konbini for a steaming hot Beni-Haruka sweet potato in December is pure magic.",
+    "x_reply_text": "Here is a quick look at why these little glass warmers are my favorite winter konbini ritual.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Winter Glow Behind the Glass\n\nThere is a distinct kind of chill that settles over Tokyo streets in late December—the sharp, biting wind that whistles between concrete towers just as the sun dips below the horizon around five in the evening. On nights like this, stepping through the sliding glass doors of a neighborhood convenience store feels less like a simple errand and more like finding shelter in a storm. \n\nWhile summer brings the frantic hunt for limited-edition ice cream flavors and spring fills the shelves with pale pink sakura confections, December belongs entirely to the hot counter. And tucked away beside the steaming pork buns and fried chicken is a small, specialized glass case that smells unmistakably of caramelized sugar and warm earth: the *yaki-imo* (baked sweet potato) warmer.\n\nFor travelers accustomed to buying snacks out of cellophane wrappers, your first encounter with a konbini roasted sweet potato is a revelation. They are not mass-produced factory novelties; they are whole, authentic root vegetables, slow-roasted until their natural sugars break down into a thick, golden syrup that oozes through the charred skin.\n\n## Spotting the Signs and Choosing Your Potato\n\nWhen you approach the counter, you will usually see a small cardboard display or a heated glass box labeled with characters like 焼き芋 (*yaki-imo*) or featuring specific premium cultivars such as 紅はるか (*Beni-Haruka*) or シルクスイート (*Silk Sweet*).\n\nUnlike traditional street-corner vendors who sell their roasted tubers from retrofitted kei-trucks with loudspeakers playing nostalgic melodies, convenience stores offer instant, reliable accessibility. You simply walk up to the register, point to the specific potato wrapped in its custom paper sleeve, and the clerk will gently lift it out with tongs.\n\nChoosing a potato is a quiet art. The staff usually sort them by size, but seasoned konbini regulars look for certain physical cues:\n- **The Weight Test:** A heavier potato for its size usually means higher moisture content and a creamier, custard-like texture.\n- **The Sugar Crystals:** Look for a glistening, sticky residue pooling on the skin. That amber droplet is pure caramelized maltose, signaling a potato that has roasted long enough to reach maximum sweetness.\n\n> **Sora's Field Note:** \n> Always peel your konbini yaki-imo carefully using the paper sleeve provided. The skin is entirely edible and packed with fiber, but the interior is so molten and tender when you first break it open that the escaping steam can easily surprise your fingertips. Let it rest for two minutes while you walk back out into the cold.\n\n## Varieties to Watch For\n\nJapan’s agricultural devotion means that convenience stores often stock specific regional heritage varieties during their peak winter harvesting windows. \n\nIf you spot *Beni-Haruka*, grab it without hesitation. Cultivated extensively in regions like Ibaraki and Kagoshima, it bakes into a texture so dense and fudge-like that it genuinely resembles a slice of sweet potato pie rather than a simple root vegetable. If you prefer something lighter and smoother that practically melts on your tongue without any fibrous resistance, keep an eye out for *Silk Sweet*.\n\n## Practical Etiquette and Enjoyment\n\nBecause these are fresh, perishable hot-food items without preservatives, they are strictly meant for immediate consumption. They will not survive a trip through international customs, nor are they intended to sit at the bottom of a backpack for hours.\n\nThe best way to enjoy a konbini yaki-imo is right outside the store on a quiet curb or while walking briskly toward your next train station transfer, using the warmth radiating through the paper bag to thaw frozen fingers. It is a humble, unpretentious winter ritual that costs less than three dollars, yet offers a profound sense of local comfort that no luxury cafe can quite replicate.",
+    "sub_theme": "Konbini Winter Snacks",
+    "image": "/assets/art_konbini-winter-hot-counter-roasted-yaki-imo.jpg"
+  },
+  {
     "id": "matsumoto-candy-miso",
     "slug": "matsumoto-candy-miso",
     "title": "Matsumoto's Candy Miso: The Sweet-Savory Alchemy of the Alps",
