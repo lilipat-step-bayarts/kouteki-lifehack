@@ -124,7 +124,8 @@
         "suizenji-nori-polysaccharide-barrier-care",
         "shea-butter-formulation-watch-by-dosage-form",
         "hydrolyzed-egg-shell-membrane-baby-collagen-science",
-        "inositol-sebum-balance-skincare-science"
+        "inositol-sebum-balance-skincare-science",
+        "hydrolyzed-keratin-formulation-strategy"
       ],
       "history": [
         {
@@ -214,9 +215,20 @@
           "url_mode": "thread",
           "asset_id": "6b2ddedcc7a957245201b006",
           "posted_at_jst": "2026-12-25T12:11:23.244415+09:00"
+        },
+        {
+          "id": "hydrolyzed-keratin-formulation-strategy",
+          "title": "髪の補修だけじゃない？「加水分解ケラチン」がスキンケアやネイルに潜む理由と剤型別ウォッチ術",
+          "buffer_post_id": "6b2f2ef720526577bb9bd702",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-26T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b2f2ef6514d5c2662e41b01",
+          "posted_at_jst": "2026-12-26T12:05:26.056946+09:00"
         }
       ],
-      "last_posted_date": "2026-12-25"
+      "last_posted_date": "2026-12-26"
     },
     "onigon": {
       "posted_ids": [
