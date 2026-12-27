@@ -10,7 +10,8 @@
         "shouni-jakushi-megane-ryouyouhi",
         "senior-nendai-kosei-nenkin-koujo-2026",
         "senior-kokunai-ryokou-saibun-2026",
-        "fun-no-katsuyo-koryo-kojo-2026"
+        "fun-no-katsuyo-koryo-kojo-2026",
+        "toushi-bisaikaku-jigyosha-touroku-system-2026"
       ],
       "history": [
         {
@@ -111,9 +112,20 @@
           "url_mode": "thread",
           "asset_id": "6b2f28fc514d5c2662e414fa",
           "posted_at_jst": "2026-12-26T11:39:55.407877+09:00"
+        },
+        {
+          "id": "toushi-bisaikaku-jigyosha-touroku-system-2026",
+          "title": "低所得者向け賃貸の改修を支援する「住宅セーフティネット制度」の仕組みと家主・入居者のメリット",
+          "buffer_post_id": "6b307084e8ca6160c70ec5b7",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-27T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b307083096b4f92709deb8e",
+          "posted_at_jst": "2026-12-27T10:57:22.432985+09:00"
         }
       ],
-      "last_posted_date": "2026-12-26"
+      "last_posted_date": "2026-12-27"
     },
     "ikero": {
       "posted_ids": [
