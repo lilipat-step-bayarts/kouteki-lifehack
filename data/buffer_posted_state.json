@@ -265,7 +265,8 @@
         "madonna-ichika-debut-review",
         "sakurano-momo-debut-review",
         "sumishiro-sana-moodyz-vr-debut-review",
-        "watarai-fu-debut-hmn00700"
+        "watarai-fu-debut-hmn00700",
+        "ichinose-aoi-moodyz-diva-debut"
       ],
       "history": [
         {
@@ -377,9 +378,20 @@
           "url_mode": "thread",
           "asset_id": "6b2fcd826744d51de746ab28",
           "posted_at_jst": "2026-12-26T23:21:53.352542+09:00"
+        },
+        {
+          "id": "ichinose-aoi-moodyz-diva-debut",
+          "title": "MOODYZ光属性の次世代エース！一ノ瀬あおいデビュー作の魅力と4K高画質視聴ガイド",
+          "buffer_post_id": "6b3124283e18cd5004b7f683",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-28T13:30:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b312427a4282a85cc79d873",
+          "posted_at_jst": "2026-12-27T23:43:50.706088+09:00"
         }
       ],
-      "last_posted_date": "2026-12-26"
+      "last_posted_date": "2026-12-27"
     }
   }
 }
