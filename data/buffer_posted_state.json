@@ -137,7 +137,8 @@
         "shea-butter-formulation-watch-by-dosage-form",
         "hydrolyzed-egg-shell-membrane-baby-collagen-science",
         "inositol-sebum-balance-skincare-science",
-        "hydrolyzed-keratin-formulation-strategy"
+        "hydrolyzed-keratin-formulation-strategy",
+        "artichoke-leaf-extract-pore-care-science"
       ],
       "history": [
         {
@@ -238,9 +239,20 @@
           "url_mode": "thread",
           "asset_id": "6b2f2ef6514d5c2662e41b01",
           "posted_at_jst": "2026-12-26T12:05:26.056946+09:00"
+        },
+        {
+          "id": "artichoke-leaf-extract-pore-care-science",
+          "title": "夕方の毛穴目立ちに終止符を。アーチチョーク葉エキスが叶える「キメの整った滑らか肌」の秘密",
+          "buffer_post_id": "6b307a4de8ca6160c711cc9c",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-27T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b307a4c04d8e9986d988ed9",
+          "posted_at_jst": "2026-12-27T11:39:08.601425+09:00"
         }
       ],
-      "last_posted_date": "2026-12-26"
+      "last_posted_date": "2026-12-27"
     },
     "onigon": {
       "posted_ids": [
