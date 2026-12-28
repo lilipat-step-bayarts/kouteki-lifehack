@@ -1,5 +1,31 @@
 [
   {
+    "slug": "pinus-pinaster-bark-extract-pycnogenol-science",
+    "ingredient_display_name": "フランスカイガンショウ樹皮エキス",
+    "title": "16世紀の航海記が語る、肌の酸化を食い止める「樹皮」の知恵。フランスカイガンショウ樹皮エキスの相性学",
+    "category": "エイジングケア",
+    "tags": [
+      "フランスカイガンショウ樹皮エキス",
+      "ピクノジェノール",
+      "抗酸化",
+      "ビタミンC",
+      "成分解析"
+    ],
+    "summary": "16世紀の探検隊を全滅から救った「伝説の樹皮」をご存知ですか？現代の美容業界で最強クラスの抗酸化力を誇るフランスカイガンショウ樹皮エキス（ピクノジェノール）。そのドラマチックな成り立ちから、ビタミンCとの驚きの相乗効果まで、成分オタクの白キツネ・イケロが分かりやすく解説します。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🌲",
+    "contrast_top": "探検隊を救った伝説",
+    "contrast_bottom": "ビタミンCの最強相棒",
+    "contrast_sub": "圧倒的な抗酸化力で、光老化の波に立ち向かう知恵",
+    "x_post_text": "「フランスカイガンショウ樹皮エキス」って長い名前、実は16世紀の船乗りを全滅から救った歴史があるんだよね。酸化ケアの力が凄まじくて、ビタミンCを「再利用」するなんて裏技も持ってる。地味な名前だけど、中身は超エリート。成分表で見つけたら、それはお宝かもしれないよ。🦊✨",
+    "x_reply_text": "大航海時代の知恵が、今の美容液に詰まってるなんてロマンがあるよね。相性についてもまとめたよ！",
+    "article_style": "ingredient_deep_dive",
+    "date": "2026-12-28",
+    "slot": "slot1",
+    "image": "/assets/thumb_pinus-pinaster-bark-extract-pycnogenol-science.jpg"
+  },
+  {
     "slug": "artichoke-leaf-extract-pore-care-science",
     "ingredient_display_name": "アーチチョーク葉エキス",
     "title": "夕方の毛穴目立ちに終止符を。アーチチョーク葉エキスが叶える「キメの整った滑らか肌」の秘密",
