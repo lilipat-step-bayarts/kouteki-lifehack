@@ -150,7 +150,8 @@
         "hydrolyzed-egg-shell-membrane-baby-collagen-science",
         "inositol-sebum-balance-skincare-science",
         "hydrolyzed-keratin-formulation-strategy",
-        "artichoke-leaf-extract-pore-care-science"
+        "artichoke-leaf-extract-pore-care-science",
+        "hydrogenated-lecithin-formulation-watch"
       ],
       "history": [
         {
@@ -262,9 +263,20 @@
           "url_mode": "thread",
           "asset_id": "6b307a4c04d8e9986d988ed9",
           "posted_at_jst": "2026-12-27T11:39:08.601425+09:00"
+        },
+        {
+          "id": "hydrogenated-lecithin-formulation-watch",
+          "title": "「水添レシチン」が剤型で化ける理由。浸透の鍵からバリアの要まで、処方から読み解く活用術",
+          "buffer_post_id": "6b31cf2965381f754b7eba79",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-28T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b31cf2999ac07dd4d3ea8d5",
+          "posted_at_jst": "2026-12-28T11:53:28.502443+09:00"
         }
       ],
-      "last_posted_date": "2026-12-27"
+      "last_posted_date": "2026-12-28"
     },
     "onigon": {
       "posted_ids": [
