@@ -11,7 +11,8 @@
         "senior-nendai-kosei-nenkin-koujo-2026",
         "senior-kokunai-ryokou-saibun-2026",
         "fun-no-katsuyo-koryo-kojo-2026",
-        "toushi-bisaikaku-jigyosha-touroku-system-2026"
+        "toushi-bisaikaku-jigyosha-touroku-system-2026",
+        "fun-sui-mizunuki-kouji-josei-2026"
       ],
       "history": [
         {
@@ -123,9 +124,20 @@
           "url_mode": "thread",
           "asset_id": "6b307083096b4f92709deb8e",
           "posted_at_jst": "2026-12-27T10:57:22.432985+09:00"
+        },
+        {
+          "id": "fun-sui-mizunuki-kouji-josei-2026",
+          "title": "使っていない汲み取り式トイレをそのままにしていませんか。自治体の浄化槽撤去・転換補助金の手続き",
+          "buffer_post_id": "6b31c8b6ff2c8162daa952a5",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-28T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b31c8b699ac07dd4d3e9ee8",
+          "posted_at_jst": "2026-12-28T11:25:57.551317+09:00"
         }
       ],
-      "last_posted_date": "2026-12-27"
+      "last_posted_date": "2026-12-28"
     },
     "ikero": {
       "posted_ids": [
