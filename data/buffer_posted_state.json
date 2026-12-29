@@ -163,7 +163,8 @@
         "inositol-sebum-balance-skincare-science",
         "hydrolyzed-keratin-formulation-strategy",
         "artichoke-leaf-extract-pore-care-science",
-        "hydrogenated-lecithin-formulation-watch"
+        "hydrogenated-lecithin-formulation-watch",
+        "scutellaria-baicalensis-root-extract-anti-pollution-science"
       ],
       "history": [
         {
@@ -286,9 +287,20 @@
           "url_mode": "thread",
           "asset_id": "6b31cf2999ac07dd4d3ea8d5",
           "posted_at_jst": "2026-12-28T11:53:28.502443+09:00"
+        },
+        {
+          "id": "scutellaria-baicalensis-root-extract-anti-pollution-science",
+          "title": "都会の空気に負けない「見えない盾」。オウゴン根エキスが現代の肌ストレスを跳ね返す知恵",
+          "buffer_post_id": "6b3339b94d86a6890eb89c1d",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-29T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b3339b8174c323f51e351dd",
+          "posted_at_jst": "2026-12-29T13:40:23.858253+09:00"
         }
       ],
-      "last_posted_date": "2026-12-28"
+      "last_posted_date": "2026-12-29"
     },
     "onigon": {
       "posted_ids": [
