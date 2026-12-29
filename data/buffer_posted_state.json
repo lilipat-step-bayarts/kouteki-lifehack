@@ -12,7 +12,8 @@
         "senior-kokunai-ryokou-saibun-2026",
         "fun-no-katsuyo-koryo-kojo-2026",
         "toushi-bisaikaku-jigyosha-touroku-system-2026",
-        "fun-sui-mizunuki-kouji-josei-2026"
+        "fun-sui-mizunuki-kouji-josei-2026",
+        "shogaisha-jiko-kazei-menjo-automobile-tax"
       ],
       "history": [
         {
@@ -135,9 +136,20 @@
           "url_mode": "thread",
           "asset_id": "6b31c8b699ac07dd4d3e9ee8",
           "posted_at_jst": "2026-12-28T11:25:57.551317+09:00"
+        },
+        {
+          "id": "shogaisha-jiko-kazei-menjo-automobile-tax",
+          "title": "身体障害者手帳などをお持ちの方へ。自動車税・軽自動車税の減免手続きの仕組み",
+          "buffer_post_id": "6b33366613c76ae0621a6866",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-29T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b33366538c905d7d84a715f",
+          "posted_at_jst": "2026-12-29T13:26:12.597397+09:00"
         }
       ],
-      "last_posted_date": "2026-12-28"
+      "last_posted_date": "2026-12-29"
     },
     "ikero": {
       "posted_ids": [
