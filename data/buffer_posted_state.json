@@ -315,7 +315,8 @@
         "sumishiro-sana-moodyz-vr-debut-review",
         "watarai-fu-debut-hmn00700",
         "ichinose-aoi-moodyz-diva-debut",
-        "sugisaki-honoka-monroe-debut-guide"
+        "sugisaki-honoka-monroe-debut-guide",
+        "ogasawara-nano-debut-4k-guide"
       ],
       "history": [
         {
@@ -449,9 +450,20 @@
           "url_mode": "thread",
           "asset_id": "6b32a3b5b9f28b2a7143ac5f",
           "posted_at_jst": "2026-12-29T03:00:16.656515+09:00"
+        },
+        {
+          "id": "ogasawara-nano-debut-4k-guide",
+          "title": "SODSTAR大型新人『小笠原菜乃』デビュー作の魅力と4K視聴術",
+          "buffer_post_id": "6b33d7b8f825697b224e3aaa",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-30T13:30:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b33d7b787c7f094fe8646ed",
+          "posted_at_jst": "2026-12-30T00:54:31.019636+09:00"
         }
       ],
-      "last_posted_date": "2026-12-29"
+      "last_posted_date": "2026-12-30"
     }
   }
 }
