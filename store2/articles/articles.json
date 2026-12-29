@@ -52,6 +52,32 @@
     "image": "/assets/thumb_betaine-osmolyte-hydration-synergy-map.jpg"
   },
   {
+    "slug": "glucosyl-rutin-formulation-watch",
+    "ingredient_display_name": "グルコシルルチン",
+    "title": "グルコシルルチンが「化粧水」と「ヘアケア」で見せる二つの顔。剤型から読み解く抗酸化の知恵",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "グルコシルルチン",
+      "抗酸化",
+      "ブルーライトケア",
+      "成分解析",
+      "剤型チェック"
+    ],
+    "summary": "水溶性ビタミンP誘導体である「グルコシルルチン」。実は化粧水では肌のキメを整え、ヘアケアでは髪の退色を防ぐといった、剤型ごとに全く異なる役割を担っています。成分名だけでは見えない「処方の狙い」を、コスメオタクな白キツネの視点で深掘りします。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🌿",
+    "contrast_top": "剤型で変わる成分の狙い",
+    "contrast_bottom": "グルコシルルチンの正体",
+    "contrast_sub": "化粧水からヘアケアまで、処方の裏側をウォッチ",
+    "x_post_text": "最近、全成分表示で「グルコシルルチン」を見つけると、ついニヤリとしちゃうんだ。化粧水なら肌のサビ予防、シャンプーなら髪の色持ち……。同じ成分でも、入れる器によって役割が全然違うんだよね。そんな処方の裏側にある「開発者のラブレター」を読み解いてみたよ。🦊✨",
+    "x_reply_text": "成分名だけじゃなくて「何に入っているか」を見ると、コスメ選びがもっと自由で楽しくなるよ。",
+    "article_style": "dosage_form_watch",
+    "date": "2026-12-29",
+    "slot": "slot4",
+    "image": "/assets/thumb_glucosyl-rutin-formulation-watch.jpg"
+  },
+  {
     "slug": "pinus-pinaster-bark-extract-pycnogenol-science",
     "ingredient_display_name": "フランスカイガンショウ樹皮エキス",
     "title": "16世紀の航海記が語る、肌の酸化を食い止める「樹皮」の知恵。フランスカイガンショウ樹皮エキスの相性学",
