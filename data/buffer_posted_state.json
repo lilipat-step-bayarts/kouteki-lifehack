@@ -176,7 +176,8 @@
         "hydrolyzed-keratin-formulation-strategy",
         "artichoke-leaf-extract-pore-care-science",
         "hydrogenated-lecithin-formulation-watch",
-        "scutellaria-baicalensis-root-extract-anti-pollution-science"
+        "scutellaria-baicalensis-root-extract-anti-pollution-science",
+        "alpha-glucan-oligosaccharide-skin-flora-prebiotics"
       ],
       "history": [
         {
@@ -310,9 +311,20 @@
           "url_mode": "thread",
           "asset_id": "6b3339b8174c323f51e351dd",
           "posted_at_jst": "2026-12-29T13:40:23.858253+09:00"
+        },
+        {
+          "id": "alpha-glucan-oligosaccharide-skin-flora-prebiotics",
+          "title": "「美肌菌」を育てるという選択。α-グルカンオリゴサッカリドが導く、揺るがない肌の自浄作用",
+          "buffer_post_id": "6b347bba57756705bf92b81a",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-30T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b347bbae91b07b2f62e85d6",
+          "posted_at_jst": "2026-12-30T12:34:18.050726+09:00"
         }
       ],
-      "last_posted_date": "2026-12-29"
+      "last_posted_date": "2026-12-30"
     },
     "onigon": {
       "posted_ids": [
