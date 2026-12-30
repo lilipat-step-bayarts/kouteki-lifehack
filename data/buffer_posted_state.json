@@ -13,7 +13,8 @@
         "fun-no-katsuyo-koryo-kojo-2026",
         "toushi-bisaikaku-jigyosha-touroku-system-2026",
         "fun-sui-mizunuki-kouji-josei-2026",
-        "shogaisha-jiko-kazei-menjo-automobile-tax"
+        "shogaisha-jiko-kazei-menjo-automobile-tax",
+        "fun-no-kanyu-hoken-zei-koujo-2026"
       ],
       "history": [
         {
@@ -147,9 +148,20 @@
           "url_mode": "thread",
           "asset_id": "6b33366538c905d7d84a715f",
           "posted_at_jst": "2026-12-29T13:26:12.597397+09:00"
+        },
+        {
+          "id": "fun-no-kanyu-hoken-zei-koujo-2026",
+          "title": "個人で入った損害保険も対象に？地震保険料控除で税金を軽くする方法",
+          "buffer_post_id": "6b347472929979eff79275e6",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-30T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b347471aefc9099d1d086ad",
+          "posted_at_jst": "2026-12-30T12:03:12.983162+09:00"
         }
       ],
-      "last_posted_date": "2026-12-29"
+      "last_posted_date": "2026-12-30"
     },
     "ikero": {
       "posted_ids": [
