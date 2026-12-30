@@ -1,5 +1,47 @@
 [
   {
+    "id": "matsue-shinji-lake-shijimi-clam-broth-souvenir",
+    "slug": "matsue-shinji-lake-shijimi-clam-broth-souvenir",
+    "title": "Matsue's Shijimi Clam Soup: The Deep Umami of the Water City",
+    "subtitle": "Bringing home the vacuum-packed lake essence of Shimane's shimmering inland sea.",
+    "summary": "Discover Matsue's prized Shijimi freshwater clam soup packets, a comforting regional souvenir steeped in the misty folklore of Lake Shinji.",
+    "date": "2026-12-30",
+    "verified_date": "2026-12-30",
+    "slot": "slot_manual",
+    "category": "souvenir",
+    "category_label": "1 Spot, 1 Souvenir",
+    "region": "Matsue, Shimane",
+    "souvenir_name": "Lake Shinji Shijimi Clam Soup Packs",
+    "japanese_label": "宍道湖のしじみ (しんじこのしじみ)",
+    "reading_time": 5,
+    "is_limited": false,
+    "end_date": null,
+    "official_x_url": "https://x.com/search?q=%E5%AE%AE%E5%B3%B6+%E3%81%97%E3%81%98%E3%81%BF&src=typed_query",
+    "official_x_label": "See real Lake Shinji shijimi posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.kankou-matsue.jp/en",
+    "carry_home_check": {
+      "shelf_life": "3 to 6 months for vacuum-packed or dried versions",
+      "carry_on_customs": "Allowed in carry-on and checked luggage, though liquid soup bases should be under 100ml if in hand luggage; dried or vac-sealed solid shijimi pass easily through customs.",
+      "allergens_diet": "Shellfish (mollusks). Naturally dairy-free and nut-free, but check soy sauce or mirin ingredients for gluten if severe.",
+      "where_to_buy": "Ichibankan souvenir hall near Matsue Station, local department stores, and roadside stations around Lake Shinji.",
+      "price_range": "¥800 – ¥2,000 ($5.30 – $13.50 USD)"
+    },
+    "recommended_tour": {
+      "title": "Matsue Castle & Lake Shinji Sunset Walking Tour",
+      "description": "Explore the historic samurai quarters of the Water City before catching one of Japan's most famous crimson sunsets over Lake Shinji.",
+      "provider": "Klook",
+      "cta_label": "Explore Matsue Tours",
+      "search_query": "Matsue castle walking tour"
+    },
+    "x_post_text": "Standing by Lake Shinji at dusk as the fog rolls in makes you understand why Matsue feels like an old painting. Bringing home a bag of vacuum-packed shijimi clams captures that exact misty morning flavor.",
+    "x_reply_text": "Here is how to bring a little piece of Shimane's misty water city back to your own kitchen table.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The Mist Over Lake Shinji\n\nThere is a particular kind of quiet that settles over Matsue when the mist rolls off Lake Shinji in the late afternoon. Known widely as the *Mizu-to-Kiri-no-Miyako*—the City of Water and Mist—Shimane Prefecture’s former castle town is laced with canals, weeping willows, and the vast, brackish expanse of Shinji-ko. On my last visit, I ducked into a small station-side shop to escape a sudden December drizzle and found myself drawn to neat rows of vacuum-sealed packages and golden broth concentrate bottles, all featuring illustrations of tiny, dark freshwater clams.\n\nThese are *shijimi* clams (*Corbicula japonica*), the undisputed culinary treasure of Lake Shinji. While shijimi are harvested across various parts of Japan, the ones from this specific lake are legendary. Because Lake Shinji connects to the Sea of Japan, it is a rare brackish mix of fresh river water and ocean tides. This unique environment gives the local shijimi an exceptionally plump body and an astonishing concentration of natural amino acids—the building blocks of savory umami.\n\n## Centuries of Muddy Harvests\n\nFor generations, harvesting shijimi has been a visual cornerstone of Matsue’s daily life. If you walk along the lake shore early in the morning, you might still spot fishermen maneuvering flat-bottomed wooden boats, using long-handled iron rakes called *joren* to scoop the clams from the sandy lakebed. Historically, these clams were prized not only for their rich broth but also for their purported restorative properties. Old local folklore held that a hot bowl of shijimi soup was the ultimate remedy for clearing a weary mind after a long night, or simply for warming the bones against a damp Sanin coast wind.\n\nWhen buying shijimi as a souvenir today, travelers generally choose between two convenient forms: vacuum-packed fresh-boiled clams that retain their tender texture, or concentrated liquid broth packets paired with freeze-dried clams. Both options are designed to make it effortless to recreate the deep, restorative flavor of a traditional Matsue breakfast in your own kitchen thousands of miles away.\n\n> **Sora's Field Note:**\n> If you purchase vacuum-sealed shijimi packets, do not discard the liquid inside the pouch when you empty them into your pot. That briny natural juice is where the real magic lives. Simmer them gently with water, a splash of sake, and a whisper of white miso or green negi onions for an authentic taste of Lake Shinji.\n\n## Packing Your Little Taste of Shimane\n\nBringing home food souvenirs always requires a quick check of customs rules and shelf lives. Fortunately, commercially packaged shijimi soup sets are sterilized during vacuum-sealing, giving them a shelf life of several months at room temperature. \n\n- **Customs & Baggage:** Because these are thoroughly cooked and sealed commercial products, they generally clear international customs easily in checked luggage. If you carry them in your cabin bag, ensure any liquid broth sachets comply with standard volume limits.\n- **Allergy Note:** These are freshwater clams (mollusks). If anyone in your household has a shellfish allergy, these must be strictly avoided.\n\nStitching together the memory of a rainy afternoon in Shimane with a steaming bowl of umami-rich broth on a cold winter night is one of the quietest joys of traveling through Japan's lesser-sung prefectures.",
+    "image": "/assets/art_matsue-shinji-lake-shijimi-clam-broth-souvenir.jpg"
+  },
+  {
     "id": "nagoya-uiro-souvenir-story",
     "slug": "nagoya-uiro-steamed-mochi-souvenir-story",
     "title": "Nagoya's Uiro: The 600-Year-Old Medicine-Maker's Sweet That Locals Still Debate",
