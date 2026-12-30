@@ -52,6 +52,32 @@
     "image": "/assets/thumb_palmitoyl-pentapeptide-4-matrixyl-aging-care-science.jpg"
   },
   {
+    "slug": "acetyl-glucosamine-synergy-skin-science",
+    "ingredient_display_name": "アセチルグルコサミン",
+    "title": "関節の知恵から生まれた潤いブロック。アセチルグルコサミンの生い立ちと相性マップ",
+    "category": "エイジングケア",
+    "tags": [
+      "アセチルグルコサミン",
+      "角質ケア",
+      "エイジングケア",
+      "成分解析",
+      "剤型チェック"
+    ],
+    "summary": "関節ケアでおなじみの糖が、なぜ肌のキメや透明感を支えるキープレイヤーになったのか？ヒアルロン酸の構成単位であるアセチルグルコサミンの成り立ちと、ナイアシンアミドをはじめとする相乗効果の相性マップを丁寧に紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🧪",
+    "contrast_top": "関節の知恵が肌へ",
+    "contrast_bottom": "潤いの最小ピース",
+    "contrast_sub": "ナイアシンアミドとの黄金相乗マップ",
+    "x_post_text": "関節サプリで有名なグルコサミン、スキンケアで「アセチルグルコサミン」として入っているとテンションが上がります。ヒアルロン酸の最小単位で角質層に馴染みやすく、ナイアシンアミドと組んだ時の頼もしさは格別。成分表で見つけると嬉しくなる隠れた名手です。",
+    "x_reply_text": "全成分表示のどこにあるかで処方の狙いも見えてきますよ。詳しくまとめました。",
+    "article_style": "ingredient_deep_dive",
+    "date": "2026-12-30",
+    "slot": "slot4",
+    "image": "/assets/thumb_acetyl-glucosamine-synergy-skin-science.jpg"
+  },
+  {
     "slug": "scutellaria-baicalensis-root-extract-anti-pollution-science",
     "ingredient_display_name": "オウゴン根エキス",
     "title": "都会の空気に負けない「見えない盾」。オウゴン根エキスが現代の肌ストレスを跳ね返す知恵",
