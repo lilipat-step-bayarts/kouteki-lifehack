@@ -1,5 +1,31 @@
 [
   {
+    "slug": "alpha-glucan-oligosaccharide-skin-flora-prebiotics",
+    "ingredient_display_name": "α-グルカンオリゴサッカリド",
+    "title": "「美肌菌」を育てるという選択。α-グルカンオリゴサッカリドが導く、揺るがない肌の自浄作用",
+    "category": "高保湿・バリア機能",
+    "tags": [
+      "α-グルカンオリゴサッカリド",
+      "美肌菌",
+      "バリア機能",
+      "プレバイオティクス",
+      "敏感肌ケア"
+    ],
+    "summary": "「除菌」や「洗浄」が美徳とされる影で、実は肌の健康を支えているのは「菌」との共存です。SNSで話題の美肌菌ケアにおいて、黒子役として処方を支える『α-グルカンオリゴサッカリド』。特定の善玉菌だけを応援するこの成分が、なぜ現代のゆらぎ肌に必要なのか。処方現場の視点から、その誠実な役割を紐解きます。",
+    "reading_time": 5,
+    "featured": true,
+    "icon": "🌿",
+    "contrast_top": "洗うほどに乾く肌へ",
+    "contrast_bottom": "菌を味方にする知恵",
+    "contrast_sub": "特定の善玉菌だけを支える「食事」の科学",
+    "x_post_text": "「肌を清潔に」という言葉に縛られて、大切な常在菌まで追い出してはいませんか？最近よく聞く美肌菌ケア、その中心にいるのがα-グルカンオリゴサッカリド。実はこれ、菌そのものではなく「菌の食事」なんです。特定の善玉菌だけを応援する健気な働きを知ると、日々のケアがもっと楽しくなりますよ。🦊",
+    "x_reply_text": "清潔の定義を少し変えるだけで、肌の自浄作用はもっと引き出せる。そんな成分の物語を綴りました。",
+    "article_style": "myth_busting_essay",
+    "date": "2026-12-30",
+    "slot": "slot1",
+    "image": "/assets/thumb_alpha-glucan-oligosaccharide-skin-flora-prebiotics.jpg"
+  },
+  {
     "slug": "scutellaria-baicalensis-root-extract-anti-pollution-science",
     "ingredient_display_name": "オウゴン根エキス",
     "title": "都会の空気に負けない「見えない盾」。オウゴン根エキスが現代の肌ストレスを跳ね返す知恵",
