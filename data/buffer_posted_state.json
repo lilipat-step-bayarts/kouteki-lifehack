@@ -365,7 +365,8 @@
         "ichinose-aoi-moodyz-diva-debut",
         "sugisaki-honoka-monroe-debut-guide",
         "ogasawara-nano-debut-4k-guide",
-        "hoshizora-kira-debut-moodyz-diva"
+        "hoshizora-kira-debut-moodyz-diva",
+        "kuon-mio-madonna-debut-guide"
       ],
       "history": [
         {
@@ -521,9 +522,20 @@
           "url_mode": "thread",
           "asset_id": "6b3522308a0d3d9003de9e84",
           "posted_at_jst": "2026-12-31T00:24:32.073615+09:00"
+        },
+        {
+          "id": "kuon-mio-madonna-debut-guide",
+          "title": "秋田が生んだ30歳の原石！Madonna大型新人『久遠美緒』の透明感と4K画質をお得に楽しむ攻略法",
+          "buffer_post_id": "6b3675dc6fcef7f14c9b2ddc",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2027-01-01T13:30:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b3675db4d8747557a19f978",
+          "posted_at_jst": "2027-01-01T00:33:46.637169+09:00"
         }
       ],
-      "last_posted_date": "2026-12-31"
+      "last_posted_date": "2027-01-01"
     }
   }
 }
