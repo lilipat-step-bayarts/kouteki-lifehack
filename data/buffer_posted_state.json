@@ -14,7 +14,8 @@
         "toushi-bisaikaku-jigyosha-touroku-system-2026",
         "fun-sui-mizunuki-kouji-josei-2026",
         "shogaisha-jiko-kazei-menjo-automobile-tax",
-        "fun-no-kanyu-hoken-zei-koujo-2026"
+        "fun-no-kanyu-hoken-zei-koujo-2026",
+        "kosodate-shien-youji-kigyo-hoiku-2026"
       ],
       "history": [
         {
@@ -159,9 +160,20 @@
           "url_mode": "thread",
           "asset_id": "6b347471aefc9099d1d086ad",
           "posted_at_jst": "2026-12-30T12:03:12.983162+09:00"
+        },
+        {
+          "id": "kosodate-shien-youji-kigyo-hoiku-2026",
+          "title": "認可外保育施設等を利用する方の幼児教育・保育の無償化手続きと注意点",
+          "buffer_post_id": "6b35c712897ea29066d95958",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-31T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b35c7119f76bf9ccc54be80",
+          "posted_at_jst": "2026-12-31T12:08:00.871972+09:00"
         }
       ],
-      "last_posted_date": "2026-12-30"
+      "last_posted_date": "2026-12-31"
     },
     "ikero": {
       "posted_ids": [
