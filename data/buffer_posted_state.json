@@ -189,7 +189,8 @@
         "artichoke-leaf-extract-pore-care-science",
         "hydrogenated-lecithin-formulation-watch",
         "scutellaria-baicalensis-root-extract-anti-pollution-science",
-        "alpha-glucan-oligosaccharide-skin-flora-prebiotics"
+        "alpha-glucan-oligosaccharide-skin-flora-prebiotics",
+        "acetyl-hexapeptide-8-argireline-care"
       ],
       "history": [
         {
@@ -334,9 +335,20 @@
           "url_mode": "thread",
           "asset_id": "6b347bbae91b07b2f62e85d6",
           "posted_at_jst": "2026-12-30T12:34:18.050726+09:00"
+        },
+        {
+          "id": "acetyl-hexapeptide-8-argireline-care",
+          "title": "表情の動きに寄り添う「アセチルヘキサペプチド-8」の成り立ちと相性学",
+          "buffer_post_id": "6b35cf896fcef7f14c532a91",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2026-12-31T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b35cf8835c3e8495655d2ec",
+          "posted_at_jst": "2026-12-31T12:44:08.623434+09:00"
         }
       ],
-      "last_posted_date": "2026-12-30"
+      "last_posted_date": "2026-12-31"
     },
     "onigon": {
       "posted_ids": [
