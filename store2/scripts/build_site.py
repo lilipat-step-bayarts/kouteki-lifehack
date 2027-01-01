@@ -54,6 +54,16 @@ DIST_DIR = os.path.join(PROJECT_ROOT, "dist")
 DIST_ARTICLES_DIR = os.path.join(DIST_DIR, "articles")
 DIST_ASSETS_DIR = os.path.join(DIST_DIR, "assets")
 
+GA4_MEASUREMENT_ID = "G-0FE5RR0XE2"
+GA4_HEAD_TAG = f"""  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={GA4_MEASUREMENT_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){{dataLayer.push(arguments);}}
+    gtag('js', new Date());
+    gtag('config', '{GA4_MEASUREMENT_ID}');
+  </script>"""
+
 SITE_TITLE = "コスメ成分ラボ・プチプラ速報 | 知恵の案内人イケロが忖度なし比較"
 SITE_DESCRIPTION = "高いデパコスと何が違う？レチノール、ナイアシンアミド、ヒト型セラミド、ビタミンCなどの有効成分を、知恵のマスコット『イケロ』が科学的根拠に基づいて徹底比較・解説する美容情報メディア。"
 SITE_URL = "https://lilipat-cosme-bayarts.com"
@@ -861,6 +871,7 @@ def build_article_page(article_meta):
   <meta name="twitter:image" content="{og_image_url}">
   <script type="application/ld+json">{json_ld}</script>
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -1073,6 +1084,7 @@ def build_home_page(articles):
   <meta name="twitter:description" content="{SITE_DESCRIPTION}">
   <meta name="twitter:image" content="{SITE_URL}/assets/ikero_banner.jpg">
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -1209,6 +1221,7 @@ def build_about_page():
   <title>イケロについて・監修者プロフィール | イケロのコスメ成分ラボ</title>
   <meta name="description" content="知恵の白キツネ研究員「イケロ」の運営方針と監修者プロフィール。化粧品業界で長年勤務し、コスメコンシェルジュインストラクター・化粧品成分検定スペシャリスト・コスメ薬機法管理者・景品表示法務検定資格者が科学的エビデンスに基づいて忖度なし監修。">
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -1363,6 +1376,7 @@ def build_privacy_page():
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>プライバシーポリシー・免責事項 | イケロのコスメ成分ラボ</title>
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -1448,6 +1462,7 @@ def build_contact_page():
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>お問い合わせ | イケロのコスメ成分ラボ</title>
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -1599,6 +1614,7 @@ def build_category_pages(articles):
   <meta property="og:url" content="{cat_url}">
   <meta property="og:image" content="{SITE_URL}/assets/ikero_banner.jpg">
   <!-- Google AdSense -->
+{GA4_HEAD_TAG}
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3133098627249534" crossorigin="anonymous"></script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <script src="https://cdn.tailwindcss.com"></script>
