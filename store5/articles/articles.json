@@ -1,5 +1,48 @@
 [
   {
+    "id": "konbini-winter-baked-custard-pie",
+    "slug": "konbini-winter-baked-custard-pie",
+    "title": "Japan’s Winter Konbini Baked Custard Pie: The January Counter Warmth",
+    "subtitle": "Stepping into a Tokyo convenience store on a freezing morning reveals buttery, pastry-wrapped custard warming up right at the counter.",
+    "summary": "Discover Japan's January convenience store seasonal warm pastries, focusing on flaky baked custard pies found in glass display warmers across Tokyo.",
+    "date": "2027-01-01",
+    "verified_date": "2027-01-01",
+    "slot": "slot_manual",
+    "category": "konbini",
+    "category_label": "Konbini & Seasonal",
+    "region": "Nationwide (Japan)",
+    "souvenir_name": "Konbini Baked Custard Pie",
+    "japanese_label": "レジ横ホットベイクドカスタードパイ",
+    "reading_time": 5,
+    "is_limited": true,
+    "end_date": "2027-03-17",
+    "official_x_url": "https://x.com/search?q=%E3%82%B3%E3%83%B3%E3%83%93%E3%83%8B%20%E3%83%9B%E3%83%83%E3%83%88%E3%82%B9%E3%83%8A%E3%83%83%E3%8、​%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%89%E3%83%91%E3%82%A4&src=typed_query",
+    "official_x_label": "See real konbini hot snack posts on X",
+    "official_x_embed_url": null,
+    "official_site_url": "https://www.japan.travel/en/",
+    "carry_home_check": {
+      "shelf_life": "Best consumed warm within 2 to 4 hours of purchase from the konbini counter.",
+      "carry_on_customs": "Intended for immediate consumption as a fresh hot-counter item rather than a long-distance souvenir.",
+      "allergens_diet": "Contains wheat, dairy, eggs, and soy. Not suitable for vegans or those with severe dairy/gluten allergies.",
+      "where_to_buy": "Any major nationwide convenience store chain hot snack display (Lawson, FamilyMart, Seven-Eleven) during January and February.",
+      "price_range": "¥160 – ¥220 ($1.05 – $1.45 USD)"
+    },
+    "recommended_tour": {
+      "title": "Tokyo Evening Neighborhood & Convenience Store Food Tour",
+      "description": "Explore hidden alleyways and master the art of navigating seasonal konbini snack shelves with an expert local foodie.",
+      "provider": "Klook",
+      "cta_label": "Explore Tokyo Food Tours",
+      "search_query": "Tokyo local neighborhood walking food tour"
+    },
+    "x_post_text": "Stepping into a Tokyo konbini on a freezing January morning and grabbing a piping hot custard pie from the glass counter is a simple winter joy.",
+    "x_reply_text": "If you are curious about what else is hiding in those glowing glass counter warmers this winter, I jotted down a few notes here.",
+    "threads_post_text": "",
+    "threads_reply_text": "",
+    "content": "## The January Chill and the Glowing Glass Box\n\nThere is a very particular sensory shift that happens on Japanese streets as December slips into January. The biting wind off the concrete walkways cuts right through wool coats, turning your breath into pale mist. In those moments, when you slip through automatic sliding doors into the bright, humming sanctuary of a neighborhood convenience store, the entire world seems to pause. \n\nRight beside the register sits the holy grail of winter walking: the heated glass showcase. While the autumn months belonged to roasted sweet potatoes and December introduced us to fluffy steamed buns, January brings a quiet triumph to the lower shelf—the golden, flaky baked custard pie.\n\nUnlike packaged snacks sitting on aisle shelves, these pastries live in a delicate limbo between fresh bakery goods and quick convenience food. They arrive at stores pre-baked, but are kept warm in specialized humidity-controlled glass boxes designed to keep the pastry crust crisp while holding a molten, vanilla-speckled custard center.\n\n## Reading the Counter Display and Ordering\n\nIf you have ever stared blankly at a konbini hot counter wondering how to ask for a pastry without making a mess of the polite queue, it is wonderfully straightforward. The items usually sit behind small sliding glass doors or open wire racks, each labeled with a small plastic tag showing the item name and price.\n\nInstead of hunting for a barcode, you simply point to the glass case and use a polite phrase:\n\n* **\"Kore o hitotsu onegai shimasu\"** (This one, please).\n\nBehind the counter, the staff member uses specialized tongs to slide the pastry into a crisp paper sleeve designed to vent steam so the crust doesn't go soggy. They will often ask if you need a paper napkin or a small plastic bag—always handy when dealing with flaky butter layers that love to scatter across your scarf.\n\n> **Sora's Field Note:**\n> Never eat a hot custard pie while rushing down the stairs of a crowded subway station. The filling is deceptively hot, retaining its oven heat far longer than you expect. Find a quiet pocket near a vending machine or a park bench, peel down the paper sleeve slowly, and give it two full minutes to settle.\n\n## Texture, Flavor, and Winter Comfort\n\nBiting into one of these January warmers is an exercise in contrast. The outer pastry crust features dozens of paper-thin laminated layers that shatter lightly at the first touch of your teeth, releasing the rich aroma of cultured butter. Inside, the custard is thick, glossy, and fragrant with real vanilla bean flecks rather than artificial flavoring.\n\nIt isn't overly sweet—a hallmark of Japanese confectionery design that keeps heavy desserts from feeling cloying. The subtle saltiness of the butter crust balances the creamy, eggy warmth of the center, making it the ideal companion for a piping hot Boss black coffee from the nearby canned beverage alcove.\n\n## Practical Notes for Travelers\n\nBecause these are fresh counter items rather than shelf-stable souvenirs, you won't be packing them into your suitcase for home. They are strictly meant for the sidewalk wanderer, the late-night commuter, or the traveler seeking a cheap, comforting breakfast on the way to an early morning train.\n\n* **Allergens:** Expect generous amounts of wheat flour, dairy (milk and butter), and whole eggs. Halal and vegan travelers should note that standard konbini custard bases almost always contain dairy and eggs, and some pastry fats may include animal-derived shortening.\n* **Timing:** While winter warm items are theoretically available all day, the peak hours for fresh batches are mid-morning (around 10:00 AM) and late afternoon when students and office workers swarm the registers for an after-school or post-work energy boost.",
+    "sub_theme": "Winter Warm Counter Treats",
+    "image": "/assets/art_konbini-winter-baked-custard-pie.jpg"
+  },
+  {
     "id": "matsuyama-tart-roll-cake",
     "slug": "matsuyama-tart-roll-cake",
     "title": "Matsuyama's Botchan Tart: The Citrus-Infused Roll Cake of Ehime",
