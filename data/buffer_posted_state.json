@@ -202,7 +202,8 @@
         "hydrogenated-lecithin-formulation-watch",
         "scutellaria-baicalensis-root-extract-anti-pollution-science",
         "alpha-glucan-oligosaccharide-skin-flora-prebiotics",
-        "acetyl-hexapeptide-8-argireline-care"
+        "acetyl-hexapeptide-8-argireline-care",
+        "acetyl-glucosamine-synergy-skin-science"
       ],
       "history": [
         {
@@ -358,9 +359,20 @@
           "url_mode": "thread",
           "asset_id": "6b35cf8835c3e8495655d2ec",
           "posted_at_jst": "2026-12-31T12:44:08.623434+09:00"
+        },
+        {
+          "id": "acetyl-glucosamine-synergy-skin-science",
+          "title": "関節の知恵から生まれた潤いブロック。アセチルグルコサミンの生い立ちと相性マップ",
+          "buffer_post_id": "6b37227485d68a419c00b1ad",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2027-01-01T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b37227472f9a1108d008969",
+          "posted_at_jst": "2027-01-01T12:50:11.498037+09:00"
         }
       ],
-      "last_posted_date": "2026-12-31"
+      "last_posted_date": "2027-01-01"
     },
     "onigon": {
       "posted_ids": [
