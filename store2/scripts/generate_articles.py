@@ -617,8 +617,13 @@ def generate_article_with_gemini(existing_titles, existing_slugs, seen_ingredien
 3. 【人間味のあるオリジナルX投稿文（脱テンプレ）】
    - `x_post_text`: 固定テンプレは一切禁止。コスメ好きの人間がふと気づいたことを語る自然な日本語（95〜135文字、URLなし、ハッシュタグは0〜1個まで）。
    - `x_reply_text`: 記事の内容に合わせた自然な1文（25〜55文字、URLなし）。
-4. 本文（markdown_content）は **1,800〜2,600文字程度** の読み応えあるオリジナル構成にしてください。
-5. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクトのみで返してください。
+4. 【note専用の別文体「さわり」テキスト（ブログ誘導用・コピペ禁止）】
+   - `note_title`: noteのタイムラインで「自分の悩みのことだ」とタップしたくなる見出し（28〜45文字・薬機法準拠・誇張禁止。例：「【〇〇の悩み】成分『△△』が選ばれる意外な理由」）。
+   - `note_teaser`: **ブログ本文のコピペや抜粋は絶対禁止（AdSense重複対策）**。ブログとは異なる「研究者・開発コンサルのちょっとした豆知識・語りかけ調（です・ます）」の文体で **350〜550文字（3〜4段落・空行区切り）** にまとめてください。
+     - 書く内容：「実は〇〇という成分は、〜という意外な仕組みがあるんです」という**“さわり（興味づけ）”**まで。
+     - 書いてはいけない内容：処方の核心（キモ）・比較表・具体的な市販商品名や価格。それらは「続き＆配合商品の紹介は公式サイトへ」に誘導するため絶対に伏せてください。URLも含めないでください。
+5. 本文（markdown_content）は **1,800〜2,600文字程度** の読み応えあるオリジナル構成にしてください。
+6. 出力は必ず以下のJSONスキーマに従った単一のJSONオブジェクトのみで返してください。
 
 【出力JSONフォーマット】
 {{
@@ -636,6 +641,8 @@ def generate_article_with_gemini(existing_titles, existing_slugs, seen_ingredien
   "contrast_sub": "サムネ用サブコピー（18〜32文字）",
   "x_post_text": "ボット臭ゼロ・人間味のある自然なX投稿文（95〜135文字・URLなし・ハッシュタグ0〜1個）",
   "x_reply_text": "URLの前に添える自然なひとこと（25〜55文字・URLなし）",
+  "note_title": "note読者が思わず開きたくなる悩み×成分の見出し（28〜45文字・誇張禁止）",
+  "note_teaser": "ブログとは別文体のnote用さわりテキスト（350〜550文字・URLなし・市販商品名や処方の核心は書かず『実は〜』の興味づけまで）",
   "markdown_content": "# タイトル\\n\\n（指定スタイルに沿った自然な書き出し・独自の見出し構成・剤型別の実在商品紹介を含む本文）"
 }}
 """
@@ -767,6 +774,8 @@ def main():
                             ai_article["icon"] = "🧪"
                         if ai_article.get("x_post_text"):
                             ai_article["x_post_text"] = re.sub(r"https?://\S+", "", str(ai_article["x_post_text"])).strip()
+                        if ai_article.get("note_teaser"):
+                            ai_article["note_teaser"] = re.sub(r"https?://\S+", "", str(ai_article["note_teaser"])).strip()
 
                         md_content = (ai_article.pop("markdown_content", None) or "").strip()
                         if len(re.sub(r"\s+", "", md_content)) < 1200:
