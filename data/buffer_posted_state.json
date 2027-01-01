@@ -15,7 +15,8 @@
         "fun-sui-mizunuki-kouji-josei-2026",
         "shogaisha-jiko-kazei-menjo-automobile-tax",
         "fun-no-kanyu-hoken-zei-koujo-2026",
-        "kosodate-shien-youji-kigyo-hoiku-2026"
+        "kosodate-shien-youji-kigyo-hoiku-2026",
+        "jibun-de-shiraberu-nenkin-teiki-bin-2027"
       ],
       "history": [
         {
@@ -171,9 +172,20 @@
           "url_mode": "thread",
           "asset_id": "6b35c7119f76bf9ccc54be80",
           "posted_at_jst": "2026-12-31T12:08:00.871972+09:00"
+        },
+        {
+          "id": "jibun-de-shiraberu-nenkin-teiki-bin-2027",
+          "title": "毎年届く「ねんきん定期便」で自分の年金記録を確認する方法と見落としがちなポイント",
+          "buffer_post_id": "6b371b07392b2fb2d37c954e",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2027-01-01T10:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b371b068396a525d2ac46db",
+          "posted_at_jst": "2027-01-01T12:18:29.523559+09:00"
         }
       ],
-      "last_posted_date": "2026-12-31"
+      "last_posted_date": "2027-01-01"
     },
     "ikero": {
       "posted_ids": [
