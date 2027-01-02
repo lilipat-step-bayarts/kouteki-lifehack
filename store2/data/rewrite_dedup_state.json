@@ -209,7 +209,217 @@
       "old_chars": 3305,
       "new_chars": 3458,
       "overlap_12gram": 0.0114
+    },
+    "rice-power-no11-moisture-retention-science": {
+      "rewritten_at": "2027-01-03T03:16:07.830164+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2039,
+      "new_chars": 2718,
+      "overlap_12gram": 0.0156
+    },
+    "hydrolyzed-silk-formulation-watch": {
+      "rewritten_at": "2027-01-03T03:16:29.354832+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2429,
+      "new_chars": 3001,
+      "overlap_12gram": 0.0119
+    },
+    "saccharide-isomerate-moisture-magnet-guide": {
+      "rewritten_at": "2027-01-03T03:16:48.846445+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2947,
+      "new_chars": 3069,
+      "overlap_12gram": 0.0264
+    },
+    "proteoglycan-hydration-barrier-science": {
+      "rewritten_at": "2027-01-03T03:17:10.369282+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2505,
+      "new_chars": 3267,
+      "overlap_12gram": 0.0177
+    },
+    "polyquaternium-51-formulation-watch": {
+      "rewritten_at": "2027-01-03T03:17:45.989042+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 2532,
+      "new_chars": 3104,
+      "overlap_12gram": 0.0095
+    },
+    "inci-order-one-percent-rule-secrets": {
+      "rewritten_at": "2027-01-03T03:18:22.597563+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 3633,
+      "new_chars": 4377,
+      "overlap_12gram": 0.0453
+    },
+    "glycerin-free-trend-and-moisture-science": {
+      "rewritten_at": "2027-01-03T03:18:47.873466+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1994,
+      "new_chars": 2678,
+      "overlap_12gram": 0.0105
+    },
+    "guaiazulene-blue-soothing-science": {
+      "rewritten_at": "2027-01-03T03:19:07.620903+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2258,
+      "new_chars": 2974,
+      "overlap_12gram": 0.0156
+    },
+    "fullerene-radical-sponge-mark-science": {
+      "rewritten_at": "2027-01-03T03:19:26.826481+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1471,
+      "new_chars": 2733,
+      "overlap_12gram": 0.0073
+    },
+    "lactic-acid-aha-formulation-concentration-science": {
+      "rewritten_at": "2027-01-03T03:19:42.213404+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1780,
+      "new_chars": 2499,
+      "overlap_12gram": 0.028
+    },
+    "vaseline-sunwhite-purity-barrier-essay": {
+      "rewritten_at": "2027-01-03T03:19:57.888789+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2571,
+      "new_chars": 2642,
+      "overlap_12gram": 0.0102
+    },
+    "tremella-polysaccharide-moisturizing-science": {
+      "rewritten_at": "2027-01-03T03:20:16.882121+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2019,
+      "new_chars": 2480,
+      "overlap_12gram": 0.0285
+    },
+    "cosme-kentei-27th-retest-report-tips": {
+      "rewritten_at": "2027-01-03T03:20:33.173485+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2571,
+      "new_chars": 3279,
+      "overlap_12gram": 0.0694
+    },
+    "stearyl-glycyrrhetinate-barrier-balm-science": {
+      "rewritten_at": "2027-01-03T03:20:54.206593+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2488,
+      "new_chars": 3036,
+      "overlap_12gram": 0.0264
+    },
+    "zinc-pca-pore-balance-science": {
+      "rewritten_at": "2027-01-03T03:21:12.786749+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1804,
+      "new_chars": 2500,
+      "overlap_12gram": 0.0169
+    },
+    "ellagic-acid-brightening-science": {
+      "rewritten_at": "2027-01-03T03:21:37.143075+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2544,
+      "new_chars": 2838,
+      "overlap_12gram": 0.0356
+    },
+    "jojoba-oil-wax-ester-skin-barrier": {
+      "rewritten_at": "2027-01-03T03:21:56.449911+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1468,
+      "new_chars": 2923,
+      "overlap_12gram": 0.0186
+    },
+    "bisabolol-sensitive-skin-soothing-science": {
+      "rewritten_at": "2027-01-03T03:22:31.474076+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 2399,
+      "new_chars": 3477,
+      "overlap_12gram": 0.0124
+    },
+    "nmf-amino-acid-pca-na-hydration-science": {
+      "rewritten_at": "2027-01-03T03:22:53.326500+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2929,
+      "new_chars": 3837,
+      "overlap_12gram": 0.0485
+    },
+    "urea-keratolytic-mechanism-skincare": {
+      "rewritten_at": "2027-01-03T03:23:15.003192+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2056,
+      "new_chars": 2951,
+      "overlap_12gram": 0.0161
+    },
+    "chamomilla-et-brightening-endothelin-science": {
+      "rewritten_at": "2027-01-03T03:23:47.647111+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 3161,
+      "new_chars": 3179,
+      "overlap_12gram": 0.0147
+    },
+    "lucinol-tyrosinase-melanin-science": {
+      "rewritten_at": "2027-01-03T03:24:07.158057+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1821,
+      "new_chars": 3285,
+      "overlap_12gram": 0.056
+    },
+    "mandelic-acid-gentle-exfoliation-science": {
+      "rewritten_at": "2027-01-03T03:24:26.821811+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2454,
+      "new_chars": 2782,
+      "overlap_12gram": 0.0139
+    },
+    "tocopherol-vitamin-e-barrier-science": {
+      "rewritten_at": "2027-01-03T03:24:46.039956+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1592,
+      "new_chars": 2305,
+      "overlap_12gram": 0.0275
+    },
+    "beta-glucan-barrier-moisturizing-science": {
+      "rewritten_at": "2027-01-03T03:25:07.089716+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1935,
+      "new_chars": 2791,
+      "overlap_12gram": 0.0415
+    },
+    "adenosine-atp-skin-texture-science": {
+      "rewritten_at": "2027-01-03T03:25:28.369807+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2323,
+      "new_chars": 3069,
+      "overlap_12gram": 0.0172
+    },
+    "squalane-oil-moisture-barrier-science": {
+      "rewritten_at": "2027-01-03T03:25:48.548635+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1474,
+      "new_chars": 2942,
+      "overlap_12gram": 0.0153
+    },
+    "4msk-whitening-turnover-science-mechanism": {
+      "rewritten_at": "2027-01-03T03:26:31.923274+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 2182,
+      "new_chars": 3035,
+      "overlap_12gram": 0.0273
+    },
+    "caffeine-eye-care-swelling-science": {
+      "rewritten_at": "2027-01-03T03:26:46.796951+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1749,
+      "new_chars": 2756,
+      "overlap_12gram": 0.0137
+    },
+    "glycylglycine-porus-shrinking-science": {
+      "rewritten_at": "2027-01-03T03:27:05.770246+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1429,
+      "new_chars": 2191,
+      "overlap_12gram": 0.0192
     }
   },
-  "updated_at": "2027-01-03T03:14:46.898815+09:00"
+  "updated_at": "2027-01-03T03:27:05.770433+09:00"
 }
