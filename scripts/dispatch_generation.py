@@ -34,10 +34,8 @@ CRON_TO_TARGET = {
     "53 21 * * *": "store1",  # 06:53 JST
     "12 3 * * *": "store1",   # 12:12 JST
     "53 8 * * *": "store1",   # 17:53 JST
-    # Store 2 (イケロ / 1日3記事: 07:23, 12:42, 20:00 JST)
+    # Store 2 (イケロ / 1日1記事: 07:23 JST・AdSense品質重視)
     "23 22 * * *": "store2",  # 07:23 JST
-    "42 3 * * *": "store2",   # 12:42 JST
-    "0 11 * * *": "store2",   # 20:00 JST
     # Store 3 (オニゴン / 1日2記事)
     "23 13 * * *": "store3",  # 22:23 JST
     "23 15 * * *": "store3",  # 00:23 JST
@@ -99,8 +97,8 @@ def expected_quota_by_now(store_key: str, now_jst: datetime) -> int:
         thresholds = [420, 740, 1080]
         return sum(1 for t in thresholds if total_min >= t)
     if store_key == "store2":
-        # 07:23, 12:42, 20:00 で1日3記事（重複成分ブロック付き）
-        thresholds = [450, 770, 1210]
+        # 07:23 の1日1記事（AdSense品質重視・重複成分ブロック付き）
+        thresholds = [450]
         return sum(1 for t in thresholds if total_min >= t)
     if store_key == "store3":
         # 00:23 と 22:23 で1日2記事
