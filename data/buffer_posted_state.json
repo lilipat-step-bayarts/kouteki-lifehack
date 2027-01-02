@@ -215,7 +215,8 @@
         "scutellaria-baicalensis-root-extract-anti-pollution-science",
         "alpha-glucan-oligosaccharide-skin-flora-prebiotics",
         "acetyl-hexapeptide-8-argireline-care",
-        "acetyl-glucosamine-synergy-skin-science"
+        "acetyl-glucosamine-synergy-skin-science",
+        "palmitoyl-pentapeptide-4-matrixyl-aging-care-science"
       ],
       "history": [
         {
@@ -382,9 +383,20 @@
           "url_mode": "thread",
           "asset_id": "6b37227472f9a1108d008969",
           "posted_at_jst": "2027-01-01T12:50:11.498037+09:00"
+        },
+        {
+          "id": "palmitoyl-pentapeptide-4-matrixyl-aging-care-science",
+          "title": "「ハリ不足」の救世主？パルミトイルペンタペプチド-4が大人肌を支える科学",
+          "buffer_post_id": "6b386f9f85d68a419c909f72",
+          "buffer_status": "scheduled",
+          "buffer_mode": "customScheduled",
+          "due_at": "2027-01-02T12:00:00.000Z",
+          "url_mode": "thread",
+          "asset_id": "6b386f9eab26feef8bb5859e",
+          "posted_at_jst": "2027-01-02T12:31:42.082821+09:00"
         }
       ],
-      "last_posted_date": "2027-01-01"
+      "last_posted_date": "2027-01-02"
     },
     "onigon": {
       "posted_ids": [
