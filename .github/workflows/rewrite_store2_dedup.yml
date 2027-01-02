@@ -1,0 +1,75 @@
+name: Store 2 ブログ全面リライト（note重複解消・URL維持）
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: '1回でリライトする記事数（推奨: 30）'
+        required: false
+        default: '30'
+        type: string
+      deploy:
+        description: '完了後にCloudflare Pagesへ本番デプロイするか'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-content-pipeline
+  cancel-in-progress: false
+
+jobs:
+  rewrite-store2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python環境のセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Node.js環境のセットアップ
+        if: inputs.deploy
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Store 2 既存記事をURL維持のまま全面リライト
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 store2/scripts/rewrite_for_adsense_dedup.py --batch-size "${{ inputs.batch_size }}"
+
+      - name: Store 2 静的サイト再ビルド
+        run: |
+          python3 store2/scripts/build_site.py
+
+      - name: Cloudflare Pagesへ本番デプロイ（2号店イケロ）
+        if: inputs.deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROD_BRANCH_2=$(curl -s "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/cosme-lab-ikero" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" | python3 -c "import sys,json; print(json.load(sys.stdin).get('result',{}).get('production_branch','main'))" 2>/dev/null || echo "main")
+          (cd store2 && npx wrangler pages deploy dist --project-name=cosme-lab-ikero --branch="${PROD_BRANCH_2}" --commit-dirty=true)
+          if [ "${PROD_BRANCH_2}" != "main" ]; then
+            (cd store2 && npx wrangler pages deploy dist --project-name=cosme-lab-ikero --branch=main --commit-dirty=true) || true
+          fi
+
+      - name: リライト済み記事・進捗状態・ビルド成果物をGitHubへ保存
+        run: |
+          git config --global user.name "Hoporin AutoBot"
+          git config --global user.email "bot@kouteki-lifehack.pages.dev"
+          git add -A store2/articles/ store2/data/ store2/dist/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(adsense): Store 2 blog-exclusive rewrite batch (URLs preserved) [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
