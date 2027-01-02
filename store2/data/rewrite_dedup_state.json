@@ -1,0 +1,215 @@
+{
+  "completed": {
+    "acetyl-hexapeptide-8-argireline-care": {
+      "rewritten_at": "2027-01-03T02:59:19.959163+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 2453,
+      "new_chars": 4104,
+      "overlap_12gram": 0.0199
+    },
+    "alpha-glucan-oligosaccharide-skin-flora-prebiotics": {
+      "rewritten_at": "2027-01-03T03:00:39.095953+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2268,
+      "new_chars": 3211,
+      "overlap_12gram": 0.0211
+    },
+    "palmitoyl-pentapeptide-4-matrixyl-aging-care-science": {
+      "rewritten_at": "2027-01-03T03:01:10.201524+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 2312,
+      "new_chars": 4447,
+      "overlap_12gram": 0.0084
+    },
+    "acetyl-glucosamine-synergy-skin-science": {
+      "rewritten_at": "2027-01-03T03:01:55.920445+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 3152,
+      "new_chars": 4506,
+      "overlap_12gram": 0.0095
+    },
+    "scutellaria-baicalensis-root-extract-anti-pollution-science": {
+      "rewritten_at": "2027-01-03T03:02:32.366847+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 2655,
+      "new_chars": 4320,
+      "overlap_12gram": 0.0091
+    },
+    "betaine-osmolyte-hydration-synergy-map": {
+      "rewritten_at": "2027-01-03T03:02:49.970308+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2854,
+      "new_chars": 2727,
+      "overlap_12gram": 0.0713
+    },
+    "glucosyl-rutin-formulation-watch": {
+      "rewritten_at": "2027-01-03T03:03:10.158180+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2639,
+      "new_chars": 2257,
+      "overlap_12gram": 0.0162
+    },
+    "pinus-pinaster-bark-extract-pycnogenol-science": {
+      "rewritten_at": "2027-01-03T03:04:04.895884+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 2187,
+      "new_chars": 4050,
+      "overlap_12gram": 0.014
+    },
+    "artichoke-leaf-extract-pore-care-science": {
+      "rewritten_at": "2027-01-03T03:04:52.572362+09:00",
+      "model": "gemini-flash-latest",
+      "old_chars": 2744,
+      "new_chars": 4343,
+      "overlap_12gram": 0.011
+    },
+    "hydrolyzed-keratin-formulation-strategy": {
+      "rewritten_at": "2027-01-03T03:05:08.549771+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2676,
+      "new_chars": 2918,
+      "overlap_12gram": 0.0189
+    },
+    "hydrolyzed-egg-shell-membrane-baby-collagen-science": {
+      "rewritten_at": "2027-01-03T03:05:28.785492+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2074,
+      "new_chars": 3175,
+      "overlap_12gram": 0.0111
+    },
+    "hydrogenated-lecithin-formulation-watch": {
+      "rewritten_at": "2027-01-03T03:06:45.609352+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2206,
+      "new_chars": 3260,
+      "overlap_12gram": 0.0249
+    },
+    "inositol-sebum-balance-skincare-science": {
+      "rewritten_at": "2027-01-03T03:08:04.530637+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2023,
+      "new_chars": 2903,
+      "overlap_12gram": 0.0061
+    },
+    "glucosyl-hesperidin-winter-dullness-care": {
+      "rewritten_at": "2027-01-03T03:08:26.338791+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2242,
+      "new_chars": 3197,
+      "overlap_12gram": 0.0189
+    },
+    "houttuynia-cordata-extract-skin-calming": {
+      "rewritten_at": "2027-01-03T03:09:42.485816+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2589,
+      "new_chars": 2437,
+      "overlap_12gram": 0.0227
+    },
+    "shea-butter-formulation-watch-by-dosage-form": {
+      "rewritten_at": "2027-01-03T03:09:59.570623+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2610,
+      "new_chars": 3244,
+      "overlap_12gram": 0.0118
+    },
+    "ergothioneine-antioxidant-barrier-mapping": {
+      "rewritten_at": "2027-01-03T03:10:19.082692+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2144,
+      "new_chars": 2616,
+      "overlap_12gram": 0.0229
+    },
+    "hydrolyzed-collagen-science-evolution": {
+      "rewritten_at": "2027-01-03T03:10:39.765024+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2106,
+      "new_chars": 2795,
+      "overlap_12gram": 0.002
+    },
+    "trehalose-sugar-of-life-skin-barrier": {
+      "rewritten_at": "2027-01-03T03:10:57.014453+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2560,
+      "new_chars": 2451,
+      "overlap_12gram": 0.0161
+    },
+    "suizenji-nori-polysaccharide-barrier-care": {
+      "rewritten_at": "2027-01-03T03:11:16.533536+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2948,
+      "new_chars": 3020,
+      "overlap_12gram": 0.0245
+    },
+    "glycolic-acid-vs-salicylic-acid-peeling": {
+      "rewritten_at": "2027-01-03T03:11:38.291529+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2613,
+      "new_chars": 2972,
+      "overlap_12gram": 0.0283
+    },
+    "sodium-dilauramidoglutamide-lysine-pellicer-formulation-watch": {
+      "rewritten_at": "2027-01-03T03:11:56.599327+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2247,
+      "new_chars": 3667,
+      "overlap_12gram": 0.0217
+    },
+    "glyceryl-glucoside-aquaporin-moisture-science": {
+      "rewritten_at": "2027-01-03T03:12:16.075695+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2417,
+      "new_chars": 3054,
+      "overlap_12gram": 0.0138
+    },
+    "astaxanthin-red-antioxidant-formulation-essay": {
+      "rewritten_at": "2027-01-03T03:12:38.191632+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2439,
+      "new_chars": 2866,
+      "overlap_12gram": 0.0292
+    },
+    "cosme-kentei-27th-result-and-study-app": {
+      "rewritten_at": "2027-01-03T03:13:03.386216+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2957,
+      "new_chars": 4127,
+      "overlap_12gram": 0.0633
+    },
+    "heparinoid-moisture-barrier-science": {
+      "rewritten_at": "2027-01-03T03:13:21.971355+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2515,
+      "new_chars": 2364,
+      "overlap_12gram": 0.0158
+    },
+    "uv-filters-balance-and-cleansing-science": {
+      "rewritten_at": "2027-01-03T03:13:41.034135+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2392,
+      "new_chars": 3211,
+      "overlap_12gram": 0.0268
+    },
+    "panthenol-dosage-form-formulation-science": {
+      "rewritten_at": "2027-01-03T03:13:56.184476+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2796,
+      "new_chars": 3012,
+      "overlap_12gram": 0.0526
+    },
+    "arbutin-alpha-beta-whitening-truth": {
+      "rewritten_at": "2027-01-03T03:14:13.506371+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2462,
+      "new_chars": 3474,
+      "overlap_12gram": 0.016
+    },
+    "allantoin-formulation-watch-guide": {
+      "rewritten_at": "2027-01-03T03:14:46.898616+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 3305,
+      "new_chars": 3458,
+      "overlap_12gram": 0.0114
+    }
+  },
+  "updated_at": "2027-01-03T03:14:46.898815+09:00"
+}
