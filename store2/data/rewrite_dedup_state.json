@@ -419,7 +419,210 @@
       "old_chars": 1429,
       "new_chars": 2191,
       "overlap_12gram": 0.0192
+    },
+    "cica-madecassoside-barrier-repair": {
+      "rewritten_at": "2027-01-03T03:28:48.238762+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 1312,
+      "new_chars": 3457,
+      "overlap_12gram": 0.014
+    },
+    "human-type-ceramide-barrier-lamellar-structure": {
+      "rewritten_at": "2027-01-03T03:29:25.173014+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 1588,
+      "new_chars": 3741,
+      "overlap_12gram": 0.0174
+    },
+    "niacinamide-wrinkle-whitening-science": {
+      "rewritten_at": "2027-01-03T03:29:44.450190+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1464,
+      "new_chars": 2805,
+      "overlap_12gram": 0.0103
+    },
+    "pdrn-salmon-dna-regeneration-aging": {
+      "rewritten_at": "2027-01-03T03:29:59.002573+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1361,
+      "new_chars": 2577,
+      "overlap_12gram": 0.0242
+    },
+    "bakuchiol-retinol-alternative-aging-care": {
+      "rewritten_at": "2027-01-03T03:30:17.191559+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1477,
+      "new_chars": 2424,
+      "overlap_12gram": 0.0262
+    },
+    "idebenone-antioxidant-photoaging-science": {
+      "rewritten_at": "2027-01-03T03:30:33.233668+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2013,
+      "new_chars": 2333,
+      "overlap_12gram": 0.0271
+    },
+    "azelaic-acid-sebum-redness-science": {
+      "rewritten_at": "2027-01-03T03:30:48.806403+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2239,
+      "new_chars": 2945,
+      "overlap_12gram": 0.0278
+    },
+    "ectoin-extreme-moisture-barrier-science": {
+      "rewritten_at": "2027-01-03T03:31:08.138926+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1744,
+      "new_chars": 2295,
+      "overlap_12gram": 0.0168
+    },
+    "polyglutamic-acid-vs-hyaluronic-acid-hydration": {
+      "rewritten_at": "2027-01-03T03:31:43.793250+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 2138,
+      "new_chars": 3459,
+      "overlap_12gram": 0.0095
+    },
+    "glutathione-whitening-antioxidant-science": {
+      "rewritten_at": "2027-01-03T03:32:17.683444+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 1596,
+      "new_chars": 3608,
+      "overlap_12gram": 0.0131
+    },
+    "gluconolactone-pha-sensitive-skin-peeling": {
+      "rewritten_at": "2027-01-03T03:32:32.105995+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1531,
+      "new_chars": 2559,
+      "overlap_12gram": 0.024
+    },
+    "succinic-acid-pore-sebum-clear": {
+      "rewritten_at": "2027-01-03T03:32:50.144005+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1400,
+      "new_chars": 2339,
+      "overlap_12gram": 0.0272
+    },
+    "ubiquinone-coq10-cellular-energy-skincare": {
+      "rewritten_at": "2027-01-03T03:33:05.829973+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1818,
+      "new_chars": 2941,
+      "overlap_12gram": 0.0318
+    },
+    "carnosine-anti-glycation-skin-care": {
+      "rewritten_at": "2027-01-03T03:33:25.691937+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1591,
+      "new_chars": 2581,
+      "overlap_12gram": 0.0259
+    },
+    "tranexamic-acid-melasma-brightening-science": {
+      "rewritten_at": "2027-01-03T03:33:45.354286+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1755,
+      "new_chars": 2186,
+      "overlap_12gram": 0.0415
+    },
+    "kojic-acid-melasma-spot-science": {
+      "rewritten_at": "2027-01-03T03:34:03.520551+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1474,
+      "new_chars": 2162,
+      "overlap_12gram": 0.017
+    },
+    "resveratrol-cellular-longevity-anti-aging": {
+      "rewritten_at": "2027-01-03T03:34:18.223964+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1692,
+      "new_chars": 2577,
+      "overlap_12gram": 0.013
+    },
+    "copper-peptide-collagen-advanced-science": {
+      "rewritten_at": "2027-01-03T03:34:38.039298+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1737,
+      "new_chars": 2558,
+      "overlap_12gram": 0.0228
+    },
+    "human-stem-cell-exosomes-regenerative-skincare": {
+      "rewritten_at": "2027-01-03T03:35:03.911568+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1430,
+      "new_chars": 2528,
+      "overlap_12gram": 0.0208
+    },
+    "hyaluronic-acid-crosspolymer-moisture-barrier": {
+      "rewritten_at": "2027-01-03T03:35:20.248616+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1447,
+      "new_chars": 3039,
+      "overlap_12gram": 0.0212
+    },
+    "placentaextract-aging-whitening-science": {
+      "rewritten_at": "2027-01-03T03:35:35.936539+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1489,
+      "new_chars": 2430,
+      "overlap_12gram": 0.012
+    },
+    "glycyrrhizic-acid-dipotassium-barrier-rescue": {
+      "rewritten_at": "2027-01-03T03:35:55.501536+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1616,
+      "new_chars": 2828,
+      "overlap_12gram": 0.0311
+    },
+    "proxylane-dej-skin-density-science": {
+      "rewritten_at": "2027-01-03T03:36:14.620146+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1523,
+      "new_chars": 2414,
+      "overlap_12gram": 0.0302
+    },
+    "fulvic-acid-ferulic-acid-antioxidant-defense": {
+      "rewritten_at": "2027-01-03T03:36:35.282779+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1514,
+      "new_chars": 2523,
+      "overlap_12gram": 0.0302
+    },
+    "melatonin-skin-circadian-rhythm-repair": {
+      "rewritten_at": "2027-01-03T03:36:52.332580+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1442,
+      "new_chars": 2382,
+      "overlap_12gram": 0.0103
+    },
+    "galactomyces-bifida-ferment-pitera-truth": {
+      "rewritten_at": "2027-01-03T03:37:14.967139+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2309,
+      "new_chars": 2770,
+      "overlap_12gram": 0.0109
+    },
+    "spicule-needle-cosmetics-dermatology-risk": {
+      "rewritten_at": "2027-01-03T03:37:46.751195+09:00",
+      "model": "gemini-3-flash-preview",
+      "old_chars": 2214,
+      "new_chars": 3064,
+      "overlap_12gram": 0.003
+    },
+    "apps-vitamin-c-derivative-pore-truth": {
+      "rewritten_at": "2027-01-03T03:38:07.871938+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 2324,
+      "new_chars": 2695,
+      "overlap_12gram": 0.0267
+    },
+    "retinol-puchipura-hikaku": {
+      "rewritten_at": "2027-01-03T03:38:28.127263+09:00",
+      "model": "gemini-flash-lite-latest",
+      "old_chars": 1322,
+      "new_chars": 2843,
+      "overlap_12gram": 0.0171
     }
   },
-  "updated_at": "2027-01-03T03:27:05.770433+09:00"
+  "updated_at": "2027-01-03T03:38:28.127421+09:00"
 }
